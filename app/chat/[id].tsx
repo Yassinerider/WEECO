@@ -16,6 +16,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { theme } from '../../constants/theme';
 import { useApp } from '../../contexts/AppContext';
+import { useResponsive } from '../../hooks/useResponsive';
 import { getMessagesForMatch, Message } from '../../services/mockData';
 
 export default function ChatScreen() {
@@ -26,6 +27,7 @@ export default function ChatScreen() {
   const scrollRef = useRef<ScrollView>(null);
   const [inputText, setInputText] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
+  const responsive = useResponsive();
 
   const match = matches.find(m => m.id === id);
 
@@ -43,7 +45,7 @@ export default function ChatScreen() {
 
   const handleSend = () => {
     if (!inputText.trim() || !id) return;
-    Haptics.selectionAsync();
+    if (Platform.OS !== 'web') Haptics.selectionAsync();
 
     const newMessage: Message = {
       id: `msg_${Date.now()}`,
@@ -76,8 +78,8 @@ export default function ChatScreen() {
     const replies = [
       'Merci pour votre message ! Je reviens vers vous rapidement.',
       'Très bonne question. Laissez-moi vérifier et je vous réponds.',
-      'D\'accord, c\'est noté. On peut programmer un appel pour en discuter ?',
-      'Parfait ! Je prépare une proposition et je vous l\'envoie.',
+      "D'accord, c'est noté. On peut programmer un appel pour en discuter ?",
+      "Parfait ! Je prépare une proposition et je vous l'envoie.",
       'Avec plaisir, quelles sont vos disponibilités cette semaine ?',
     ];
     return replies[Math.floor(Math.random() * replies.length)];
@@ -91,113 +93,119 @@ export default function ChatScreen() {
     );
   }
 
+  const maxBubbleWidth = responsive.isDesktop ? '50%' : '80%';
+
   return (
     <SafeAreaView edges={['top']} style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()}>
-          <Ionicons name="chevron-back" size={24} color={theme.textPrimary} />
-        </Pressable>
-        <Image
-          source={{ uri: match.trainerPhoto }}
-          style={styles.headerAvatar}
-          contentFit="cover"
-        />
-        <View style={styles.headerInfo}>
-          <Text style={styles.headerName}>{match.trainerName}</Text>
-          <Text style={styles.headerStatus}>En ligne</Text>
-        </View>
-        <Pressable style={styles.headerAction}>
-          <Ionicons name="call-outline" size={22} color={theme.primary} />
-        </Pressable>
-        <Pressable style={styles.headerAction}>
-          <Ionicons name="ellipsis-vertical" size={22} color={theme.textSecondary} />
-        </Pressable>
-      </View>
-
-      {/* Messages */}
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={0}
-      >
-        <ScrollView
-          ref={scrollRef}
-          style={styles.messageList}
-          contentContainerStyle={{
-            paddingHorizontal: 16,
-            paddingVertical: 12,
-            paddingBottom: 8,
-          }}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-        >
-          {/* Date Separator */}
-          <View style={styles.dateSeparator}>
-            <View style={styles.dateLine} />
-            <Text style={styles.dateText}>Aujourd'hui</Text>
-            <View style={styles.dateLine} />
-          </View>
-
-          {messages.map((msg) => (
-            <View
-              key={msg.id}
-              style={[
-                styles.messageBubbleContainer,
-                msg.isMe ? styles.myMessageContainer : styles.theirMessageContainer,
-              ]}
-            >
-              <View style={[
-                styles.messageBubble,
-                msg.isMe ? styles.myBubble : styles.theirBubble,
-              ]}>
-                <Text style={[
-                  styles.messageText,
-                  msg.isMe ? styles.myMessageText : styles.theirMessageText,
-                ]}>
-                  {msg.text}
-                </Text>
-                <Text style={[
-                  styles.messageTime,
-                  msg.isMe ? styles.myMessageTime : styles.theirMessageTime,
-                ]}>
-                  {msg.timestamp}
-                  {msg.isMe && (
-                    <Text> ✓✓</Text>
-                  )}
-                </Text>
-              </View>
-            </View>
-          ))}
-        </ScrollView>
-
-        {/* Input */}
-        <View style={[styles.inputContainer, { paddingBottom: insets.bottom > 0 ? insets.bottom : 12 }]}>
-          <Pressable style={styles.attachButton}>
-            <Ionicons name="add-circle" size={28} color={theme.primary} />
+      <View style={responsive.isDesktop ? styles.desktopWrapper : { flex: 1 }}>
+        {/* Header */}
+        <View style={styles.header}>
+          <Pressable style={styles.backButton} onPress={() => router.back()}>
+            <Ionicons name="chevron-back" size={24} color={theme.textPrimary} />
           </Pressable>
-          <View style={styles.inputWrapper}>
-            <TextInput
-              style={styles.input}
-              placeholder="Écrire un message..."
-              placeholderTextColor={theme.textTertiary}
-              value={inputText}
-              onChangeText={setInputText}
-              multiline
-              maxLength={500}
-            />
+          <Image
+            source={{ uri: match.trainerPhoto }}
+            style={styles.headerAvatar}
+            contentFit="cover"
+          />
+          <View style={styles.headerInfo}>
+            <Text style={styles.headerName}>{match.trainerName}</Text>
+            <Text style={styles.headerStatus}>En ligne</Text>
           </View>
-          {inputText.trim() ? (
-            <Pressable style={styles.sendButton} onPress={handleSend}>
-              <Ionicons name="send" size={20} color="#FFFFFF" />
-            </Pressable>
-          ) : (
-            <Pressable style={styles.micButton}>
-              <Ionicons name="mic" size={24} color={theme.primary} />
-            </Pressable>
-          )}
+          <Pressable style={styles.headerAction}>
+            <Ionicons name="call-outline" size={22} color={theme.primary} />
+          </Pressable>
+          <Pressable style={styles.headerAction}>
+            <Ionicons name="ellipsis-vertical" size={22} color={theme.textSecondary} />
+          </Pressable>
         </View>
-      </KeyboardAvoidingView>
+
+        {/* Messages */}
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          keyboardVerticalOffset={0}
+        >
+          <ScrollView
+            ref={scrollRef}
+            style={styles.messageList}
+            contentContainerStyle={{
+              paddingHorizontal: responsive.horizontalPadding,
+              paddingVertical: 12,
+              paddingBottom: 8,
+            }}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+          >
+            {/* Date Separator */}
+            <View style={styles.dateSeparator}>
+              <View style={styles.dateLine} />
+              <Text style={styles.dateText}>Aujourd'hui</Text>
+              <View style={styles.dateLine} />
+            </View>
+
+            {messages.map((msg) => (
+              <View
+                key={msg.id}
+                style={[
+                  styles.messageBubbleContainer,
+                  msg.isMe ? styles.myMessageContainer : styles.theirMessageContainer,
+                  { maxWidth: maxBubbleWidth as any },
+                ]}
+              >
+                <View style={[
+                  styles.messageBubble,
+                  msg.isMe ? styles.myBubble : styles.theirBubble,
+                ]}>
+                  <Text style={[
+                    styles.messageText,
+                    msg.isMe ? styles.myMessageText : styles.theirMessageText,
+                  ]}>
+                    {msg.text}
+                  </Text>
+                  <Text style={[
+                    styles.messageTime,
+                    msg.isMe ? styles.myMessageTime : styles.theirMessageTime,
+                  ]}>
+                    {msg.timestamp}
+                    {msg.isMe ? ' \u2713\u2713' : ''}
+                  </Text>
+                </View>
+              </View>
+            ))}
+          </ScrollView>
+
+          {/* Input */}
+          <View style={[styles.inputContainer, { paddingBottom: insets.bottom > 0 ? insets.bottom : 12 }]}>
+            <View style={responsive.isDesktop ? styles.inputInnerDesktop : styles.inputInner}>
+              <Pressable style={styles.attachButton}>
+                <Ionicons name="add-circle" size={28} color={theme.primary} />
+              </Pressable>
+              <View style={styles.inputWrapper}>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Écrire un message..."
+                  placeholderTextColor={theme.textTertiary}
+                  value={inputText}
+                  onChangeText={setInputText}
+                  multiline
+                  maxLength={500}
+                  onSubmitEditing={Platform.OS === 'web' ? handleSend : undefined}
+                />
+              </View>
+              {inputText.trim() ? (
+                <Pressable style={styles.sendButton} onPress={handleSend}>
+                  <Ionicons name="send" size={20} color="#FFFFFF" />
+                </Pressable>
+              ) : (
+                <Pressable style={styles.micButton}>
+                  <Ionicons name="mic" size={24} color={theme.primary} />
+                </Pressable>
+              )}
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </View>
     </SafeAreaView>
   );
 }
@@ -205,6 +213,16 @@ export default function ChatScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: '#F0F2F5',
+  },
+  desktopWrapper: {
+    flex: 1,
+    maxWidth: 800,
+    width: '100%',
+    alignSelf: 'center',
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderColor: theme.border,
     backgroundColor: '#F0F2F5',
   },
   header: {
@@ -274,7 +292,6 @@ const styles = StyleSheet.create({
   },
   messageBubbleContainer: {
     marginVertical: 2,
-    maxWidth: '80%',
   },
   myMessageContainer: {
     alignSelf: 'flex-end',
@@ -318,14 +335,24 @@ const styles = StyleSheet.create({
     color: theme.textTertiary,
   },
   inputContainer: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 8,
     paddingTop: 8,
     borderTopWidth: 1,
     borderTopColor: theme.border,
+  },
+  inputInner: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
     gap: 6,
+  },
+  inputInnerDesktop: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 6,
+    maxWidth: 780,
+    width: '100%',
+    alignSelf: 'center',
   },
   attachButton: {
     width: 40,
@@ -347,6 +374,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: theme.textPrimary,
     maxHeight: 80,
+    ...(Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}),
   },
   sendButton: {
     width: 40,

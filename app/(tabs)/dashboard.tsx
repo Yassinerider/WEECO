@@ -5,6 +5,7 @@ import {
   StyleSheet,
   ScrollView,
   Pressable,
+  Platform,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
@@ -14,6 +15,7 @@ import { theme } from '../../constants/theme';
 import { config } from '../../constants/config';
 import { dashboardStats, recentTrainings, categoryTrainerCount } from '../../services/mockData';
 import { useApp } from '../../contexts/AppContext';
+import { useResponsive } from '../../hooks/useResponsive';
 
 const quickActions = [
   { icon: 'add-circle', label: 'Nouvelle\nformation', color: theme.primary },
@@ -26,6 +28,7 @@ export default function DashboardScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { subscriptionTier } = useApp();
+  const responsive = useResponsive();
 
   const TIER_LABEL: Record<string, { name: string; color: string; icon: string }> = {
     silver: { name: 'Silver', color: '#94A3B8', icon: 'shield-outline' },
@@ -35,131 +38,155 @@ export default function DashboardScreen() {
 
   const tier = TIER_LABEL[subscriptionTier];
 
+  const maxWidth = responsive.value('100%' as any, '100%' as any, 960 as any);
+  const hp = responsive.horizontalPadding;
+
   return (
     <SafeAreaView edges={['top']} style={styles.container}>
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
+        contentContainerStyle={[
+          { paddingBottom: insets.bottom + 16 },
+          responsive.isDesktop && styles.desktopContainer,
+        ]}
         showsVerticalScrollIndicator={false}
       >
-        {/* Header */}
-        <View style={styles.header}>
-          <View style={{ flex: 1 }}>
-            <View style={styles.greetingRow}>
-              <Text style={styles.greeting}>Bonjour</Text>
-              <Pressable
-                style={[styles.tierChip, { backgroundColor: tier.color + '15', borderColor: tier.color }]}
-                onPress={() => router.push('/subscription')}
-              >
-                <Ionicons name={tier.icon as any} size={12} color={tier.color} />
-                <Text style={[styles.tierChipText, { color: tier.color }]}>{tier.name}</Text>
-              </Pressable>
+        <View style={responsive.isDesktop ? { maxWidth: 960, width: '100%', alignSelf: 'center' } : undefined}>
+          {/* Header */}
+          <View style={[styles.header, { paddingHorizontal: hp }]}>
+            <View style={{ flex: 1 }}>
+              <View style={styles.greetingRow}>
+                <Text style={[styles.greeting, { fontSize: responsive.fontSize(15, 16, 16) }]}>Bonjour</Text>
+                <Pressable
+                  style={[styles.tierChip, { backgroundColor: tier.color + '15', borderColor: tier.color }]}
+                  onPress={() => router.push('/subscription')}
+                >
+                  <Ionicons name={tier.icon as any} size={12} color={tier.color} />
+                  <Text style={[styles.tierChipText, { color: tier.color }]}>{tier.name}</Text>
+                </Pressable>
+              </View>
+              <Text style={[styles.companyName, { fontSize: responsive.fontSize(24, 28, 30) }]}>Mon Entreprise</Text>
             </View>
-            <Text style={styles.companyName}>Mon Entreprise</Text>
-          </View>
-          <Pressable style={styles.notifButton}>
-            <Ionicons name="notifications-outline" size={24} color={theme.textPrimary} />
-            <View style={styles.notifDot} />
-          </Pressable>
-        </View>
-
-        {/* Stats Cards */}
-        <View style={styles.statsGrid}>
-          <View style={[styles.statCard, { backgroundColor: '#EDFBF0' }]}>
-            <View style={[styles.statIconBg, { backgroundColor: theme.primary + '20' }]}>
-              <MaterialIcons name="school" size={22} color={theme.primary} />
-            </View>
-            <Text style={[styles.statValue, { color: theme.primary }]}>{dashboardStats.formations}</Text>
-            <Text style={styles.statLabel}>Formations</Text>
-          </View>
-          <View style={[styles.statCard, { backgroundColor: '#EFF6FF' }]}>
-            <View style={[styles.statIconBg, { backgroundColor: theme.accent + '20' }]}>
-              <Ionicons name="heart" size={22} color={theme.accent} />
-            </View>
-            <Text style={[styles.statValue, { color: theme.accent }]}>{dashboardStats.matchesThisWeek}</Text>
-            <Text style={styles.statLabel}>Matchs / sem.</Text>
-          </View>
-          <View style={[styles.statCard, { backgroundColor: '#FFFBEB' }]}>
-            <View style={[styles.statIconBg, { backgroundColor: theme.warning + '20' }]}>
-              <FontAwesome5 name="money-bill-wave" size={18} color={theme.warning} />
-            </View>
-            <Text style={[styles.statValue, { color: theme.warning }]}>{(dashboardStats.budgetSpent / 1000).toFixed(0)}k</Text>
-            <Text style={styles.statLabel}>Budget DH</Text>
-          </View>
-          <View style={[styles.statCard, { backgroundColor: '#FDF4FF' }]}>
-            <View style={[styles.statIconBg, { backgroundColor: '#8B5CF6' + '20' }]}>
-              <FontAwesome5 name="star" size={18} color="#8B5CF6" />
-            </View>
-            <Text style={[styles.statValue, { color: '#8B5CF6' }]}>{dashboardStats.avgRating}</Text>
-            <Text style={styles.statLabel}>Note moy.</Text>
-          </View>
-        </View>
-
-        {/* Quick Actions */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Actions rapides</Text>
-          <View style={styles.quickActionsGrid}>
-            {quickActions.map((action, i) => (
-              <Pressable key={i} style={styles.quickActionItem}>
-                <View style={[styles.quickActionIcon, { backgroundColor: action.color + '15' }]}>
-                  <MaterialIcons name={action.icon as any} size={26} color={action.color} />
-                </View>
-                <Text style={styles.quickActionLabel}>{action.label}</Text>
-              </Pressable>
-            ))}
-          </View>
-        </View>
-
-        {/* Categories */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Catégories</Text>
-          <View style={styles.categoriesWrap}>
-            {Object.entries(categoryTrainerCount).slice(0, 8).map(([cat, count]) => (
-              <Pressable key={cat} style={styles.categoryChip}>
-                <Text style={styles.categoryChipText}>{cat}</Text>
-                <View style={styles.categoryCountBadge}>
-                  <Text style={styles.categoryCountText}>{count}</Text>
-                </View>
-              </Pressable>
-            ))}
-          </View>
-        </View>
-
-        {/* Recent Trainings */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Formations récentes</Text>
-            <Pressable>
-              <Text style={styles.seeAllText}>Voir tout</Text>
+            <Pressable style={styles.notifButton}>
+              <Ionicons name="notifications-outline" size={24} color={theme.textPrimary} />
+              <View style={styles.notifDot} />
             </Pressable>
           </View>
-          {recentTrainings.map((training) => {
-            const statusConfig = config.trainingStatuses[training.status];
-            return (
-              <Pressable key={training.id} style={styles.trainingCard} onPress={() => router.push(`/trainer/${training.trainerPhoto.includes('photo-1560250097') ? '1' : '2'}`)}>
-                <Image
-                  source={{ uri: training.trainerPhoto }}
-                  style={styles.trainingAvatar}
-                  contentFit="cover"
-                />
-                <View style={styles.trainingInfo}>
-                  <Text style={styles.trainingTitle} numberOfLines={1}>{training.title}</Text>
-                  <Text style={styles.trainingTrainer}>{training.trainerName}</Text>
-                  <Text style={styles.trainingDate}>{training.date}</Text>
-                </View>
-                <View style={styles.trainingRight}>
-                  <View style={[styles.statusBadge, { backgroundColor: statusConfig.bg }]}>
-                    <Text style={[styles.statusText, { color: statusConfig.color }]}>
-                      {statusConfig.label}
-                    </Text>
-                  </View>
-                  <Text style={styles.trainingPrice}>
-                    {training.price.toLocaleString('fr-FR')} DH
-                  </Text>
-                </View>
+
+          {/* Stats Cards - responsive grid */}
+          <View style={[
+            styles.statsGrid,
+            { paddingHorizontal: hp },
+            responsive.isDesktop && styles.statsGridDesktop,
+          ]}>
+            <View style={[styles.statCard, { backgroundColor: '#EDFBF0' }, responsive.isDesktop && styles.statCardDesktop]}>
+              <View style={[styles.statIconBg, { backgroundColor: theme.primary + '20' }]}>
+                <MaterialIcons name="school" size={22} color={theme.primary} />
+              </View>
+              <Text style={[styles.statValue, { color: theme.primary }]}>{dashboardStats.formations}</Text>
+              <Text style={styles.statLabel}>Formations</Text>
+            </View>
+            <View style={[styles.statCard, { backgroundColor: '#EFF6FF' }, responsive.isDesktop && styles.statCardDesktop]}>
+              <View style={[styles.statIconBg, { backgroundColor: theme.accent + '20' }]}>
+                <Ionicons name="heart" size={22} color={theme.accent} />
+              </View>
+              <Text style={[styles.statValue, { color: theme.accent }]}>{dashboardStats.matchesThisWeek}</Text>
+              <Text style={styles.statLabel}>Matchs / sem.</Text>
+            </View>
+            <View style={[styles.statCard, { backgroundColor: '#FFFBEB' }, responsive.isDesktop && styles.statCardDesktop]}>
+              <View style={[styles.statIconBg, { backgroundColor: theme.warning + '20' }]}>
+                <FontAwesome5 name="money-bill-wave" size={18} color={theme.warning} />
+              </View>
+              <Text style={[styles.statValue, { color: theme.warning }]}>{(dashboardStats.budgetSpent / 1000).toFixed(0)}k</Text>
+              <Text style={styles.statLabel}>Budget DH</Text>
+            </View>
+            <View style={[styles.statCard, { backgroundColor: '#FDF4FF' }, responsive.isDesktop && styles.statCardDesktop]}>
+              <View style={[styles.statIconBg, { backgroundColor: '#8B5CF6' + '20' }]}>
+                <FontAwesome5 name="star" size={18} color="#8B5CF6" />
+              </View>
+              <Text style={[styles.statValue, { color: '#8B5CF6' }]}>{dashboardStats.avgRating}</Text>
+              <Text style={styles.statLabel}>Note moy.</Text>
+            </View>
+          </View>
+
+          {/* Desktop: two-column layout for quick actions + categories */}
+          <View style={responsive.isDesktop ? styles.twoColumnRow : undefined}>
+            {/* Quick Actions */}
+            <View style={[styles.section, { paddingHorizontal: hp }, responsive.isDesktop && { flex: 1 }]}>
+              <Text style={styles.sectionTitle}>Actions rapides</Text>
+              <View style={styles.quickActionsGrid}>
+                {quickActions.map((action, i) => (
+                  <Pressable key={i} style={[styles.quickActionItem, responsive.isDesktop && styles.quickActionItemDesktop]}>
+                    <View style={[styles.quickActionIcon, { backgroundColor: action.color + '15' }]}>
+                      <MaterialIcons name={action.icon as any} size={26} color={action.color} />
+                    </View>
+                    <Text style={styles.quickActionLabel}>{action.label}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+
+            {/* Categories */}
+            <View style={[styles.section, { paddingHorizontal: hp }, responsive.isDesktop && { flex: 1 }]}>
+              <Text style={styles.sectionTitle}>Catégories</Text>
+              <View style={styles.categoriesWrap}>
+                {Object.entries(categoryTrainerCount).slice(0, 8).map(([cat, count]) => (
+                  <Pressable key={cat} style={styles.categoryChip}>
+                    <Text style={styles.categoryChipText}>{cat}</Text>
+                    <View style={styles.categoryCountBadge}>
+                      <Text style={styles.categoryCountText}>{count}</Text>
+                    </View>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          </View>
+
+          {/* Recent Trainings */}
+          <View style={[styles.section, { paddingHorizontal: hp }]}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>Formations récentes</Text>
+              <Pressable>
+                <Text style={styles.seeAllText}>Voir tout</Text>
               </Pressable>
-            );
-          })}
+            </View>
+            <View style={responsive.isDesktop ? styles.trainingsGrid : undefined}>
+              {recentTrainings.map((training) => {
+                const statusConfig = config.trainingStatuses[training.status];
+                return (
+                  <Pressable
+                    key={training.id}
+                    style={[
+                      styles.trainingCard,
+                      responsive.isDesktop && styles.trainingCardDesktop,
+                    ]}
+                    onPress={() => router.push(`/trainer/${training.trainerPhoto.includes('photo-1560250097') ? '1' : '2'}`)}
+                  >
+                    <Image
+                      source={{ uri: training.trainerPhoto }}
+                      style={styles.trainingAvatar}
+                      contentFit="cover"
+                    />
+                    <View style={styles.trainingInfo}>
+                      <Text style={styles.trainingTitle} numberOfLines={1}>{training.title}</Text>
+                      <Text style={styles.trainingTrainer}>{training.trainerName}</Text>
+                      <Text style={styles.trainingDate}>{training.date}</Text>
+                    </View>
+                    <View style={styles.trainingRight}>
+                      <View style={[styles.statusBadge, { backgroundColor: statusConfig.bg }]}>
+                        <Text style={[styles.statusText, { color: statusConfig.color }]}>
+                          {statusConfig.label}
+                        </Text>
+                      </View>
+                      <Text style={styles.trainingPrice}>
+                        {training.price.toLocaleString('fr-FR')} DH
+                      </Text>
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -170,6 +197,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: theme.backgroundSecondary,
+  },
+  desktopContainer: {
+    alignItems: 'center',
   },
   header: {
     flexDirection: 'row',
@@ -235,12 +265,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     gap: 12,
   },
+  statsGridDesktop: {
+    flexWrap: 'nowrap',
+  },
   statCard: {
     width: '47%',
     flexGrow: 1,
     borderRadius: 16,
     padding: 16,
     ...theme.shadows.card,
+  },
+  statCardDesktop: {
+    width: 'auto',
+    flex: 1,
   },
   statIconBg: {
     width: 40,
@@ -259,6 +296,10 @@ const styles = StyleSheet.create({
     color: theme.textSecondary,
     fontWeight: '500',
     marginTop: 2,
+  },
+  twoColumnRow: {
+    flexDirection: 'row',
+    gap: 16,
   },
   section: {
     paddingHorizontal: 20,
@@ -287,6 +328,9 @@ const styles = StyleSheet.create({
   },
   quickActionItem: {
     alignItems: 'center',
+    width: '23%',
+  },
+  quickActionItemDesktop: {
     width: '23%',
   },
   quickActionIcon: {
@@ -335,6 +379,11 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: theme.primary,
   },
+  trainingsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+  },
   trainingCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -343,6 +392,10 @@ const styles = StyleSheet.create({
     padding: 14,
     marginBottom: 10,
     ...theme.shadows.card,
+  },
+  trainingCardDesktop: {
+    width: '48.5%',
+    marginBottom: 0,
   },
   trainingAvatar: {
     width: 48,

@@ -5,6 +5,7 @@ import {
   StyleSheet,
   Pressable,
   Dimensions,
+  Platform,
 } from 'react-native';
 import { Image } from 'expo-image';
 import Animated, {
@@ -15,7 +16,6 @@ import Animated, {
   withSequence,
   withSpring,
   Easing,
-  FadeIn,
 } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../../constants/theme';
@@ -120,6 +120,11 @@ export default function MatchPopup({ trainer, onDismiss }: MatchPopupProps) {
     transform: [{ scale: contentScale.value }],
   }));
 
+  // Responsive popup width
+  const popupWidth = Platform.OS === 'web'
+    ? Math.min(SCREEN_WIDTH * 0.85, 440)
+    : SCREEN_WIDTH * 0.85;
+
   return (
     <Animated.View style={[styles.overlay, bgStyle]}>
       {/* Confetti */}
@@ -127,7 +132,7 @@ export default function MatchPopup({ trainer, onDismiss }: MatchPopupProps) {
         <ConfettiPiece key={i} index={i} />
       ))}
 
-      <Animated.View style={[styles.content, contentStyle]}>
+      <Animated.View style={[styles.content, contentStyle, { width: popupWidth }]}>
         {/* Celebration Image */}
         <Image
           source={require('../../assets/images/match-celebration.png')}
@@ -182,7 +187,6 @@ const styles = StyleSheet.create({
     zIndex: 1000,
   },
   content: {
-    width: SCREEN_WIDTH * 0.85,
     backgroundColor: '#FFFFFF',
     borderRadius: 28,
     alignItems: 'center',

@@ -11,8 +11,10 @@ import { Image } from 'expo-image';
 import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
+import { Platform } from 'react-native';
 import { theme } from '../../constants/theme';
 import { useApp } from '../../contexts/AppContext';
+import { useResponsive } from '../../hooks/useResponsive';
 import { useAlert } from '../../template';
 
 const TIER_CONFIG: Record<string, { label: string; color: string; bg: string; icon: string }> = {
@@ -33,11 +35,12 @@ export default function ProfilScreen() {
   const router = useRouter();
   const { matches, subscriptionTier } = useApp();
   const { showAlert } = useAlert();
+  const responsive = useResponsive();
 
   const tierInfo = TIER_CONFIG[subscriptionTier];
 
   const handleLogout = () => {
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
     showAlert(
       'Se déconnecter',
       'Êtes-vous sûr de vouloir vous déconnecter ?',
@@ -55,91 +58,102 @@ export default function ProfilScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Profile Header */}
-        <View style={styles.profileHeader}>
-          <View style={styles.avatarContainer}>
-            <View style={styles.avatarPlaceholder}>
-              <Text style={styles.avatarText}>ME</Text>
+        <View style={responsive.isDesktop ? styles.desktopWrapper : undefined}>
+          {/* Profile Header */}
+          <View style={[styles.profileHeader, responsive.isDesktop && styles.profileHeaderDesktop]}>
+            <View style={styles.avatarContainer}>
+              <View style={styles.avatarPlaceholder}>
+                <Text style={styles.avatarText}>ME</Text>
+              </View>
+              <Pressable style={styles.editAvatarButton}>
+                <MaterialIcons name="edit" size={14} color="#FFFFFF" />
+              </Pressable>
             </View>
-            <Pressable style={styles.editAvatarButton}>
-              <MaterialIcons name="edit" size={14} color="#FFFFFF" />
+            <Text style={[styles.companyName, { fontSize: responsive.fontSize(22, 24, 26) }]}>Mon Entreprise</Text>
+            <Text style={styles.companyType}>Entreprise  Casablanca</Text>
+
+            {/* Tier Badge */}
+            <Pressable
+              style={[styles.tierBadge, { backgroundColor: tierInfo.bg, borderColor: tierInfo.color }]}
+              onPress={() => router.push('/subscription')}
+            >
+              <Ionicons name={tierInfo.icon as any} size={16} color={tierInfo.color} />
+              <Text style={[styles.tierBadgeText, { color: tierInfo.color }]}>Plan {tierInfo.label}</Text>
+              <Ionicons name="chevron-forward" size={14} color={tierInfo.color} />
+            </Pressable>
+
+            <Pressable style={styles.editProfileButton}>
+              <Text style={styles.editProfileText}>Modifier le profil</Text>
             </Pressable>
           </View>
-          <Text style={styles.companyName}>Mon Entreprise</Text>
-          <Text style={styles.companyType}>Entreprise  Casablanca</Text>
 
-          {/* Tier Badge */}
-          <Pressable
-            style={[styles.tierBadge, { backgroundColor: tierInfo.bg, borderColor: tierInfo.color }]}
-            onPress={() => router.push('/subscription')}
-          >
-            <Ionicons name={tierInfo.icon as any} size={16} color={tierInfo.color} />
-            <Text style={[styles.tierBadgeText, { color: tierInfo.color }]}>Plan {tierInfo.label}</Text>
-            <Ionicons name="chevron-forward" size={14} color={tierInfo.color} />
-          </Pressable>
-
-          <Pressable style={styles.editProfileButton}>
-            <Text style={styles.editProfileText}>Modifier le profil</Text>
-          </Pressable>
-        </View>
-
-        {/* Quick Stats */}
-        <View style={styles.statsRow}>
-          <View style={styles.statItem}>
-            <Text style={styles.statValue}>{matches.length}</Text>
-            <Text style={styles.statLabel}>Matches</Text>
-          </View>
-          <View style={styles.statDivider} />
-          <View style={styles.statItem}>
-            <Text style={styles.statValue}>12</Text>
-            <Text style={styles.statLabel}>Formations</Text>
-          </View>
-          <View style={styles.statDivider} />
-          <View style={styles.statItem}>
-            <Text style={styles.statValue}>4.7</Text>
-            <Text style={styles.statLabel}>Note moy.</Text>
-          </View>
-        </View>
-
-        {/* Subscription CTA */}
-        <Pressable style={[styles.premiumCard, { backgroundColor: tierInfo.color }]} onPress={() => router.push('/subscription')}>
-          <View style={styles.premiumContent}>
-            <View style={styles.premiumBadge}>
-              <Ionicons name={tierInfo.icon as any} size={18} color="#FFFFFF" />
-            </View>
-            <View style={styles.premiumInfo}>
-              <Text style={styles.premiumTitle}>WEECO {tierInfo.label}</Text>
-              <Text style={styles.premiumSubtitle}>
-                {subscriptionTier === 'diamond' ? 'Accès complet activé' : 'Passez au niveau supérieur'}
-              </Text>
-            </View>
-          </View>
-          <Ionicons name="chevron-forward" size={20} color="#FFFFFF" />
-        </Pressable>
-
-        {/* Menu */}
-        <View style={styles.menuSection}>
-          {menuItems.map((item, index) => (
-            <Pressable key={index} style={styles.menuItem}>
-              <View style={[styles.menuIconBg, { backgroundColor: theme.backgroundSecondary }]}>
-                <MaterialIcons name={item.icon as any} size={22} color={theme.textSecondary} />
+          {/* Content area */}
+          <View style={responsive.isDesktop ? styles.desktopContent : undefined}>
+            {/* Left column on desktop */}
+            <View style={responsive.isDesktop ? styles.desktopLeftCol : undefined}>
+              {/* Quick Stats */}
+              <View style={[styles.statsRow, { marginHorizontal: responsive.horizontalPadding }]}>
+                <View style={styles.statItem}>
+                  <Text style={styles.statValue}>{matches.length}</Text>
+                  <Text style={styles.statLabel}>Matches</Text>
+                </View>
+                <View style={styles.statDivider} />
+                <View style={styles.statItem}>
+                  <Text style={styles.statValue}>12</Text>
+                  <Text style={styles.statLabel}>Formations</Text>
+                </View>
+                <View style={styles.statDivider} />
+                <View style={styles.statItem}>
+                  <Text style={styles.statValue}>4.7</Text>
+                  <Text style={styles.statLabel}>Note moy.</Text>
+                </View>
               </View>
-              <View style={styles.menuTextContainer}>
-                <Text style={styles.menuLabel}>{item.label}</Text>
-                <Text style={styles.menuSubtitle}>{item.subtitle}</Text>
+
+              {/* Subscription CTA */}
+              <Pressable style={[styles.premiumCard, { backgroundColor: tierInfo.color, marginHorizontal: responsive.horizontalPadding }]} onPress={() => router.push('/subscription')}>
+                <View style={styles.premiumContent}>
+                  <View style={styles.premiumBadge}>
+                    <Ionicons name={tierInfo.icon as any} size={18} color="#FFFFFF" />
+                  </View>
+                  <View style={styles.premiumInfo}>
+                    <Text style={styles.premiumTitle}>WEECO {tierInfo.label}</Text>
+                    <Text style={styles.premiumSubtitle}>
+                      {subscriptionTier === 'diamond' ? 'Accès complet activé' : 'Passez au niveau supérieur'}
+                    </Text>
+                  </View>
+                </View>
+                <Ionicons name="chevron-forward" size={20} color="#FFFFFF" />
+              </Pressable>
+            </View>
+
+            {/* Right column on desktop */}
+            <View style={responsive.isDesktop ? styles.desktopRightCol : undefined}>
+              {/* Menu */}
+              <View style={[styles.menuSection, { marginHorizontal: responsive.horizontalPadding }]}>
+                {menuItems.map((item, index) => (
+                  <Pressable key={index} style={styles.menuItem}>
+                    <View style={[styles.menuIconBg, { backgroundColor: theme.backgroundSecondary }]}>
+                      <MaterialIcons name={item.icon as any} size={22} color={theme.textSecondary} />
+                    </View>
+                    <View style={styles.menuTextContainer}>
+                      <Text style={styles.menuLabel}>{item.label}</Text>
+                      <Text style={styles.menuSubtitle}>{item.subtitle}</Text>
+                    </View>
+                    <Ionicons name="chevron-forward" size={18} color={theme.textTertiary} />
+                  </Pressable>
+                ))}
               </View>
-              <Ionicons name="chevron-forward" size={18} color={theme.textTertiary} />
-            </Pressable>
-          ))}
+
+              {/* Logout */}
+              <Pressable style={[styles.logoutButton, { marginHorizontal: responsive.horizontalPadding }]} onPress={handleLogout}>
+                <MaterialIcons name="logout" size={20} color={theme.error} />
+                <Text style={styles.logoutText}>Se déconnecter</Text>
+              </Pressable>
+            </View>
+          </View>
+
+          <Text style={styles.versionText}>WEECO v1.0.0</Text>
         </View>
-
-        {/* Logout */}
-        <Pressable style={styles.logoutButton} onPress={handleLogout}>
-          <MaterialIcons name="logout" size={20} color={theme.error} />
-          <Text style={styles.logoutText}>Se déconnecter</Text>
-        </Pressable>
-
-        <Text style={styles.versionText}>WEECO v1.0.0</Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -150,10 +164,29 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: theme.background,
   },
+  desktopWrapper: {
+    maxWidth: 960,
+    width: '100%',
+    alignSelf: 'center',
+  },
   profileHeader: {
     alignItems: 'center',
     paddingTop: 16,
     paddingBottom: 20,
+  },
+  profileHeaderDesktop: {
+    paddingTop: 32,
+    paddingBottom: 28,
+  },
+  desktopContent: {
+    flexDirection: 'row',
+    gap: 20,
+  },
+  desktopLeftCol: {
+    flex: 1,
+  },
+  desktopRightCol: {
+    flex: 1,
   },
   avatarContainer: {
     position: 'relative',

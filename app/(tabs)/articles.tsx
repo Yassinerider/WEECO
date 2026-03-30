@@ -6,6 +6,7 @@ import {
   FlatList,
   Pressable,
   ScrollView,
+  Platform,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
@@ -14,11 +15,60 @@ import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { theme } from '../../constants/theme';
 import { useApp } from '../../contexts/AppContext';
+import { useResponsive } from '../../hooks/useResponsive';
 import { Article } from '../../services/mockArticles';
 
 const ARTICLE_CATEGORIES = ['Tous', 'Leadership', 'Communication', 'Marketing digital', 'RH stratégique', 'Agilité', 'Finance', 'Développement personnel'];
 
-function ArticleCard({ article, onLike, onPress }: { article: Article; onLike: () => void; onPress: () => void }) {
+function ArticleCard({ article, onLike, onPress, isWide }: { article: Article; onLike: () => void; onPress: () => void; isWide?: boolean }) {
+  if (isWide) {
+    return (
+      <Pressable style={styles.articleCardWide} onPress={onPress}>
+        <Image
+          source={{ uri: article.coverImage }}
+          style={styles.articleCoverWide}
+          contentFit="cover"
+          transition={200}
+        />
+        <View style={styles.articleContentWide}>
+          <View style={styles.articleMeta}>
+            <View style={styles.categoryBadge}>
+              <Text style={styles.categoryBadgeText}>{article.category}</Text>
+            </View>
+            <Text style={styles.readTime}>{article.readTime} min</Text>
+          </View>
+          <Text style={styles.articleTitle} numberOfLines={2}>{article.title}</Text>
+          <Text style={styles.articleExcerpt} numberOfLines={3}>{article.excerpt}</Text>
+          <View style={styles.articleFooter}>
+            <Pressable style={styles.authorRow} onPress={onPress}>
+              <Image source={{ uri: article.trainerPhoto }} style={styles.authorAvatar} contentFit="cover" />
+              <View>
+                <Text style={styles.authorName}>{article.trainerName}</Text>
+                <Text style={styles.publishedAt}>{article.publishedAt}</Text>
+              </View>
+            </Pressable>
+            <View style={styles.engagementRow}>
+              <Pressable style={styles.engagementButton} onPress={onLike}>
+                <Ionicons
+                  name={article.isLiked ? 'heart' : 'heart-outline'}
+                  size={18}
+                  color={article.isLiked ? theme.heartRed : theme.textTertiary}
+                />
+                <Text style={[styles.engagementCount, article.isLiked && { color: theme.heartRed }]}>
+                  {article.likes}
+                </Text>
+              </Pressable>
+              <View style={styles.engagementButton}>
+                <Ionicons name="chatbubble-outline" size={16} color={theme.textTertiary} />
+                <Text style={styles.engagementCount}>{article.comments}</Text>
+              </View>
+            </View>
+          </View>
+        </View>
+      </Pressable>
+    );
+  }
+
   return (
     <Pressable style={styles.articleCard} onPress={onPress}>
       <Image
@@ -73,13 +123,14 @@ export default function ArticlesScreen() {
   const router = useRouter();
   const { articles, toggleArticleLike, subscriptionTier } = useApp();
   const [selectedCategory, setSelectedCategory] = useState('Tous');
+  const responsive = useResponsive();
 
   const filteredArticles = selectedCategory === 'Tous'
     ? articles
     : articles.filter(a => a.category === selectedCategory);
 
   const handleLike = useCallback((articleId: string) => {
-    Haptics.selectionAsync();
+    if (Platform.OS !== 'web') Haptics.selectionAsync();
     toggleArticleLike(articleId);
   }, [toggleArticleLike]);
 
@@ -87,18 +138,10 @@ export default function ArticlesScreen() {
     router.push(`/trainer/${article.trainerId}`);
   }, [router]);
 
-  const renderArticle = useCallback(({ item }: { item: Article }) => (
-    <ArticleCard
-      article={item}
-      onLike={() => handleLike(item.id)}
-      onPress={() => handleArticlePress(item)}
-    />
-  ), [handleLike, handleArticlePress]);
-
   if (subscriptionTier === 'silver') {
     return (
       <SafeAreaView edges={['top']} style={styles.container}>
-        <View style={styles.header}>
+        <View style={[styles.header, { paddingHorizontal: responsive.horizontalPadding }]}>
           <Image source={require('../../assets/images/weeco-logo.jpeg')} style={styles.logoImage} contentFit="contain" />
           <Text style={styles.headerTitle}>Articles</Text>
         </View>
@@ -119,6 +162,76 @@ export default function ArticlesScreen() {
     );
   }
 
+  // Desktop/Tablet: grid layout
+  if (responsive.isDesktop || responsive.isTablet) {
+    const numColumns = responsive.isDesktop ? 3 : 2;
+    return (
+      <SafeAreaView edges={['top']} style={styles.container}>
+        <View style={{ maxWidth: 960, width: '100%', alignSelf: 'center' }}>
+          <View style={[styles.header, { paddingHorizontal: responsive.horizontalPadding }]}>
+            <Image source={require('../../assets/images/weeco-logo.jpeg')} style={styles.logoImage} contentFit="contain" />
+            <Text style={[styles.headerTitle, { fontSize: responsive.fontSize(26, 28, 30) }]}>Articles</Text>
+            {responsive.isDesktop && (
+              <Text style={styles.headerCount}>{filteredArticles.length} articles</Text>
+            )}
+          </View>
+
+          <View style={[styles.filterBar, { marginBottom: 8 }]}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={[styles.filterScroll, { paddingHorizontal: responsive.horizontalPadding }]}
+            >
+              {ARTICLE_CATEGORIES.map((cat) => (
+                <Pressable
+                  key={cat}
+                  style={[styles.filterChip, selectedCategory === cat && styles.filterChipActive]}
+                  onPress={() => setSelectedCategory(cat)}
+                >
+                  <Text style={[styles.filterChipText, selectedCategory === cat && styles.filterChipTextActive]}>
+                    {cat}
+                  </Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+          </View>
+        </View>
+
+        <FlatList
+          data={filteredArticles}
+          keyExtractor={(item) => item.id}
+          numColumns={numColumns}
+          key={`articles-${numColumns}`}
+          renderItem={({ item }) => (
+            <View style={{ flex: 1, padding: 8, maxWidth: `${100 / numColumns}%` }}>
+              <ArticleCard
+                article={item}
+                onLike={() => handleLike(item.id)}
+                onPress={() => handleArticlePress(item)}
+              />
+            </View>
+          )}
+          contentContainerStyle={{
+            paddingHorizontal: responsive.horizontalPadding - 8,
+            paddingBottom: insets.bottom + 16,
+            maxWidth: 960,
+            width: '100%',
+            alignSelf: 'center',
+          }}
+          showsVerticalScrollIndicator={false}
+          ListEmptyComponent={
+            <View style={styles.emptyState}>
+              <Ionicons name="document-text-outline" size={48} color={theme.textTertiary} />
+              <Text style={styles.emptyTitle}>Aucun article</Text>
+              <Text style={styles.emptySubtitle}>Aucun article dans cette catégorie</Text>
+            </View>
+          }
+        />
+      </SafeAreaView>
+    );
+  }
+
+  // Mobile: single column
   return (
     <SafeAreaView edges={['top']} style={styles.container}>
       <View style={styles.header}>
@@ -126,7 +239,6 @@ export default function ArticlesScreen() {
         <Text style={styles.headerTitle}>Articles</Text>
       </View>
 
-      {/* Category Filter */}
       <View style={styles.filterBar}>
         <ScrollView
           horizontal
@@ -150,7 +262,13 @@ export default function ArticlesScreen() {
       <FlatList
         data={filteredArticles}
         keyExtractor={(item) => item.id}
-        renderItem={renderArticle}
+        renderItem={({ item }) => (
+          <ArticleCard
+            article={item}
+            onLike={() => handleLike(item.id)}
+            onPress={() => handleArticlePress(item)}
+          />
+        )}
         contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 16 }}
         showsVerticalScrollIndicator={false}
         ItemSeparatorComponent={() => <View style={{ height: 16 }} />}
@@ -178,6 +296,12 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 4,
     gap: 10,
+  },
+  headerCount: {
+    marginLeft: 'auto',
+    fontSize: 14,
+    color: theme.textTertiary,
+    fontWeight: '500',
   },
   logoImage: {
     width: 36,
@@ -230,6 +354,24 @@ const styles = StyleSheet.create({
   },
   articleContent: {
     padding: 16,
+  },
+  // Wide card for tablet/desktop horizontal layout
+  articleCardWide: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    overflow: 'hidden',
+    flexDirection: 'row',
+    ...theme.shadows.card,
+  },
+  articleCoverWide: {
+    width: 200,
+    height: '100%',
+    minHeight: 200,
+  },
+  articleContentWide: {
+    flex: 1,
+    padding: 16,
+    justifyContent: 'space-between',
   },
   articleMeta: {
     flexDirection: 'row',

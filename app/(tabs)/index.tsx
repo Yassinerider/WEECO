@@ -3,9 +3,9 @@ import {
   View,
   Text,
   StyleSheet,
-  Dimensions,
   Pressable,
   ScrollView,
+  Platform,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
@@ -26,12 +26,10 @@ import { theme } from '../../constants/theme';
 import { config } from '../../constants/config';
 import { useApp } from '../../contexts/AppContext';
 import { Trainer } from '../../services/mockData';
+import { useResponsive } from '../../hooks/useResponsive';
 import MatchPopup from '../../components/feature/MatchPopup';
 
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 const SWIPE_THRESHOLD = 120;
-const CARD_WIDTH = SCREEN_WIDTH - 32;
-const CARD_HEIGHT = SCREEN_HEIGHT * 0.55;
 
 function SwipeCard({
   trainer,
@@ -41,6 +39,9 @@ function SwipeCard({
   onSwipeRight,
   onSuperLike,
   onTap,
+  cardWidth,
+  cardHeight,
+  screenWidth,
 }: {
   trainer: Trainer;
   isTop: boolean;
@@ -49,6 +50,9 @@ function SwipeCard({
   onSwipeRight: () => void;
   onSuperLike: () => void;
   onTap: () => void;
+  cardWidth: number;
+  cardHeight: number;
+  screenWidth: number;
 }) {
   const translateX = useSharedValue(0);
   const translateY = useSharedValue(0);
@@ -64,10 +68,10 @@ function SwipeCard({
 
   const handleSwipeComplete = useCallback((direction: 'left' | 'right') => {
     if (direction === 'right') {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       onSwipeRight();
     } else {
-      Haptics.selectionAsync();
+      if (Platform.OS !== 'web') Haptics.selectionAsync();
       onSwipeLeft();
     }
   }, [onSwipeLeft, onSwipeRight]);
@@ -86,11 +90,11 @@ function SwipeCard({
     })
     .onEnd((event) => {
       if (event.translationX > SWIPE_THRESHOLD) {
-        translateX.value = withTiming(SCREEN_WIDTH * 1.5, { duration: 300 }, () => {
+        translateX.value = withTiming(screenWidth * 1.5, { duration: 300 }, () => {
           runOnJS(handleSwipeComplete)('right');
         });
       } else if (event.translationX < -SWIPE_THRESHOLD) {
-        translateX.value = withTiming(-SCREEN_WIDTH * 1.5, { duration: 300 }, () => {
+        translateX.value = withTiming(-screenWidth * 1.5, { duration: 300 }, () => {
           runOnJS(handleSwipeComplete)('left');
         });
       } else {
@@ -104,7 +108,7 @@ function SwipeCard({
   const animatedCardStyle = useAnimatedStyle(() => {
     const rotation = interpolate(
       translateX.value,
-      [-SCREEN_WIDTH, 0, SCREEN_WIDTH],
+      [-screenWidth, 0, screenWidth],
       [-18, 0, 18],
       Extrapolation.CLAMP
     );
@@ -130,7 +134,11 @@ function SwipeCard({
 
   return (
     <GestureDetector gesture={composed}>
-      <Animated.View style={[styles.card, animatedCardStyle, { zIndex: 100 - index }]}>
+      <Animated.View style={[
+        styles.card,
+        animatedCardStyle,
+        { zIndex: 100 - index, width: cardWidth, height: cardHeight },
+      ]}>
         <Image
           source={{ uri: trainer.photoUrl }}
           style={styles.cardImage}
@@ -138,24 +146,20 @@ function SwipeCard({
           transition={300}
         />
         
-        {/* Gradient overlay */}
         <View style={styles.cardGradient} />
 
-        {/* Like overlay */}
         <Animated.View style={[styles.swipeOverlay, styles.likeOverlay, likeOverlayStyle]}>
           <View style={styles.likeStamp}>
             <Text style={styles.likeStampText}>LIKE</Text>
           </View>
         </Animated.View>
 
-        {/* Pass overlay */}
         <Animated.View style={[styles.swipeOverlay, styles.passOverlay, passOverlayStyle]}>
           <View style={styles.passStamp}>
             <Text style={styles.passStampText}>PASSER</Text>
           </View>
         </Animated.View>
 
-        {/* Top tags */}
         <View style={styles.cardTopTags}>
           {trainer.categories.slice(0, 3).map((cat, i) => (
             <View key={i} style={styles.categoryTag}>
@@ -164,13 +168,11 @@ function SwipeCard({
           ))}
         </View>
 
-        {/* Tap hint */}
         <View style={styles.tapHint}>
           <Ionicons name="expand-outline" size={14} color="rgba(255,255,255,0.8)" />
           <Text style={styles.tapHintText}>Voir profil</Text>
         </View>
 
-        {/* Bottom info */}
         <View style={styles.cardInfo}>
           <View style={styles.cardInfoHeader}>
             <Text style={styles.trainerName} numberOfLines={1}>{trainer.name}</Text>
@@ -227,6 +229,7 @@ function SwipeCard({
 export default function DiscoverScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const responsive = useResponsive();
   const {
     filteredTrainers,
     selectedCategory,
@@ -244,28 +247,40 @@ export default function DiscoverScreen() {
     [filteredTrainers]
   );
 
+  // Responsive card dimensions
+  const cardWidth = responsive.value(
+    responsive.width - 32,
+    Math.min(400, responsive.width - 48),
+    Math.min(420, responsive.width * 0.35)
+  );
+  const cardHeight = responsive.value(
+    responsive.height * 0.55,
+    responsive.height * 0.58,
+    responsive.height * 0.65
+  );
+
   const handleTapCard = useCallback((trainerId: string) => {
-    Haptics.selectionAsync();
+    if (Platform.OS !== 'web') Haptics.selectionAsync();
     router.push(`/trainer/${trainerId}`);
   }, [router]);
 
   const handleButtonSwipeLeft = useCallback(() => {
     if (visibleTrainers.length > 0) {
-      Haptics.selectionAsync();
+      if (Platform.OS !== 'web') Haptics.selectionAsync();
       swipeLeft(visibleTrainers[0].id);
     }
   }, [visibleTrainers, swipeLeft]);
 
   const handleButtonSwipeRight = useCallback(() => {
     if (visibleTrainers.length > 0) {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       swipeRight(visibleTrainers[0]);
     }
   }, [visibleTrainers, swipeRight]);
 
   const handleButtonSuperLike = useCallback(() => {
     if (visibleTrainers.length > 0) {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       superLike(visibleTrainers[0]);
     }
   }, [visibleTrainers, superLike]);
@@ -273,11 +288,14 @@ export default function DiscoverScreen() {
   return (
     <SafeAreaView edges={['top']} style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingHorizontal: responsive.horizontalPadding }]}>
         <View style={styles.headerLeft}>
           <Image source={require('../../assets/images/weeco-logo.jpeg')} style={styles.logoImage} contentFit="contain" />
           <Text style={styles.logo}>WEECO</Text>
         </View>
+        {responsive.isDesktop && (
+          <Text style={styles.desktopSubtitle}>Plateforme B2B de matching formateurs</Text>
+        )}
         <Pressable style={styles.filterButton}>
           <Ionicons name="options-outline" size={22} color={theme.textPrimary} />
         </Pressable>
@@ -288,7 +306,7 @@ export default function DiscoverScreen() {
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.filterScroll}
+          contentContainerStyle={[styles.filterScroll, { paddingHorizontal: responsive.horizontalPadding }]}
         >
           {config.categories.map((cat) => (
             <Pressable
@@ -310,27 +328,76 @@ export default function DiscoverScreen() {
         </ScrollView>
       </View>
 
-      {/* Card Stack */}
-      <View style={styles.cardStack}>
-        {visibleTrainers.length > 0 ? (
-          visibleTrainers.map((trainer, index) => (
-            <SwipeCard
-              key={trainer.id}
-              trainer={trainer}
-              isTop={index === 0}
-              index={index}
-              onSwipeLeft={() => swipeLeft(trainer.id)}
-              onSwipeRight={() => swipeRight(trainer)}
-              onSuperLike={() => superLike(trainer)}
-              onTap={() => handleTapCard(trainer.id)}
-            />
-          )).reverse()
-        ) : (
-          <View style={styles.emptyState}>
-            <Ionicons name="search" size={56} color={theme.textTertiary} />
-            <Text style={styles.emptyTitle}>Plus de profils</Text>
-            <Text style={styles.emptySubtitle}>
-              Changez vos filtres ou revenez plus tard
+      {/* Main content area - Desktop: side by side */}
+      <View style={[styles.mainContent, responsive.isDesktop && styles.mainContentDesktop]}>
+        {/* Card Stack */}
+        <View style={[styles.cardStack, responsive.isDesktop && styles.cardStackDesktop]}>
+          {visibleTrainers.length > 0 ? (
+            visibleTrainers.map((trainer, index) => (
+              <SwipeCard
+                key={trainer.id}
+                trainer={trainer}
+                isTop={index === 0}
+                index={index}
+                onSwipeLeft={() => swipeLeft(trainer.id)}
+                onSwipeRight={() => swipeRight(trainer)}
+                onSuperLike={() => superLike(trainer)}
+                onTap={() => handleTapCard(trainer.id)}
+                cardWidth={cardWidth}
+                cardHeight={cardHeight}
+                screenWidth={responsive.width}
+              />
+            )).reverse()
+          ) : (
+            <View style={styles.emptyState}>
+              <Ionicons name="search" size={56} color={theme.textTertiary} />
+              <Text style={styles.emptyTitle}>Plus de profils</Text>
+              <Text style={styles.emptySubtitle}>
+                Changez vos filtres ou revenez plus tard
+              </Text>
+            </View>
+          )}
+        </View>
+
+        {/* Desktop sidebar info */}
+        {responsive.isDesktop && visibleTrainers.length > 0 && (
+          <View style={styles.desktopSidebar}>
+            <View style={styles.sidebarCard}>
+              <Text style={styles.sidebarTitle}>Profil en cours</Text>
+              <View style={styles.sidebarDivider} />
+              <Text style={styles.sidebarName}>{visibleTrainers[0].name}</Text>
+              <Text style={styles.sidebarSpecialty}>{visibleTrainers[0].specialty}</Text>
+              <View style={styles.sidebarDetail}>
+                <Ionicons name="location" size={16} color={theme.primary} />
+                <Text style={styles.sidebarDetailText}>{visibleTrainers[0].location}</Text>
+              </View>
+              <View style={styles.sidebarDetail}>
+                <Ionicons name="briefcase" size={16} color={theme.primary} />
+                <Text style={styles.sidebarDetailText}>{visibleTrainers[0].experience} ans d'expérience</Text>
+              </View>
+              <View style={styles.sidebarDetail}>
+                <FontAwesome name="star" size={16} color={theme.gold} />
+                <Text style={styles.sidebarDetailText}>{visibleTrainers[0].rating} ({visibleTrainers[0].reviewCount} avis)</Text>
+              </View>
+              <Text style={styles.sidebarBio}>{visibleTrainers[0].bio}</Text>
+              <View style={styles.sidebarCerts}>
+                {visibleTrainers[0].certifications.map((cert, i) => (
+                  <View key={i} style={styles.sidebarCertChip}>
+                    <Ionicons name="ribbon" size={12} color={theme.primary} />
+                    <Text style={styles.sidebarCertText}>{cert}</Text>
+                  </View>
+                ))}
+              </View>
+              <Pressable
+                style={styles.sidebarViewButton}
+                onPress={() => handleTapCard(visibleTrainers[0].id)}
+              >
+                <Text style={styles.sidebarViewButtonText}>Voir le profil complet</Text>
+                <Ionicons name="arrow-forward" size={16} color={theme.primary} />
+              </Pressable>
+            </View>
+            <Text style={styles.sidebarHint}>
+              {filteredTrainers.length} formateurs disponibles
             </Text>
           </View>
         )}
@@ -387,6 +454,11 @@ const styles = StyleSheet.create({
     color: theme.primary,
     letterSpacing: -0.5,
   },
+  desktopSubtitle: {
+    fontSize: 14,
+    color: theme.textSecondary,
+    fontWeight: '500',
+  },
   filterButton: {
     width: 40,
     height: 40,
@@ -424,16 +496,28 @@ const styles = StyleSheet.create({
   filterChipTextActive: {
     color: '#FFFFFF',
   },
+  mainContent: {
+    flex: 1,
+  },
+  mainContentDesktop: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'center',
+    paddingHorizontal: 32,
+    gap: 32,
+  },
   cardStack: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 16,
   },
+  cardStackDesktop: {
+    flex: 0,
+    paddingHorizontal: 0,
+  },
   card: {
     position: 'absolute',
-    width: CARD_WIDTH,
-    height: CARD_HEIGHT,
     borderRadius: 20,
     overflow: 'hidden',
     backgroundColor: '#1a1a1a',
@@ -687,5 +771,99 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: theme.textSecondary,
     textAlign: 'center',
+  },
+  // Desktop sidebar
+  desktopSidebar: {
+    width: 340,
+    paddingTop: 16,
+  },
+  sidebarCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    padding: 24,
+    ...theme.shadows.cardElevated,
+  },
+  sidebarTitle: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: theme.textTertiary,
+    textTransform: 'uppercase',
+    letterSpacing: 1,
+  },
+  sidebarDivider: {
+    height: 1,
+    backgroundColor: theme.borderLight,
+    marginVertical: 12,
+  },
+  sidebarName: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: theme.textPrimary,
+  },
+  sidebarSpecialty: {
+    fontSize: 14,
+    color: theme.primary,
+    fontWeight: '600',
+    marginTop: 2,
+    marginBottom: 14,
+  },
+  sidebarDetail: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 8,
+  },
+  sidebarDetailText: {
+    fontSize: 14,
+    color: theme.textSecondary,
+    fontWeight: '500',
+  },
+  sidebarBio: {
+    fontSize: 14,
+    lineHeight: 21,
+    color: theme.textSecondary,
+    marginTop: 10,
+    marginBottom: 14,
+  },
+  sidebarCerts: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginBottom: 16,
+  },
+  sidebarCertChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: theme.backgroundTertiary,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
+    gap: 4,
+  },
+  sidebarCertText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: theme.primaryDark,
+  },
+  sidebarViewButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: theme.primary,
+    borderRadius: 12,
+    paddingVertical: 12,
+    gap: 8,
+  },
+  sidebarViewButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: theme.primary,
+  },
+  sidebarHint: {
+    textAlign: 'center',
+    fontSize: 13,
+    color: theme.textTertiary,
+    marginTop: 12,
   },
 });
