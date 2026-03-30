@@ -5,6 +5,7 @@ import {
   StyleSheet,
   ScrollView,
   Pressable,
+  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
@@ -15,7 +16,8 @@ import { Platform } from 'react-native';
 import { theme } from '../../constants/theme';
 import { useApp } from '../../contexts/AppContext';
 import { useResponsive } from '../../hooks/useResponsive';
-import { useAlert } from '../../template';
+import { useAlert, useAuth } from '../../template';
+import { useUserProfile } from '../../hooks/useUserProfile';
 
 const TIER_CONFIG: Record<string, { label: string; color: string; bg: string; icon: string }> = {
   silver: { label: 'Silver', color: '#94A3B8', bg: '#F1F5F9', icon: 'shield-outline' },
@@ -35,9 +37,15 @@ export default function ProfilScreen() {
   const router = useRouter();
   const { matches, subscriptionTier } = useApp();
   const { showAlert } = useAlert();
+  const { logout, user } = useAuth();
+  const { profile, profileLoading } = useUserProfile();
   const responsive = useResponsive();
 
   const tierInfo = TIER_CONFIG[subscriptionTier];
+
+  const displayName = profile?.full_name || profile?.company_name || user?.email?.split('@')[0] || 'Utilisateur';
+  const displayInitials = displayName.substring(0, 2).toUpperCase();
+  const roleLabel = profile?.role === 'trainer' ? 'Formateur' : 'Entreprise';
 
   const handleLogout = () => {
     if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
@@ -46,10 +54,27 @@ export default function ProfilScreen() {
       'Êtes-vous sûr de vouloir vous déconnecter ?',
       [
         { text: 'Annuler', style: 'cancel' },
-        { text: 'Déconnexion', style: 'destructive', onPress: () => {} },
+        {
+          text: 'Déconnexion',
+          style: 'destructive',
+          onPress: async () => {
+            const { error } = await logout();
+            if (error) showAlert('Erreur', error);
+          },
+        },
       ]
     );
   };
+
+  if (profileLoading) {
+    return (
+      <SafeAreaView edges={['top']} style={styles.container}>
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+          <ActivityIndicator size="large" color={theme.primary} />
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView edges={['top']} style={styles.container}>
@@ -63,14 +88,14 @@ export default function ProfilScreen() {
           <View style={[styles.profileHeader, responsive.isDesktop && styles.profileHeaderDesktop]}>
             <View style={styles.avatarContainer}>
               <View style={styles.avatarPlaceholder}>
-                <Text style={styles.avatarText}>ME</Text>
+                <Text style={styles.avatarText}>{displayInitials}</Text>
               </View>
               <Pressable style={styles.editAvatarButton}>
                 <MaterialIcons name="edit" size={14} color="#FFFFFF" />
               </Pressable>
             </View>
-            <Text style={[styles.companyName, { fontSize: responsive.fontSize(22, 24, 26) }]}>Mon Entreprise</Text>
-            <Text style={styles.companyType}>Entreprise  Casablanca</Text>
+            <Text style={[styles.companyName, { fontSize: responsive.fontSize(22, 24, 26) }]}>{displayName}</Text>
+            <Text style={styles.companyType}>{roleLabel}  {user?.email}</Text>
 
             {/* Tier Badge */}
             <Pressable

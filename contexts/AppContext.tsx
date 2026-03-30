@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
 import { trainers as allTrainers, matches as initialMatches, Trainer, Match } from '../services/mockData';
 import { articles as allArticles, Article, Review, reviews as allReviews } from '../services/mockArticles';
+import { UserProfileProvider } from './UserProfileContext';
 
 export type SubscriptionTier = 'silver' | 'gold' | 'diamond';
 
@@ -145,6 +146,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [customReviews]);
 
   return (
+    <UserProfileProvider>
     <AppContext.Provider value={{
       trainers: allTrainers,
       currentIndex,
@@ -171,6 +173,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }}>
       {children}
     </AppContext.Provider>
+    </UserProfileProvider>
   );
 }
 
