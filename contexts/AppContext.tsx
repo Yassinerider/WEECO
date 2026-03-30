@@ -1,0 +1,181 @@
+import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import { trainers as allTrainers, matches as initialMatches, Trainer, Match } from '../services/mockData';
+import { articles as allArticles, Article, Review, reviews as allReviews } from '../services/mockArticles';
+
+export type SubscriptionTier = 'silver' | 'gold' | 'diamond';
+
+interface AppState {
+  trainers: Trainer[];
+  currentIndex: number;
+  matches: Match[];
+  passedIds: string[];
+  shortlistedIds: string[];
+  showMatch: boolean;
+  lastMatchedTrainer: Trainer | null;
+  selectedCategory: string;
+  subscriptionTier: SubscriptionTier;
+  articles: Article[];
+  trainerRatings: Record<string, number>;
+}
+
+interface AppContextType extends AppState {
+  swipeRight: (trainer: Trainer) => void;
+  swipeLeft: (trainerId: string) => void;
+  superLike: (trainer: Trainer) => void;
+  dismissMatch: () => void;
+  setSelectedCategory: (category: string) => void;
+  filteredTrainers: Trainer[];
+  addMessage: (matchId: string, text: string) => void;
+  setSubscriptionTier: (tier: SubscriptionTier) => void;
+  toggleArticleLike: (articleId: string) => void;
+  addReview: (trainerId: string, rating: number, comment: string) => void;
+  getTrainerReviews: (trainerId: string) => Review[];
+}
+
+const AppContext = createContext<AppContextType | undefined>(undefined);
+
+export function AppProvider({ children }: { children: ReactNode }) {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [matches, setMatches] = useState<Match[]>(initialMatches);
+  const [passedIds, setPassedIds] = useState<string[]>([]);
+  const [shortlistedIds, setShortlistedIds] = useState<string[]>([]);
+  const [showMatch, setShowMatch] = useState(false);
+  const [lastMatchedTrainer, setLastMatchedTrainer] = useState<Trainer | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState('Tous');
+  const [swipedIds, setSwipedIds] = useState<string[]>(initialMatches.map(m => m.trainerId));
+  const [subscriptionTier, setSubscriptionTier] = useState<SubscriptionTier>('gold');
+  const [articles, setArticles] = useState<Article[]>(allArticles);
+  const [trainerRatings, setTrainerRatings] = useState<Record<string, number>>({});
+  const [customReviews, setCustomReviews] = useState<Review[]>([]);
+
+  const filteredTrainers = allTrainers.filter(t => {
+    if (swipedIds.includes(t.id) || passedIds.includes(t.id)) return false;
+    if (selectedCategory === 'Tous') return true;
+    return t.categories.includes(selectedCategory);
+  });
+
+  const swipeRight = useCallback((trainer: Trainer) => {
+    const isMatch = Math.random() > 0.3;
+    setSwipedIds(prev => [...prev, trainer.id]);
+    
+    if (isMatch) {
+      const newMatch: Match = {
+        id: `m${Date.now()}`,
+        trainerId: trainer.id,
+        trainerName: trainer.name,
+        trainerPhoto: trainer.photoUrl.replace('600&h=800', '200&h=200'),
+        trainerSpecialty: trainer.specialty,
+        matchedAt: new Date().toISOString().split('T')[0],
+        lastMessage: 'Nouveau match ! Commencez la conversation.',
+        lastMessageAt: 'Maintenant',
+        unreadCount: 0,
+      };
+      setMatches(prev => [newMatch, ...prev]);
+      setLastMatchedTrainer(trainer);
+      setShowMatch(true);
+    }
+    setCurrentIndex(prev => prev + 1);
+  }, []);
+
+  const swipeLeft = useCallback((trainerId: string) => {
+    setPassedIds(prev => [...prev, trainerId]);
+    setSwipedIds(prev => [...prev, trainerId]);
+    setCurrentIndex(prev => prev + 1);
+  }, []);
+
+  const superLike = useCallback((trainer: Trainer) => {
+    setShortlistedIds(prev => [...prev, trainer.id]);
+    setSwipedIds(prev => [...prev, trainer.id]);
+    const newMatch: Match = {
+      id: `m${Date.now()}`,
+      trainerId: trainer.id,
+      trainerName: trainer.name,
+      trainerPhoto: trainer.photoUrl.replace('600&h=800', '200&h=200'),
+      trainerSpecialty: trainer.specialty,
+      matchedAt: new Date().toISOString().split('T')[0],
+      lastMessage: 'Super Like ! Ce formateur a été shortlisté.',
+      lastMessageAt: 'Maintenant',
+      unreadCount: 0,
+    };
+    setMatches(prev => [newMatch, ...prev]);
+    setLastMatchedTrainer(trainer);
+    setShowMatch(true);
+    setCurrentIndex(prev => prev + 1);
+  }, []);
+
+  const dismissMatch = useCallback(() => {
+    setShowMatch(false);
+    setLastMatchedTrainer(null);
+  }, []);
+
+  const addMessage = useCallback((matchId: string, text: string) => {
+    setMatches(prev => prev.map(m =>
+      m.id === matchId ? { ...m, lastMessage: text, lastMessageAt: 'Maintenant', unreadCount: 0 } : m
+    ));
+  }, []);
+
+  const toggleArticleLike = useCallback((articleId: string) => {
+    setArticles(prev => prev.map(a =>
+      a.id === articleId
+        ? { ...a, isLiked: !a.isLiked, likes: a.isLiked ? a.likes - 1 : a.likes + 1 }
+        : a
+    ));
+  }, []);
+
+  const addReview = useCallback((trainerId: string, rating: number, comment: string) => {
+    const newReview: Review = {
+      id: `review_${Date.now()}`,
+      trainerId,
+      companyName: 'Mon Entreprise',
+      companyAvatar: 'ME',
+      rating,
+      comment,
+      trainingTitle: 'Formation récente',
+      date: 'Mar 2026',
+      helpful: 0,
+    };
+    setCustomReviews(prev => [newReview, ...prev]);
+    setTrainerRatings(prev => ({ ...prev, [trainerId]: rating }));
+  }, []);
+
+  const getTrainerReviews = useCallback((trainerId: string): Review[] => {
+    const mockReviews = allReviews.filter(r => r.trainerId === trainerId);
+    const custom = customReviews.filter(r => r.trainerId === trainerId);
+    return [...custom, ...mockReviews];
+  }, [customReviews]);
+
+  return (
+    <AppContext.Provider value={{
+      trainers: allTrainers,
+      currentIndex,
+      matches,
+      passedIds,
+      shortlistedIds,
+      showMatch,
+      lastMatchedTrainer,
+      selectedCategory,
+      subscriptionTier,
+      articles,
+      trainerRatings,
+      swipeRight,
+      swipeLeft,
+      superLike,
+      dismissMatch,
+      setSelectedCategory,
+      filteredTrainers,
+      addMessage,
+      setSubscriptionTier,
+      toggleArticleLike,
+      addReview,
+      getTrainerReviews,
+    }}>
+      {children}
+    </AppContext.Provider>
+  );
+}
+
+export function useApp() {
+  const context = useContext(AppContext);
+  if (!context) throw new Error('useApp must be used within AppProvider');
+  return context;
+}
