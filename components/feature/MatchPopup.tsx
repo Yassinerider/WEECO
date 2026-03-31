@@ -87,7 +87,7 @@ export default function MatchPopup({ trainer, onDismiss }: MatchPopupProps) {
         </View>
 
         <Text style={styles.matchTitle}>C'est un Match !</Text>
-        <Text style={styles.matchSubtitle}>Vous et {trainer.name} souhaitez collaborer</Text>
+    <Text style={styles.matchSubtitle}>Vous et {trainer.name} souhaitez collaborer sur WEECO LAB</Text>
 
         <View style={styles.trainerMiniCard}>
           <Avatar initial={trainer.avatarInitial} color={trainer.avatarColor} size={52} fontSize={22} />

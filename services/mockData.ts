@@ -520,7 +520,7 @@ export const getMessagesForMatch = (matchId: string): Message[] => {
   };
   return messagesByMatch[matchId] || [
     { id: 'default1', matchId, senderId: 'hr', text: 'Bonjour, je suis interesse par vos formations.', timestamp: '10:00', isMe: true },
-    { id: 'default2', matchId, senderId: 'trainer', text: 'Bonjour ! Ravi de vous rencontrer sur WEECO. Comment puis-je vous aider ?', timestamp: '10:15', isMe: false },
+    { id: 'default2', matchId, senderId: 'trainer', text: 'Bonjour ! Ravi de vous rencontrer sur WEECO LAB. Comment puis-je vous aider ?', timestamp: '10:15', isMe: false },
   ];
 };
 

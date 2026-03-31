@@ -5,11 +5,11 @@ import {
   StyleSheet,
   ScrollView,
   Pressable,
-  Platform,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons, MaterialIcons, FontAwesome5 } from '@expo/vector-icons';
+import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import { theme } from '../../constants/theme';
 import { dashboardStats, recentTrainings } from '../../services/mockData';
 import { useApp } from '../../contexts/AppContext';
@@ -17,19 +17,18 @@ import { useResponsive } from '../../hooks/useResponsive';
 import { config } from '../../constants/config';
 import { Avatar } from '../../components/ui/Avatar';
 
-// News/dashboard combined screen
 const NEWS_ITEMS = [
-  { id: 'n1', title: 'WEECO lance son programme de points', excerpt: 'Gagnez des points en jouant, postant et partageant. Utilisez-les pour payer votre abonnement.', date: 'Il y a 1h', icon: 'star' as const, color: theme.gold },
-  { id: 'n2', title: 'Nouveaux formateurs cette semaine', excerpt: '12 nouveaux formateurs certifies ont rejoint la plateforme WEECO.', date: 'Il y a 3h', icon: 'person-add' as const, color: theme.primary },
-  { id: 'n3', title: 'Mise a jour: 4 nouveaux jeux disponibles', excerpt: 'Scramble, Sudoku, Mots Croises et Quiz sont maintenant accessibles.', date: 'Hier', icon: 'game-controller' as const, color: '#8B5CF6' },
+  { id: 'n1', title: 'WEECO LAB lance son programme de points', excerpt: 'Gagnez des points en jouant, postant et partageant. Utilisez-les pour payer votre abonnement.', date: 'Il y a 1h', icon: 'star' as const, color: theme.gold },
+  { id: 'n2', title: 'Nouveaux formateurs cette semaine', excerpt: '12 nouveaux formateurs certifies ont rejoint la plateforme WEECO LAB.', date: 'Il y a 3h', icon: 'person-add' as const, color: theme.primary },
+  { id: 'n3', title: 'Brain Gymnastics: 4 jeux disponibles', excerpt: 'Scramble, Sudoku, Mots Croises et Quiz sont maintenant accessibles.', date: 'Hier', icon: 'brain' as const, color: theme.vibrant.purple },
   { id: 'n4', title: 'Formation leadership: tendances 2026', excerpt: 'Le leadership transformationnel est au coeur des demandes des entreprises marocaines.', date: 'Il y a 2j', icon: 'trending-up' as const, color: theme.accent },
-  { id: 'n5', title: 'Evenement networking WEECO Casablanca', excerpt: 'Rejoignez-nous le 15 avril pour un evenement exclusif de networking entre formateurs et entreprises.', date: 'Il y a 3j', icon: 'calendar' as const, color: '#EC4899' },
+  { id: 'n5', title: 'Evenement networking WEECO LAB Casablanca', excerpt: 'Rejoignez-nous le 15 avril pour un evenement exclusif de networking entre formateurs et entreprises.', date: 'Il y a 3j', icon: 'calendar' as const, color: theme.vibrant.pink },
 ];
 
 export default function NewsScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { matches, points, subscriptionTier } = useApp();
+  const { matches, points } = useApp();
   const responsive = useResponsive();
 
   return (
@@ -44,19 +43,19 @@ export default function NewsScreen() {
           <View style={[styles.header, { paddingHorizontal: responsive.horizontalPadding }]}>
             <Text style={styles.headerTitle}>Actualites</Text>
             <Pressable style={styles.notifButton}>
-              <Ionicons name="notifications-outline" size={24} color={theme.textPrimary} />
+              <Ionicons name="notifications-outline" size={24} color={theme.primary} />
               <View style={styles.notifDot} />
             </Pressable>
           </View>
 
           {/* Quick Stats */}
           <View style={[styles.statsRow, { paddingHorizontal: responsive.horizontalPadding }]}>
-            <View style={[styles.statCard, { backgroundColor: '#EDFBF0' }]}>
+            <View style={[styles.statCard, { backgroundColor: theme.backgroundTertiary }]}>
               <MaterialIcons name="school" size={22} color={theme.primary} />
               <Text style={[styles.statValue, { color: theme.primary }]}>{dashboardStats.formations}</Text>
               <Text style={styles.statLabel}>Formations</Text>
             </View>
-            <View style={[styles.statCard, { backgroundColor: '#EFF6FF' }]}>
+            <View style={[styles.statCard, { backgroundColor: '#FFF7ED' }]}>
               <Ionicons name="heart" size={22} color={theme.accent} />
               <Text style={[styles.statValue, { color: theme.accent }]}>{matches.length}</Text>
               <Text style={styles.statLabel}>Matches</Text>
@@ -69,13 +68,20 @@ export default function NewsScreen() {
           </View>
 
           {/* Matches shortcut */}
-          <Pressable style={[styles.matchesBanner, { marginHorizontal: responsive.horizontalPadding }]} onPress={() => router.push('/(tabs)/discover')}>
-            <Ionicons name="chatbubbles" size={22} color="#FFFFFF" />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.matchesBannerTitle}>{matches.length} conversations actives</Text>
-              <Text style={styles.matchesBannerSub}>Consultez vos matches et echangez</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={20} color="#FFFFFF" />
+          <Pressable style={[styles.matchesBanner, { marginHorizontal: responsive.horizontalPadding }]} onPress={() => router.push('/(tabs)/matches')}>
+            <LinearGradient
+              colors={[theme.gradientStart, theme.gradientEnd]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.matchesBannerGradient}
+            >
+              <Ionicons name="chatbubbles" size={22} color="#FFFFFF" />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.matchesBannerTitle}>{matches.length} conversations actives</Text>
+                <Text style={styles.matchesBannerSub}>Consultez vos matches et echangez</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={20} color="#FFFFFF" />
+            </LinearGradient>
           </Pressable>
 
           {/* Recent trainings */}
@@ -130,7 +136,8 @@ const styles = StyleSheet.create({
   statCard: { flex: 1, borderRadius: 14, padding: 14, alignItems: 'center', gap: 6, ...theme.shadows.card },
   statValue: { fontSize: 22, fontWeight: '700' },
   statLabel: { fontSize: 11, fontWeight: '500', color: theme.textSecondary },
-  matchesBanner: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.primary, borderRadius: 16, padding: 16, gap: 12, marginBottom: 20 },
+  matchesBanner: { marginBottom: 20, borderRadius: 16, overflow: 'hidden' },
+  matchesBannerGradient: { flexDirection: 'row', alignItems: 'center', padding: 16, gap: 12 },
   matchesBannerTitle: { fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
   matchesBannerSub: { fontSize: 12, color: 'rgba(255,255,255,0.8)', marginTop: 2 },
   section: { marginBottom: 20 },

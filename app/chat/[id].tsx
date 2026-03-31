@@ -59,7 +59,7 @@ export default function ChatScreen() {
         if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         showAlert(
           'Message bloque',
-          'Le partage de numeros de telephone, emails ou coordonnees personnelles est interdit sur WEECO. Veuillez utiliser la messagerie interne.'
+          'Le partage de numeros de telephone, emails ou coordonnees personnelles est interdit sur WEECO LAB. Veuillez utiliser la messagerie interne.'
         );
         // Show censored version
         setInputText(result.censoredText);
@@ -159,7 +159,7 @@ export default function ChatScreen() {
             {/* Security notice */}
             <View style={styles.securityNotice}>
               <Ionicons name="shield-checkmark" size={14} color={theme.primary} />
-              <Text style={styles.securityText}>Le partage de coordonnees personnelles est interdit sur WEECO</Text>
+              <Text style={styles.securityText}>Le partage de coordonnees personnelles est interdit sur WEECO LAB</Text>
             </View>
 
             {messages.map((msg) => (

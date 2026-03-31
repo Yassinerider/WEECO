@@ -64,7 +64,7 @@ export default function SubscriptionScreen() {
         <View style={styles.heroSection}>
           <Image source={require('../assets/images/weeco-logo.jpeg')} style={styles.logo} contentFit="contain" />
           <Text style={styles.heroTitle}>Choisissez votre plan</Text>
-          <Text style={styles.heroSubtitle}>Debloquez tout le potentiel de WEECO</Text>
+          <Text style={styles.heroSubtitle}>Debloquez tout le potentiel de WEECO LAB</Text>
         </View>
 
         {/* View Mode Toggle */}

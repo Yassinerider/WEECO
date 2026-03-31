@@ -1,7 +1,8 @@
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Platform } from 'react-native';
+import { Platform, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { theme } from '../../constants/theme';
 
 export default function TabLayout() {
@@ -13,8 +14,8 @@ export default function TabLayout() {
         headerShown: false,
         tabBarStyle: {
           height: Platform.select({
-            ios: insets.bottom + 60,
-            android: insets.bottom + 60,
+            ios: insets.bottom + 62,
+            android: insets.bottom + 62,
             default: 70,
           }),
           paddingTop: 8,
@@ -24,8 +25,12 @@ export default function TabLayout() {
             default: 8,
           }),
           backgroundColor: '#FFFFFF',
-          borderTopWidth: 1,
-          borderTopColor: theme.border,
+          borderTopWidth: 0,
+          ...Platform.select({
+            ios: { shadowColor: '#1B7A2F', shadowOffset: { width: 0, height: -2 }, shadowOpacity: 0.08, shadowRadius: 12 },
+            android: { elevation: 8 },
+            default: { shadowColor: '#1B7A2F', shadowOffset: { width: 0, height: -2 }, shadowOpacity: 0.08, shadowRadius: 12 },
+          }),
         },
         tabBarActiveTintColor: theme.primary,
         tabBarInactiveTintColor: theme.textTertiary,
@@ -47,7 +52,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="games"
         options={{
-          title: 'Jeux',
+          title: 'Brain Gym',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="brain" size={size} color={color} />
           ),
@@ -58,7 +63,9 @@ export default function TabLayout() {
         options={{
           title: 'Decouvrir',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="compass" size={size} color={color} />
+            <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: theme.primary, alignItems: 'center', justifyContent: 'center', marginBottom: Platform.OS === 'web' ? 0 : 16 }}>
+              <Ionicons name="compass" size={26} color="#FFFFFF" />
+            </View>
           ),
         }}
       />
@@ -77,6 +84,15 @@ export default function TabLayout() {
           title: 'Posts',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="document-text" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="matches"
+        options={{
+          title: 'Matches',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="chatbubbles" size={size} color={color} />
           ),
         }}
       />

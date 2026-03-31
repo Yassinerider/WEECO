@@ -133,7 +133,7 @@ export default function LoginScreen() {
                 </View>
                 <Text style={styles.roleTitle}>Quel est votre profil ?</Text>
                 <Text style={styles.roleSubtitle}>
-                  Choisissez votre rôle pour personnaliser votre expérience WEECO
+                  Choisissez votre rôle pour personnaliser votre expérience WEECO LAB
                 </Text>
               </View>
 
@@ -331,7 +331,7 @@ export default function LoginScreen() {
                 style={styles.logo}
                 contentFit="contain"
               />
-              <Text style={styles.brandName}>WEECO</Text>
+              <Text style={styles.brandName}>WEECO LAB</Text>
               <Text style={styles.brandTagline}>
                 Connectez-vous aux meilleurs formateurs
               </Text>

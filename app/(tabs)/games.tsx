@@ -9,7 +9,8 @@ import {
   Platform,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons, MaterialIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { theme } from '../../constants/theme';
 import { useApp } from '../../contexts/AppContext';
@@ -21,10 +22,10 @@ type GameType = 'menu' | 'scramble' | 'sudoku' | 'crossword' | 'quiz';
 const SCRAMBLE_WORDS = [
   { word: 'LEADERSHIP', hint: 'Capacite a diriger' },
   { word: 'FORMATION', hint: 'Apprentissage structure' },
-  { word: 'STRATEGIE', hint: 'Plan d\'action' },
+  { word: 'STRATEGIE', hint: "Plan d'action" },
   { word: 'COACHING', hint: 'Accompagnement personnalise' },
   { word: 'MARKETING', hint: 'Promotion et vente' },
-  { word: 'MANAGEMENT', hint: 'Gestion d\'equipe' },
+  { word: 'MANAGEMENT', hint: "Gestion d'equipe" },
   { word: 'AGILE', hint: 'Methodologie flexible' },
   { word: 'DIGITAL', hint: 'Numerique' },
 ];
@@ -71,7 +72,7 @@ function ScrambleGame({ onWin, onBack }: { onWin: () => void; onBack: () => void
   }, [guess, wordIndex, score, onWin, showAlert]);
 
   return (
-    <View style={styles.gameContainer}>
+    <SafeAreaView edges={['top']} style={styles.gameContainer}>
       <View style={styles.gameHeader}>
         <Pressable onPress={onBack} style={styles.gameBackBtn}>
           <Ionicons name="arrow-back" size={24} color={theme.textPrimary} />
@@ -108,7 +109,7 @@ function ScrambleGame({ onWin, onBack }: { onWin: () => void; onBack: () => void
           <Text style={styles.checkButtonText}>Verifier</Text>
         </Pressable>
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -159,7 +160,7 @@ function SudokuGame({ onWin, onBack }: { onWin: () => void; onBack: () => void }
   }, [grid, onWin, showAlert]);
 
   return (
-    <View style={styles.gameContainer}>
+    <SafeAreaView edges={['top']} style={styles.gameContainer}>
       <View style={styles.gameHeader}>
         <Pressable onPress={onBack} style={styles.gameBackBtn}>
           <Ionicons name="arrow-back" size={24} color={theme.textPrimary} />
@@ -179,7 +180,6 @@ function SudokuGame({ onWin, onBack }: { onWin: () => void; onBack: () => void }
                   style={[
                     styles.sudokuCell,
                     !isEditable(r, c) && styles.sudokuCellFixed,
-                    (r === 1 || r === 3) && c < 2 ? null : null,
                   ]}
                   value={cell}
                   onChangeText={(val) => handleCellChange(r, c, val)}
@@ -196,18 +196,18 @@ function SudokuGame({ onWin, onBack }: { onWin: () => void; onBack: () => void }
           <Text style={styles.checkButtonText}>Verifier la grille</Text>
         </Pressable>
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 
 // ---- CROSSWORD (Simplified) ----
 const CROSSWORD_DATA = {
   across: [
-    { number: 1, clue: 'Plateforme WEECO connecte formateurs et...', answer: 'ENTREPRISES', row: 0, col: 0 },
+    { number: 1, clue: 'Plateforme WEECO LAB connecte formateurs et...', answer: 'ENTREPRISES', row: 0, col: 0 },
     { number: 3, clue: 'Methode agile populaire', answer: 'SCRUM', row: 2, col: 0 },
   ],
   down: [
-    { number: 2, clue: 'Action de former', answer: 'EDUQUER', row: 0, col: 2 },
+    { number: 2, clue: "Action de former", answer: 'EDUQUER', row: 0, col: 2 },
   ],
 };
 
@@ -236,7 +236,7 @@ function CrosswordGame({ onWin, onBack }: { onWin: () => void; onBack: () => voi
   }, [answers, onWin, showAlert]);
 
   return (
-    <View style={styles.gameContainer}>
+    <SafeAreaView edges={['top']} style={styles.gameContainer}>
       <View style={styles.gameHeader}>
         <Pressable onPress={onBack} style={styles.gameBackBtn}>
           <Ionicons name="arrow-back" size={24} color={theme.textPrimary} />
@@ -292,7 +292,7 @@ function CrosswordGame({ onWin, onBack }: { onWin: () => void; onBack: () => voi
           </Pressable>
         </View>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -301,7 +301,7 @@ const QUIZ_QUESTIONS = [
   { q: 'Que signifie CNV ?', options: ['Communication Non Violente', 'Centre National de Verification', 'Concept Numerique Virtuel'], correct: 0 },
   { q: 'Quelle methodologie utilise des sprints ?', options: ['Kanban', 'Scrum', 'Waterfall'], correct: 1 },
   { q: 'PMP est une certification en:', options: ['Marketing', 'Gestion de projet', 'Finance'], correct: 1 },
-  { q: 'Le ROI mesure:', options: ['Le retour sur investissement', 'Le registre officiel des inscriptions', 'La rotation des initiatives'], correct: 0 },
+  { q: 'Le ROI mesure:', options: ['Le retour sur investissement', "Le registre officiel des inscriptions", 'La rotation des initiatives'], correct: 0 },
 ];
 
 function QuizGame({ onWin, onBack }: { onWin: () => void; onBack: () => void }) {
@@ -337,43 +337,36 @@ function QuizGame({ onWin, onBack }: { onWin: () => void; onBack: () => void }) 
   const q = QUIZ_QUESTIONS[qIndex];
 
   return (
-    <View style={styles.gameContainer}>
+    <SafeAreaView edges={['top']} style={styles.gameContainer}>
       <View style={styles.gameHeader}>
         <Pressable onPress={onBack} style={styles.gameBackBtn}>
           <Ionicons name="arrow-back" size={24} color={theme.textPrimary} />
         </Pressable>
-        <Text style={styles.gameTitle}>Quiz WEECO</Text>
+        <Text style={styles.gameTitle}>Quiz WEECO LAB</Text>
         <Text style={styles.gameScore}>{qIndex + 1}/{QUIZ_QUESTIONS.length}</Text>
       </View>
 
       <View style={styles.quizCard}>
         <Text style={styles.quizQuestion}>{q.q}</Text>
-        {q.options.map((opt, i) => {
-          let optStyle = styles.quizOption;
-          if (showResult && i === q.correct) optStyle = styles.quizOptionCorrect;
-          else if (showResult && i === selected && i !== q.correct) optStyle = styles.quizOptionWrong;
-          else if (selected === i) optStyle = styles.quizOptionSelected;
-
-          return (
-            <Pressable
-              key={i}
-              style={[styles.quizOption, showResult && i === q.correct && styles.quizOptionCorrect, showResult && i === selected && i !== q.correct && styles.quizOptionWrong]}
-              onPress={() => !showResult ? handleAnswer(i) : null}
-              disabled={showResult}
-            >
-              <Text style={[styles.quizOptionText, showResult && i === q.correct && { color: '#FFFFFF' }, showResult && i === selected && i !== q.correct && { color: '#FFFFFF' }]}>
-                {opt}
-              </Text>
-            </Pressable>
-          );
-        })}
+        {q.options.map((opt, i) => (
+          <Pressable
+            key={i}
+            style={[styles.quizOption, showResult && i === q.correct && styles.quizOptionCorrect, showResult && i === selected && i !== q.correct && styles.quizOptionWrong]}
+            onPress={() => !showResult ? handleAnswer(i) : null}
+            disabled={showResult}
+          >
+            <Text style={[styles.quizOptionText, showResult && i === q.correct && { color: '#FFFFFF' }, showResult && i === selected && i !== q.correct && { color: '#FFFFFF' }]}>
+              {opt}
+            </Text>
+          </Pressable>
+        ))}
         <View style={styles.quizProgress}>
           {QUIZ_QUESTIONS.map((_, i) => (
             <View key={i} style={[styles.quizDot, i <= qIndex && styles.quizDotActive]} />
           ))}
         </View>
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -387,10 +380,10 @@ export default function GamesScreen() {
   const gamesAccess = subscriptionTier === 'elite' ? 4 : subscriptionTier === 'premium' ? 3 : 2;
 
   const gamesList = [
-    { id: 'scramble' as GameType, name: 'Scramble', icon: 'text' as const, description: 'Trouvez le mot cache', color: '#3B82F6', locked: false },
-    { id: 'sudoku' as GameType, name: 'Sudoku', icon: 'grid' as const, description: 'Completez la grille', color: '#8B5CF6', locked: gamesAccess < 2 },
-    { id: 'crossword' as GameType, name: 'Mots Croises', icon: 'apps' as const, description: 'Remplissez les mots', color: '#EC4899', locked: gamesAccess < 3 },
-    { id: 'quiz' as GameType, name: 'Quiz WEECO', icon: 'help-circle' as const, description: 'Testez vos connaissances', color: '#F59E0B', locked: gamesAccess < 4 },
+    { id: 'scramble' as GameType, name: 'Scramble', icon: 'text' as const, description: 'Trouvez le mot cache', color: theme.primary, locked: false },
+    { id: 'sudoku' as GameType, name: 'Sudoku', icon: 'grid' as const, description: 'Completez la grille', color: theme.vibrant.purple, locked: gamesAccess < 2 },
+    { id: 'crossword' as GameType, name: 'Mots Croises', icon: 'apps' as const, description: 'Remplissez les mots', color: theme.vibrant.pink, locked: gamesAccess < 3 },
+    { id: 'quiz' as GameType, name: 'Quiz WEECO LAB', icon: 'help-circle' as const, description: 'Testez vos connaissances', color: theme.vibrant.orange, locked: gamesAccess < 4 },
   ];
 
   const handleWin = useCallback(() => {
@@ -418,17 +411,23 @@ export default function GamesScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.menuHeader}>
+        {/* Gradient Header */}
+        <LinearGradient
+          colors={[theme.gradientStart, theme.gradientMid, theme.gradientEnd]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.menuHeaderGradient}
+        >
           <View style={styles.brainIcon}>
-            <Ionicons name="brain" size={36} color={theme.primary} />
+            <Ionicons name="brain" size={40} color={theme.primary} />
           </View>
-          <Text style={styles.menuTitle}>Zone de Jeux</Text>
+          <Text style={styles.menuTitle}>Brain Gymnastics</Text>
           <Text style={styles.menuSubtitle}>Jouez, gagnez des points et amusez-vous !</Text>
           <View style={styles.pointsBanner}>
             <Ionicons name="star" size={18} color={theme.gold} />
             <Text style={styles.pointsBannerText}>{points} points accumules</Text>
           </View>
-        </View>
+        </LinearGradient>
 
         <View style={styles.gamesGrid}>
           {gamesList.map((game) => (
@@ -448,12 +447,17 @@ export default function GamesScreen() {
               )}
               <Text style={[styles.gameCardName, game.locked && styles.gameCardNameLocked]}>{game.name}</Text>
               <Text style={styles.gameCardDesc}>{game.locked ? 'Abonnement superieur requis' : game.description}</Text>
-              {!game.locked && (
-                <View style={styles.playBadge}>
+              {!game.locked ? (
+                <LinearGradient
+                  colors={[theme.gradientStart, theme.gradientEnd]}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  style={styles.playBadge}
+                >
                   <Ionicons name="play" size={12} color="#FFFFFF" />
                   <Text style={styles.playBadgeText}>Jouer</Text>
-                </View>
-              )}
+                </LinearGradient>
+              ) : null}
             </Pressable>
           ))}
         </View>
@@ -462,20 +466,28 @@ export default function GamesScreen() {
         <View style={styles.pointsInfoCard}>
           <Text style={styles.pointsInfoTitle}>Comment gagner des points ?</Text>
           <View style={styles.pointsInfoItem}>
-            <Ionicons name="trophy" size={18} color={theme.gold} />
+            <View style={[styles.pointsInfoIconBg, { backgroundColor: '#FFFBEB' }]}>
+              <Ionicons name="trophy" size={16} color={theme.gold} />
+            </View>
             <Text style={styles.pointsInfoText}>Gagner un jeu: +1 point</Text>
           </View>
           <View style={styles.pointsInfoItem}>
-            <Ionicons name="create" size={18} color={theme.primary} />
+            <View style={[styles.pointsInfoIconBg, { backgroundColor: theme.backgroundTertiary }]}>
+              <Ionicons name="create" size={16} color={theme.primary} />
+            </View>
             <Text style={styles.pointsInfoText}>Publier un post: +1 point</Text>
           </View>
           <View style={styles.pointsInfoItem}>
-            <Ionicons name="heart" size={18} color={theme.heartRed} />
+            <View style={[styles.pointsInfoIconBg, { backgroundColor: '#FEF2F2' }]}>
+              <Ionicons name="heart" size={16} color={theme.heartRed} />
+            </View>
             <Text style={styles.pointsInfoText}>Recevoir un like: +5 points</Text>
           </View>
           <View style={styles.pointsInfoItem}>
-            <Ionicons name="share-social" size={18} color={theme.accent} />
-            <Text style={styles.pointsInfoText}>Partager WEECO a 5 contacts: +100 points</Text>
+            <View style={[styles.pointsInfoIconBg, { backgroundColor: '#EFF6FF' }]}>
+              <Ionicons name="share-social" size={16} color={theme.secondary} />
+            </View>
+            <Text style={styles.pointsInfoText}>Partager WEECO LAB a 5 contacts: +100 points</Text>
           </View>
         </View>
       </ScrollView>
@@ -487,32 +499,33 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.backgroundSecondary },
 
   // Menu
-  menuHeader: { alignItems: 'center' as const, paddingTop: 24, paddingBottom: 16 },
-  brainIcon: { width: 72, height: 72, borderRadius: 36, backgroundColor: theme.backgroundTertiary, alignItems: 'center' as const, justifyContent: 'center' as const, marginBottom: 12 },
-  menuTitle: { fontSize: 26, fontWeight: '800', color: theme.textPrimary },
-  menuSubtitle: { fontSize: 14, color: theme.textSecondary, marginTop: 4 },
-  pointsBanner: { flexDirection: 'row' as const, alignItems: 'center' as const, backgroundColor: '#FFFBEB', borderRadius: 20, paddingHorizontal: 16, paddingVertical: 8, marginTop: 12, gap: 6 },
-  pointsBannerText: { fontSize: 14, fontWeight: '700', color: theme.gold },
+  menuHeaderGradient: { alignItems: 'center' as const, paddingTop: 24, paddingBottom: 28, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
+  brainIcon: { width: 76, height: 76, borderRadius: 38, backgroundColor: '#FFFFFF', alignItems: 'center' as const, justifyContent: 'center' as const, marginBottom: 12, ...theme.shadows.cardElevated },
+  menuTitle: { fontSize: 28, fontWeight: '800', color: '#FFFFFF' },
+  menuSubtitle: { fontSize: 14, color: 'rgba(255,255,255,0.85)', marginTop: 4 },
+  pointsBanner: { flexDirection: 'row' as const, alignItems: 'center' as const, backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 20, paddingHorizontal: 16, paddingVertical: 8, marginTop: 12, gap: 6 },
+  pointsBannerText: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
 
-  gamesGrid: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, paddingHorizontal: 12, gap: 12 },
+  gamesGrid: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, paddingHorizontal: 12, gap: 12, marginTop: 20 },
   gameCard: { width: '46%' as any, flexGrow: 1, backgroundColor: '#FFFFFF', borderRadius: 18, padding: 20, alignItems: 'center' as const, ...theme.shadows.card },
   gameCardLocked: { opacity: 0.6 },
   gameIconCircle: { width: 64, height: 64, borderRadius: 32, alignItems: 'center' as const, justifyContent: 'center' as const, marginBottom: 12 },
   gameCardName: { fontSize: 16, fontWeight: '700', color: theme.textPrimary, marginBottom: 4 },
   gameCardNameLocked: { color: theme.textTertiary },
   gameCardDesc: { fontSize: 12, color: theme.textSecondary, textAlign: 'center' as const },
-  playBadge: { flexDirection: 'row' as const, alignItems: 'center' as const, backgroundColor: theme.primary, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 6, marginTop: 12, gap: 4 },
+  playBadge: { flexDirection: 'row' as const, alignItems: 'center' as const, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 6, marginTop: 12, gap: 4 },
   playBadgeText: { fontSize: 12, fontWeight: '700', color: '#FFFFFF' },
 
   pointsInfoCard: { margin: 16, backgroundColor: '#FFFFFF', borderRadius: 18, padding: 20, ...theme.shadows.card },
   pointsInfoTitle: { fontSize: 16, fontWeight: '700', color: theme.textPrimary, marginBottom: 14 },
   pointsInfoItem: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 10, marginBottom: 10 },
+  pointsInfoIconBg: { width: 32, height: 32, borderRadius: 10, alignItems: 'center' as const, justifyContent: 'center' as const },
   pointsInfoText: { fontSize: 14, color: theme.textSecondary, fontWeight: '500' },
 
   // Game shared
   gameContainer: { flex: 1, backgroundColor: theme.backgroundSecondary },
   gameHeader: { flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'space-between' as const, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#FFFFFF', borderBottomWidth: 1, borderBottomColor: theme.border },
-  gameBackBtn: { width: 40, height: 40, alignItems: 'center' as const, justifyContent: 'center' as const },
+  gameBackBtn: { width: 44, height: 44, alignItems: 'center' as const, justifyContent: 'center' as const },
   gameTitle: { fontSize: 18, fontWeight: '700', color: theme.textPrimary },
   gameScore: { fontSize: 14, fontWeight: '600', color: theme.primary },
 
@@ -552,7 +565,6 @@ const styles = StyleSheet.create({
   quizCard: { margin: 16, backgroundColor: '#FFFFFF', borderRadius: 18, padding: 24, ...theme.shadows.card },
   quizQuestion: { fontSize: 18, fontWeight: '700', color: theme.textPrimary, marginBottom: 24, lineHeight: 26 },
   quizOption: { borderWidth: 2, borderColor: theme.border, borderRadius: 14, paddingVertical: 16, paddingHorizontal: 20, marginBottom: 12 },
-  quizOptionSelected: { borderColor: theme.primary, backgroundColor: theme.backgroundTertiary },
   quizOptionCorrect: { borderColor: theme.primary, backgroundColor: theme.primary },
   quizOptionWrong: { borderColor: theme.error, backgroundColor: theme.error },
   quizOptionText: { fontSize: 15, fontWeight: '600', color: theme.textPrimary },

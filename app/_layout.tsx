@@ -20,6 +20,10 @@ export default function RootLayout() {
                 <Stack.Screen name="chat/[id]" options={{ headerShown: false, animation: 'slide_from_right' }} />
                 <Stack.Screen name="trainer/[id]" options={{ headerShown: false, animation: 'slide_from_right' }} />
                 <Stack.Screen name="subscription" options={{ headerShown: false, animation: 'slide_from_bottom' }} />
+                <Stack.Screen name="settings" options={{ headerShown: false, animation: 'slide_from_right' }} />
+                <Stack.Screen name="notifications-settings" options={{ headerShown: false, animation: 'slide_from_right' }} />
+                <Stack.Screen name="privacy" options={{ headerShown: false, animation: 'slide_from_right' }} />
+                <Stack.Screen name="help" options={{ headerShown: false, animation: 'slide_from_right' }} />
               </Stack>
             </AppProvider>
           </SafeAreaProvider>
