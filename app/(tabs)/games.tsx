@@ -1,0 +1,562 @@
+import React, { useState, useCallback, useEffect, useMemo } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  Pressable,
+  TextInput,
+  Platform,
+} from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons, MaterialIcons } from '@expo/vector-icons';
+import * as Haptics from 'expo-haptics';
+import { theme } from '../../constants/theme';
+import { useApp } from '../../contexts/AppContext';
+import { useAlert } from '../../template';
+
+type GameType = 'menu' | 'scramble' | 'sudoku' | 'crossword' | 'quiz';
+
+// ---- SCRAMBLE GAME ----
+const SCRAMBLE_WORDS = [
+  { word: 'LEADERSHIP', hint: 'Capacite a diriger' },
+  { word: 'FORMATION', hint: 'Apprentissage structure' },
+  { word: 'STRATEGIE', hint: 'Plan d\'action' },
+  { word: 'COACHING', hint: 'Accompagnement personnalise' },
+  { word: 'MARKETING', hint: 'Promotion et vente' },
+  { word: 'MANAGEMENT', hint: 'Gestion d\'equipe' },
+  { word: 'AGILE', hint: 'Methodologie flexible' },
+  { word: 'DIGITAL', hint: 'Numerique' },
+];
+
+function scrambleWord(word: string): string {
+  const arr = word.split('');
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  const result = arr.join('');
+  return result === word ? scrambleWord(word) : result;
+}
+
+function ScrambleGame({ onWin, onBack }: { onWin: () => void; onBack: () => void }) {
+  const [wordIndex, setWordIndex] = useState(0);
+  const [guess, setGuess] = useState('');
+  const [scrambled, setScrambled] = useState('');
+  const [score, setScore] = useState(0);
+  const [feedback, setFeedback] = useState('');
+  const { showAlert } = useAlert();
+
+  useEffect(() => {
+    setScrambled(scrambleWord(SCRAMBLE_WORDS[wordIndex].word));
+    setGuess('');
+    setFeedback('');
+  }, [wordIndex]);
+
+  const handleCheck = useCallback(() => {
+    if (guess.toUpperCase().trim() === SCRAMBLE_WORDS[wordIndex].word) {
+      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      setScore(prev => prev + 1);
+      setFeedback('Correct !');
+      if (wordIndex < SCRAMBLE_WORDS.length - 1) {
+        setTimeout(() => setWordIndex(prev => prev + 1), 800);
+      } else {
+        onWin();
+        showAlert('Felicitations !', `Vous avez termine le Scramble ! Score: ${score + 1}/${SCRAMBLE_WORDS.length}`);
+      }
+    } else {
+      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      setFeedback('Essayez encore...');
+    }
+  }, [guess, wordIndex, score, onWin, showAlert]);
+
+  return (
+    <View style={styles.gameContainer}>
+      <View style={styles.gameHeader}>
+        <Pressable onPress={onBack} style={styles.gameBackBtn}>
+          <Ionicons name="arrow-back" size={24} color={theme.textPrimary} />
+        </Pressable>
+        <Text style={styles.gameTitle}>Scramble</Text>
+        <Text style={styles.gameScore}>Score: {score}/{SCRAMBLE_WORDS.length}</Text>
+      </View>
+
+      <View style={styles.scrambleCard}>
+        <Text style={styles.scrambleHint}>Indice: {SCRAMBLE_WORDS[wordIndex].hint}</Text>
+        <View style={styles.scrambleLetters}>
+          {scrambled.split('').map((l, i) => (
+            <View key={i} style={styles.scrambleLetter}>
+              <Text style={styles.scrambleLetterText}>{l}</Text>
+            </View>
+          ))}
+        </View>
+        <TextInput
+          style={styles.scrambleInput}
+          value={guess}
+          onChangeText={setGuess}
+          placeholder="Votre reponse..."
+          placeholderTextColor={theme.textTertiary}
+          autoCapitalize="characters"
+          returnKeyType="done"
+          onSubmitEditing={handleCheck}
+        />
+        {feedback ? (
+          <Text style={[styles.feedback, feedback === 'Correct !' ? styles.feedbackSuccess : styles.feedbackError]}>
+            {feedback}
+          </Text>
+        ) : null}
+        <Pressable style={styles.checkButton} onPress={handleCheck}>
+          <Text style={styles.checkButtonText}>Verifier</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+// ---- SUDOKU GAME (4x4 simplified) ----
+const SUDOKU_PUZZLE = [
+  [1, 0, 3, 0],
+  [0, 3, 0, 1],
+  [3, 0, 1, 0],
+  [0, 1, 0, 3],
+];
+const SUDOKU_SOLUTION = [
+  [1, 2, 3, 4],
+  [4, 3, 2, 1],
+  [3, 4, 1, 2],
+  [2, 1, 4, 3],
+];
+
+function SudokuGame({ onWin, onBack }: { onWin: () => void; onBack: () => void }) {
+  const [grid, setGrid] = useState(() =>
+    SUDOKU_PUZZLE.map(row => row.map(cell => (cell === 0 ? '' : String(cell))))
+  );
+  const { showAlert } = useAlert();
+
+  const isEditable = useCallback((r: number, c: number) => SUDOKU_PUZZLE[r][c] === 0, []);
+
+  const handleCellChange = useCallback((r: number, c: number, val: string) => {
+    if (!isEditable(r, c)) return;
+    const num = val.replace(/[^1-4]/g, '').slice(-1);
+    setGrid(prev => {
+      const newGrid = prev.map(row => [...row]);
+      newGrid[r][c] = num;
+      return newGrid;
+    });
+  }, [isEditable]);
+
+  const handleCheck = useCallback(() => {
+    const isComplete = grid.every((row, r) =>
+      row.every((cell, c) => cell === String(SUDOKU_SOLUTION[r][c]))
+    );
+    if (isComplete) {
+      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      onWin();
+      showAlert('Bravo !', 'Vous avez resolu le Sudoku !');
+    } else {
+      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      showAlert('Pas encore', 'Il y a des erreurs dans la grille. Reessayez !');
+    }
+  }, [grid, onWin, showAlert]);
+
+  return (
+    <View style={styles.gameContainer}>
+      <View style={styles.gameHeader}>
+        <Pressable onPress={onBack} style={styles.gameBackBtn}>
+          <Ionicons name="arrow-back" size={24} color={theme.textPrimary} />
+        </Pressable>
+        <Text style={styles.gameTitle}>Sudoku 4x4</Text>
+        <Text style={styles.gameScore}>1-4 seulement</Text>
+      </View>
+
+      <View style={styles.sudokuCard}>
+        <Text style={styles.sudokuInstructions}>Remplissez la grille: chaque ligne et colonne doit contenir 1, 2, 3, 4</Text>
+        <View style={styles.sudokuGrid}>
+          {grid.map((row, r) => (
+            <View key={r} style={styles.sudokuRow}>
+              {row.map((cell, c) => (
+                <TextInput
+                  key={`${r}-${c}`}
+                  style={[
+                    styles.sudokuCell,
+                    !isEditable(r, c) && styles.sudokuCellFixed,
+                    (r === 1 || r === 3) && c < 2 ? null : null,
+                  ]}
+                  value={cell}
+                  onChangeText={(val) => handleCellChange(r, c, val)}
+                  editable={isEditable(r, c)}
+                  keyboardType="number-pad"
+                  maxLength={1}
+                  textAlign="center"
+                />
+              ))}
+            </View>
+          ))}
+        </View>
+        <Pressable style={styles.checkButton} onPress={handleCheck}>
+          <Text style={styles.checkButtonText}>Verifier la grille</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+// ---- CROSSWORD (Simplified) ----
+const CROSSWORD_DATA = {
+  across: [
+    { number: 1, clue: 'Plateforme WEECO connecte formateurs et...', answer: 'ENTREPRISES', row: 0, col: 0 },
+    { number: 3, clue: 'Methode agile populaire', answer: 'SCRUM', row: 2, col: 0 },
+  ],
+  down: [
+    { number: 2, clue: 'Action de former', answer: 'EDUQUER', row: 0, col: 2 },
+  ],
+};
+
+function CrosswordGame({ onWin, onBack }: { onWin: () => void; onBack: () => void }) {
+  const [answers, setAnswers] = useState<Record<string, string>>({
+    across_1: '',
+    across_3: '',
+    down_2: '',
+  });
+  const { showAlert } = useAlert();
+
+  const handleCheck = useCallback(() => {
+    const correct =
+      answers.across_1.toUpperCase().trim() === 'ENTREPRISES' &&
+      answers.across_3.toUpperCase().trim() === 'SCRUM' &&
+      answers.down_2.toUpperCase().trim() === 'EDUQUER';
+
+    if (correct) {
+      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      onWin();
+      showAlert('Bravo !', 'Mots croises resolus !');
+    } else {
+      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      showAlert('Essayez encore', 'Certaines reponses ne sont pas correctes.');
+    }
+  }, [answers, onWin, showAlert]);
+
+  return (
+    <View style={styles.gameContainer}>
+      <View style={styles.gameHeader}>
+        <Pressable onPress={onBack} style={styles.gameBackBtn}>
+          <Ionicons name="arrow-back" size={24} color={theme.textPrimary} />
+        </Pressable>
+        <Text style={styles.gameTitle}>Mots Croises</Text>
+        <View style={{ width: 60 }} />
+      </View>
+
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16 }} showsVerticalScrollIndicator={false}>
+        <View style={styles.crosswordCard}>
+          <Text style={styles.crosswordSection}>HORIZONTAL</Text>
+          {CROSSWORD_DATA.across.map((item) => (
+            <View key={item.number} style={styles.crosswordClue}>
+              <View style={styles.clueNumber}>
+                <Text style={styles.clueNumberText}>{item.number}</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.clueText}>{item.clue}</Text>
+                <TextInput
+                  style={styles.crosswordInput}
+                  value={answers[`across_${item.number}`]}
+                  onChangeText={(val) => setAnswers(prev => ({ ...prev, [`across_${item.number}`]: val }))}
+                  placeholder={`${item.answer.length} lettres`}
+                  placeholderTextColor={theme.textTertiary}
+                  autoCapitalize="characters"
+                />
+              </View>
+            </View>
+          ))}
+
+          <Text style={[styles.crosswordSection, { marginTop: 20 }]}>VERTICAL</Text>
+          {CROSSWORD_DATA.down.map((item) => (
+            <View key={item.number} style={styles.crosswordClue}>
+              <View style={styles.clueNumber}>
+                <Text style={styles.clueNumberText}>{item.number}</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.clueText}>{item.clue}</Text>
+                <TextInput
+                  style={styles.crosswordInput}
+                  value={answers[`down_${item.number}`]}
+                  onChangeText={(val) => setAnswers(prev => ({ ...prev, [`down_${item.number}`]: val }))}
+                  placeholder={`${item.answer.length} lettres`}
+                  placeholderTextColor={theme.textTertiary}
+                  autoCapitalize="characters"
+                />
+              </View>
+            </View>
+          ))}
+
+          <Pressable style={styles.checkButton} onPress={handleCheck}>
+            <Text style={styles.checkButtonText}>Verifier les reponses</Text>
+          </Pressable>
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
+// ---- QUIZ GAME ----
+const QUIZ_QUESTIONS = [
+  { q: 'Que signifie CNV ?', options: ['Communication Non Violente', 'Centre National de Verification', 'Concept Numerique Virtuel'], correct: 0 },
+  { q: 'Quelle methodologie utilise des sprints ?', options: ['Kanban', 'Scrum', 'Waterfall'], correct: 1 },
+  { q: 'PMP est une certification en:', options: ['Marketing', 'Gestion de projet', 'Finance'], correct: 1 },
+  { q: 'Le ROI mesure:', options: ['Le retour sur investissement', 'Le registre officiel des inscriptions', 'La rotation des initiatives'], correct: 0 },
+];
+
+function QuizGame({ onWin, onBack }: { onWin: () => void; onBack: () => void }) {
+  const [qIndex, setQIndex] = useState(0);
+  const [score, setScore] = useState(0);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [showResult, setShowResult] = useState(false);
+  const { showAlert } = useAlert();
+
+  const handleAnswer = useCallback((index: number) => {
+    setSelected(index);
+    setShowResult(true);
+    if (index === QUIZ_QUESTIONS[qIndex].correct) {
+      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      setScore(prev => prev + 1);
+    } else {
+      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+    }
+
+    setTimeout(() => {
+      if (qIndex < QUIZ_QUESTIONS.length - 1) {
+        setQIndex(prev => prev + 1);
+        setSelected(null);
+        setShowResult(false);
+      } else {
+        const finalScore = score + (index === QUIZ_QUESTIONS[qIndex].correct ? 1 : 0);
+        if (finalScore >= QUIZ_QUESTIONS.length / 2) onWin();
+        showAlert('Quiz termine !', `Score: ${finalScore}/${QUIZ_QUESTIONS.length}`);
+      }
+    }, 1200);
+  }, [qIndex, score, onWin, showAlert]);
+
+  const q = QUIZ_QUESTIONS[qIndex];
+
+  return (
+    <View style={styles.gameContainer}>
+      <View style={styles.gameHeader}>
+        <Pressable onPress={onBack} style={styles.gameBackBtn}>
+          <Ionicons name="arrow-back" size={24} color={theme.textPrimary} />
+        </Pressable>
+        <Text style={styles.gameTitle}>Quiz WEECO</Text>
+        <Text style={styles.gameScore}>{qIndex + 1}/{QUIZ_QUESTIONS.length}</Text>
+      </View>
+
+      <View style={styles.quizCard}>
+        <Text style={styles.quizQuestion}>{q.q}</Text>
+        {q.options.map((opt, i) => {
+          let optStyle = styles.quizOption;
+          if (showResult && i === q.correct) optStyle = styles.quizOptionCorrect;
+          else if (showResult && i === selected && i !== q.correct) optStyle = styles.quizOptionWrong;
+          else if (selected === i) optStyle = styles.quizOptionSelected;
+
+          return (
+            <Pressable
+              key={i}
+              style={[styles.quizOption, showResult && i === q.correct && styles.quizOptionCorrect, showResult && i === selected && i !== q.correct && styles.quizOptionWrong]}
+              onPress={() => !showResult ? handleAnswer(i) : null}
+              disabled={showResult}
+            >
+              <Text style={[styles.quizOptionText, showResult && i === q.correct && { color: '#FFFFFF' }, showResult && i === selected && i !== q.correct && { color: '#FFFFFF' }]}>
+                {opt}
+              </Text>
+            </Pressable>
+          );
+        })}
+        <View style={styles.quizProgress}>
+          {QUIZ_QUESTIONS.map((_, i) => (
+            <View key={i} style={[styles.quizDot, i <= qIndex && styles.quizDotActive]} />
+          ))}
+        </View>
+      </View>
+    </View>
+  );
+}
+
+// ---- MAIN GAMES SCREEN ----
+export default function GamesScreen() {
+  const insets = useSafeAreaInsets();
+  const [activeGame, setActiveGame] = useState<GameType>('menu');
+  const { addPoints, points, subscriptionTier } = useApp();
+  const { showAlert } = useAlert();
+
+  const gamesAccess = subscriptionTier === 'elite' ? 4 : subscriptionTier === 'premium' ? 3 : 2;
+
+  const gamesList = [
+    { id: 'scramble' as GameType, name: 'Scramble', icon: 'text' as const, description: 'Trouvez le mot cache', color: '#3B82F6', locked: false },
+    { id: 'sudoku' as GameType, name: 'Sudoku', icon: 'grid' as const, description: 'Completez la grille', color: '#8B5CF6', locked: gamesAccess < 2 },
+    { id: 'crossword' as GameType, name: 'Mots Croises', icon: 'apps' as const, description: 'Remplissez les mots', color: '#EC4899', locked: gamesAccess < 3 },
+    { id: 'quiz' as GameType, name: 'Quiz WEECO', icon: 'help-circle' as const, description: 'Testez vos connaissances', color: '#F59E0B', locked: gamesAccess < 4 },
+  ];
+
+  const handleWin = useCallback(() => {
+    addPoints(1);
+  }, [addPoints]);
+
+  const handleSelectGame = useCallback((game: typeof gamesList[0]) => {
+    if (game.locked) {
+      showAlert('Jeu verrouille', 'Passez a un abonnement superieur pour debloquer ce jeu.');
+      return;
+    }
+    if (Platform.OS !== 'web') Haptics.selectionAsync();
+    setActiveGame(game.id);
+  }, [showAlert]);
+
+  if (activeGame === 'scramble') return <ScrambleGame onWin={handleWin} onBack={() => setActiveGame('menu')} />;
+  if (activeGame === 'sudoku') return <SudokuGame onWin={handleWin} onBack={() => setActiveGame('menu')} />;
+  if (activeGame === 'crossword') return <CrosswordGame onWin={handleWin} onBack={() => setActiveGame('menu')} />;
+  if (activeGame === 'quiz') return <QuizGame onWin={handleWin} onBack={() => setActiveGame('menu')} />;
+
+  return (
+    <SafeAreaView edges={['top']} style={styles.container}>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.menuHeader}>
+          <View style={styles.brainIcon}>
+            <Ionicons name="brain" size={36} color={theme.primary} />
+          </View>
+          <Text style={styles.menuTitle}>Zone de Jeux</Text>
+          <Text style={styles.menuSubtitle}>Jouez, gagnez des points et amusez-vous !</Text>
+          <View style={styles.pointsBanner}>
+            <Ionicons name="star" size={18} color={theme.gold} />
+            <Text style={styles.pointsBannerText}>{points} points accumules</Text>
+          </View>
+        </View>
+
+        <View style={styles.gamesGrid}>
+          {gamesList.map((game) => (
+            <Pressable
+              key={game.id}
+              style={[styles.gameCard, game.locked && styles.gameCardLocked]}
+              onPress={() => handleSelectGame(game)}
+            >
+              {game.locked ? (
+                <View style={[styles.gameIconCircle, { backgroundColor: '#E5E7EB' }]}>
+                  <Ionicons name="lock-closed" size={28} color={theme.textTertiary} />
+                </View>
+              ) : (
+                <View style={[styles.gameIconCircle, { backgroundColor: game.color + '15' }]}>
+                  <Ionicons name={game.icon} size={28} color={game.color} />
+                </View>
+              )}
+              <Text style={[styles.gameCardName, game.locked && styles.gameCardNameLocked]}>{game.name}</Text>
+              <Text style={styles.gameCardDesc}>{game.locked ? 'Abonnement superieur requis' : game.description}</Text>
+              {!game.locked && (
+                <View style={styles.playBadge}>
+                  <Ionicons name="play" size={12} color="#FFFFFF" />
+                  <Text style={styles.playBadgeText}>Jouer</Text>
+                </View>
+              )}
+            </Pressable>
+          ))}
+        </View>
+
+        {/* How points work */}
+        <View style={styles.pointsInfoCard}>
+          <Text style={styles.pointsInfoTitle}>Comment gagner des points ?</Text>
+          <View style={styles.pointsInfoItem}>
+            <Ionicons name="trophy" size={18} color={theme.gold} />
+            <Text style={styles.pointsInfoText}>Gagner un jeu: +1 point</Text>
+          </View>
+          <View style={styles.pointsInfoItem}>
+            <Ionicons name="create" size={18} color={theme.primary} />
+            <Text style={styles.pointsInfoText}>Publier un post: +1 point</Text>
+          </View>
+          <View style={styles.pointsInfoItem}>
+            <Ionicons name="heart" size={18} color={theme.heartRed} />
+            <Text style={styles.pointsInfoText}>Recevoir un like: +5 points</Text>
+          </View>
+          <View style={styles.pointsInfoItem}>
+            <Ionicons name="share-social" size={18} color={theme.accent} />
+            <Text style={styles.pointsInfoText}>Partager WEECO a 5 contacts: +100 points</Text>
+          </View>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: theme.backgroundSecondary },
+
+  // Menu
+  menuHeader: { alignItems: 'center' as const, paddingTop: 24, paddingBottom: 16 },
+  brainIcon: { width: 72, height: 72, borderRadius: 36, backgroundColor: theme.backgroundTertiary, alignItems: 'center' as const, justifyContent: 'center' as const, marginBottom: 12 },
+  menuTitle: { fontSize: 26, fontWeight: '800', color: theme.textPrimary },
+  menuSubtitle: { fontSize: 14, color: theme.textSecondary, marginTop: 4 },
+  pointsBanner: { flexDirection: 'row' as const, alignItems: 'center' as const, backgroundColor: '#FFFBEB', borderRadius: 20, paddingHorizontal: 16, paddingVertical: 8, marginTop: 12, gap: 6 },
+  pointsBannerText: { fontSize: 14, fontWeight: '700', color: theme.gold },
+
+  gamesGrid: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, paddingHorizontal: 12, gap: 12 },
+  gameCard: { width: '46%' as any, flexGrow: 1, backgroundColor: '#FFFFFF', borderRadius: 18, padding: 20, alignItems: 'center' as const, ...theme.shadows.card },
+  gameCardLocked: { opacity: 0.6 },
+  gameIconCircle: { width: 64, height: 64, borderRadius: 32, alignItems: 'center' as const, justifyContent: 'center' as const, marginBottom: 12 },
+  gameCardName: { fontSize: 16, fontWeight: '700', color: theme.textPrimary, marginBottom: 4 },
+  gameCardNameLocked: { color: theme.textTertiary },
+  gameCardDesc: { fontSize: 12, color: theme.textSecondary, textAlign: 'center' as const },
+  playBadge: { flexDirection: 'row' as const, alignItems: 'center' as const, backgroundColor: theme.primary, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 6, marginTop: 12, gap: 4 },
+  playBadgeText: { fontSize: 12, fontWeight: '700', color: '#FFFFFF' },
+
+  pointsInfoCard: { margin: 16, backgroundColor: '#FFFFFF', borderRadius: 18, padding: 20, ...theme.shadows.card },
+  pointsInfoTitle: { fontSize: 16, fontWeight: '700', color: theme.textPrimary, marginBottom: 14 },
+  pointsInfoItem: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 10, marginBottom: 10 },
+  pointsInfoText: { fontSize: 14, color: theme.textSecondary, fontWeight: '500' },
+
+  // Game shared
+  gameContainer: { flex: 1, backgroundColor: theme.backgroundSecondary },
+  gameHeader: { flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'space-between' as const, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#FFFFFF', borderBottomWidth: 1, borderBottomColor: theme.border },
+  gameBackBtn: { width: 40, height: 40, alignItems: 'center' as const, justifyContent: 'center' as const },
+  gameTitle: { fontSize: 18, fontWeight: '700', color: theme.textPrimary },
+  gameScore: { fontSize: 14, fontWeight: '600', color: theme.primary },
+
+  checkButton: { backgroundColor: theme.primary, borderRadius: 14, paddingVertical: 14, alignItems: 'center' as const, marginTop: 20 },
+  checkButtonText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
+
+  feedback: { textAlign: 'center' as const, fontSize: 15, fontWeight: '700', marginTop: 10 },
+  feedbackSuccess: { color: theme.primary },
+  feedbackError: { color: theme.error },
+
+  // Scramble
+  scrambleCard: { margin: 16, backgroundColor: '#FFFFFF', borderRadius: 18, padding: 24, ...theme.shadows.card },
+  scrambleHint: { fontSize: 14, color: theme.textSecondary, marginBottom: 20, textAlign: 'center' as const },
+  scrambleLetters: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, justifyContent: 'center' as const, gap: 8, marginBottom: 24 },
+  scrambleLetter: { width: 44, height: 48, backgroundColor: theme.primary + '12', borderRadius: 10, alignItems: 'center' as const, justifyContent: 'center' as const, borderWidth: 1.5, borderColor: theme.primary + '30' },
+  scrambleLetterText: { fontSize: 20, fontWeight: '800', color: theme.primary },
+  scrambleInput: { backgroundColor: theme.backgroundSecondary, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 14, fontSize: 18, fontWeight: '700', textAlign: 'center' as const, color: theme.textPrimary, letterSpacing: 2, ...(Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}) },
+
+  // Sudoku
+  sudokuCard: { margin: 16, backgroundColor: '#FFFFFF', borderRadius: 18, padding: 24, alignItems: 'center' as const, ...theme.shadows.card },
+  sudokuInstructions: { fontSize: 13, color: theme.textSecondary, marginBottom: 16, textAlign: 'center' as const },
+  sudokuGrid: { borderWidth: 2, borderColor: theme.textPrimary, borderRadius: 4 },
+  sudokuRow: { flexDirection: 'row' as const },
+  sudokuCell: { width: 56, height: 56, borderWidth: 1, borderColor: theme.border, textAlign: 'center' as const, fontSize: 22, fontWeight: '700', color: theme.textPrimary, ...(Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}) },
+  sudokuCellFixed: { backgroundColor: theme.backgroundTertiary, color: theme.primary },
+
+  // Crossword
+  crosswordCard: { backgroundColor: '#FFFFFF', borderRadius: 18, padding: 20, ...theme.shadows.card },
+  crosswordSection: { fontSize: 12, fontWeight: '700', color: theme.textTertiary, letterSpacing: 1, marginBottom: 12 },
+  crosswordClue: { flexDirection: 'row' as const, gap: 12, marginBottom: 16 },
+  clueNumber: { width: 28, height: 28, borderRadius: 14, backgroundColor: theme.primary, alignItems: 'center' as const, justifyContent: 'center' as const },
+  clueNumberText: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
+  clueText: { fontSize: 14, color: theme.textPrimary, fontWeight: '500', marginBottom: 6 },
+  crosswordInput: { backgroundColor: theme.backgroundSecondary, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10, fontSize: 16, fontWeight: '600', color: theme.textPrimary, letterSpacing: 1, ...(Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}) },
+
+  // Quiz
+  quizCard: { margin: 16, backgroundColor: '#FFFFFF', borderRadius: 18, padding: 24, ...theme.shadows.card },
+  quizQuestion: { fontSize: 18, fontWeight: '700', color: theme.textPrimary, marginBottom: 24, lineHeight: 26 },
+  quizOption: { borderWidth: 2, borderColor: theme.border, borderRadius: 14, paddingVertical: 16, paddingHorizontal: 20, marginBottom: 12 },
+  quizOptionSelected: { borderColor: theme.primary, backgroundColor: theme.backgroundTertiary },
+  quizOptionCorrect: { borderColor: theme.primary, backgroundColor: theme.primary },
+  quizOptionWrong: { borderColor: theme.error, backgroundColor: theme.error },
+  quizOptionText: { fontSize: 15, fontWeight: '600', color: theme.textPrimary },
+  quizProgress: { flexDirection: 'row' as const, justifyContent: 'center' as const, gap: 8, marginTop: 16 },
+  quizDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: theme.border },
+  quizDotActive: { backgroundColor: theme.primary },
+});

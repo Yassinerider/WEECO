@@ -3,7 +3,7 @@ import { trainers as allTrainers, matches as initialMatches, Trainer, Match } fr
 import { articles as allArticles, Article, Review, reviews as allReviews } from '../services/mockArticles';
 import { UserProfileProvider } from './UserProfileContext';
 
-export type SubscriptionTier = 'silver' | 'gold' | 'diamond';
+export type SubscriptionTier = 'essential' | 'premium' | 'elite';
 
 interface AppState {
   trainers: Trainer[];
@@ -17,6 +17,8 @@ interface AppState {
   subscriptionTier: SubscriptionTier;
   articles: Article[];
   trainerRatings: Record<string, number>;
+  points: number;
+  monthlyPointsUsed: number;
 }
 
 interface AppContextType extends AppState {
@@ -31,6 +33,8 @@ interface AppContextType extends AppState {
   toggleArticleLike: (articleId: string) => void;
   addReview: (trainerId: string, rating: number, comment: string) => void;
   getTrainerReviews: (trainerId: string) => Review[];
+  addPoints: (amount: number) => void;
+  usePoints: (amount: number) => boolean;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -44,10 +48,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [lastMatchedTrainer, setLastMatchedTrainer] = useState<Trainer | null>(null);
   const [selectedCategory, setSelectedCategory] = useState('Tous');
   const [swipedIds, setSwipedIds] = useState<string[]>(initialMatches.map(m => m.trainerId));
-  const [subscriptionTier, setSubscriptionTier] = useState<SubscriptionTier>('gold');
+  const [subscriptionTier, setSubscriptionTier] = useState<SubscriptionTier>('premium');
   const [articles, setArticles] = useState<Article[]>(allArticles);
   const [trainerRatings, setTrainerRatings] = useState<Record<string, number>>({});
   const [customReviews, setCustomReviews] = useState<Review[]>([]);
+  const [points, setPoints] = useState(350);
+  const [monthlyPointsUsed, setMonthlyPointsUsed] = useState(0);
 
   const filteredTrainers = allTrainers.filter(t => {
     if (swipedIds.includes(t.id) || passedIds.includes(t.id)) return false;
@@ -58,13 +64,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const swipeRight = useCallback((trainer: Trainer) => {
     const isMatch = Math.random() > 0.3;
     setSwipedIds(prev => [...prev, trainer.id]);
-    
+
     if (isMatch) {
       const newMatch: Match = {
         id: `m${Date.now()}`,
         trainerId: trainer.id,
         trainerName: trainer.name,
-        trainerPhoto: trainer.photoUrl.replace('600&h=800', '200&h=200'),
+        trainerAvatarColor: trainer.avatarColor,
+        trainerInitial: trainer.avatarInitial,
         trainerSpecialty: trainer.specialty,
         matchedAt: new Date().toISOString().split('T')[0],
         lastMessage: 'Nouveau match ! Commencez la conversation.',
@@ -91,10 +98,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
       id: `m${Date.now()}`,
       trainerId: trainer.id,
       trainerName: trainer.name,
-      trainerPhoto: trainer.photoUrl.replace('600&h=800', '200&h=200'),
+      trainerAvatarColor: trainer.avatarColor,
+      trainerInitial: trainer.avatarInitial,
       trainerSpecialty: trainer.specialty,
       matchedAt: new Date().toISOString().split('T')[0],
-      lastMessage: 'Super Like ! Ce formateur a été shortlisté.',
+      lastMessage: 'Super Like ! Ce formateur a ete shortliste.',
       lastMessageAt: 'Maintenant',
       unreadCount: 0,
     };
@@ -131,7 +139,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       companyAvatar: 'ME',
       rating,
       comment,
-      trainingTitle: 'Formation récente',
+      trainingTitle: 'Formation recente',
       date: 'Mar 2026',
       helpful: 0,
     };
@@ -145,34 +153,49 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return [...custom, ...mockReviews];
   }, [customReviews]);
 
+  const addPoints = useCallback((amount: number) => {
+    setPoints(prev => prev + amount);
+    setMonthlyPointsUsed(prev => prev + amount);
+  }, []);
+
+  const usePoints = useCallback((amount: number): boolean => {
+    if (points < amount) return false;
+    setPoints(prev => prev - amount);
+    return true;
+  }, [points]);
+
   return (
     <UserProfileProvider>
-    <AppContext.Provider value={{
-      trainers: allTrainers,
-      currentIndex,
-      matches,
-      passedIds,
-      shortlistedIds,
-      showMatch,
-      lastMatchedTrainer,
-      selectedCategory,
-      subscriptionTier,
-      articles,
-      trainerRatings,
-      swipeRight,
-      swipeLeft,
-      superLike,
-      dismissMatch,
-      setSelectedCategory,
-      filteredTrainers,
-      addMessage,
-      setSubscriptionTier,
-      toggleArticleLike,
-      addReview,
-      getTrainerReviews,
-    }}>
-      {children}
-    </AppContext.Provider>
+      <AppContext.Provider value={{
+        trainers: allTrainers,
+        currentIndex,
+        matches,
+        passedIds,
+        shortlistedIds,
+        showMatch,
+        lastMatchedTrainer,
+        selectedCategory,
+        subscriptionTier,
+        articles,
+        trainerRatings,
+        points,
+        monthlyPointsUsed,
+        swipeRight,
+        swipeLeft,
+        superLike,
+        dismissMatch,
+        setSelectedCategory,
+        filteredTrainers,
+        addMessage,
+        setSubscriptionTier,
+        toggleArticleLike,
+        addReview,
+        getTrainerReviews,
+        addPoints,
+        usePoints,
+      }}>
+        {children}
+      </AppContext.Provider>
     </UserProfileProvider>
   );
 }

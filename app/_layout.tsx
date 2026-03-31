@@ -17,18 +17,9 @@ export default function RootLayout() {
                 <Stack.Screen name="index" options={{ headerShown: false }} />
                 <Stack.Screen name="(tabs)" />
                 <Stack.Screen name="login" options={{ headerShown: false }} />
-                <Stack.Screen
-                  name="chat/[id]"
-                  options={{ headerShown: false, animation: 'slide_from_right' }}
-                />
-                <Stack.Screen
-                  name="trainer/[id]"
-                  options={{ headerShown: false, animation: 'slide_from_right' }}
-                />
-                <Stack.Screen
-                  name="subscription"
-                  options={{ headerShown: false, animation: 'slide_from_bottom' }}
-                />
+                <Stack.Screen name="chat/[id]" options={{ headerShown: false, animation: 'slide_from_right' }} />
+                <Stack.Screen name="trainer/[id]" options={{ headerShown: false, animation: 'slide_from_right' }} />
+                <Stack.Screen name="subscription" options={{ headerShown: false, animation: 'slide_from_bottom' }} />
               </Stack>
             </AppProvider>
           </SafeAreaProvider>
