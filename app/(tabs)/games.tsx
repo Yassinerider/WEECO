@@ -1,4 +1,5 @@
-import React, { useState, useCallback, useEffect, useMemo } from 'react';
+import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
+import { Dimensions } from 'react-native';
 import {
   View,
   Text,
@@ -8,6 +9,7 @@ import {
   TextInput,
   Platform,
 } from 'react-native';
+// Dimensions import handled above
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -16,7 +18,7 @@ import { theme } from '../../constants/theme';
 import { useApp } from '../../contexts/AppContext';
 import { useAlert } from '../../template';
 
-type GameType = 'menu' | 'scramble' | 'sudoku' | 'crossword' | 'quiz';
+type GameType = 'menu' | 'scramble' | 'sudoku' | 'crossword' | 'quiz' | 'tetris';
 
 // ---- SCRAMBLE GAME ----
 const SCRAMBLE_WORDS = [
@@ -376,6 +378,301 @@ function QuizGame({ onWin, onBack }: { onWin: () => void; onBack: () => void }) 
   );
 }
 
+// ---- TETRIS GAME ----
+const TETRIS_COLS = 10;
+const TETRIS_ROWS = 18;
+const TETRO_PIECES: { shape: number[][]; color: string }[] = [
+  { shape: [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]], color: '#00BCD4' },
+  { shape: [[1,1],[1,1]], color: '#FFC107' },
+  { shape: [[0,1,0],[1,1,1],[0,0,0]], color: '#9C27B0' },
+  { shape: [[0,1,1],[1,1,0],[0,0,0]], color: '#4CAF50' },
+  { shape: [[1,1,0],[0,1,1],[0,0,0]], color: '#F44336' },
+  { shape: [[0,0,1],[1,1,1],[0,0,0]], color: '#FF9800' },
+  { shape: [[1,0,0],[1,1,1],[0,0,0]], color: '#2196F3' },
+];
+
+function createEmptyBoard(): (string | null)[][] {
+  return Array.from({ length: TETRIS_ROWS }, () => Array(TETRIS_COLS).fill(null));
+}
+
+function randomPiece() {
+  const t = TETRO_PIECES[Math.floor(Math.random() * TETRO_PIECES.length)];
+  return { shape: t.shape.map(r => [...r]), color: t.color, row: 0, col: Math.floor((TETRIS_COLS - t.shape[0].length) / 2) };
+}
+
+function rotatePieceMatrix(matrix: number[][]): number[][] {
+  const rows = matrix.length;
+  const cols = matrix[0].length;
+  const rotated: number[][] = [];
+  for (let c = 0; c < cols; c++) {
+    const newRow: number[] = [];
+    for (let r = rows - 1; r >= 0; r--) newRow.push(matrix[r][c]);
+    rotated.push(newRow);
+  }
+  return rotated;
+}
+
+function hasCollision(board: (string | null)[][], shape: number[][], row: number, col: number): boolean {
+  for (let r = 0; r < shape.length; r++) {
+    for (let c = 0; c < shape[r].length; c++) {
+      if (shape[r][c]) {
+        const nr = row + r;
+        const nc = col + c;
+        if (nr < 0 || nr >= TETRIS_ROWS || nc < 0 || nc >= TETRIS_COLS) return true;
+        if (board[nr][nc]) return true;
+      }
+    }
+  }
+  return false;
+}
+
+function TetrisGame({ onWin, onBack }: { onWin: () => void; onBack: () => void }) {
+  const [board, setBoard] = useState<(string | null)[][]>(createEmptyBoard);
+  const [piece, setPiece] = useState(randomPiece);
+  const [tScore, setTScore] = useState(0);
+  const [tLines, setTLines] = useState(0);
+  const [gameOver, setGameOver] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const boardRef = useRef(board);
+  const pieceRef = useRef(piece);
+  const gameOverRef = useRef(gameOver);
+  const pausedRef = useRef(isPaused);
+  const { showAlert } = useAlert();
+
+  boardRef.current = board;
+  pieceRef.current = piece;
+  gameOverRef.current = gameOver;
+  pausedRef.current = isPaused;
+
+  const lockAndSpawn = useCallback(() => {
+    const b = boardRef.current.map(r => [...r]);
+    const p = pieceRef.current;
+    for (let r = 0; r < p.shape.length; r++) {
+      for (let c = 0; c < p.shape[r].length; c++) {
+        if (p.shape[r][c]) {
+          const br = p.row + r;
+          const bc = p.col + c;
+          if (br >= 0 && br < TETRIS_ROWS && bc >= 0 && bc < TETRIS_COLS) b[br][bc] = p.color;
+        }
+      }
+    }
+    let cleared = 0;
+    const newBoard = b.filter(row => { if (row.every(cell => cell !== null)) { cleared++; return false; } return true; });
+    while (newBoard.length < TETRIS_ROWS) newBoard.unshift(Array(TETRIS_COLS).fill(null));
+    const scoreAdd = cleared === 1 ? 100 : cleared === 2 ? 300 : cleared === 3 ? 500 : cleared >= 4 ? 800 : 0;
+    setBoard(newBoard);
+    setTScore(prev => prev + scoreAdd);
+    setTLines(prev => {
+      const nl = prev + cleared;
+      if (nl >= 10) onWin();
+      return nl;
+    });
+    const next = randomPiece();
+    if (hasCollision(newBoard, next.shape, next.row, next.col)) {
+      setGameOver(true);
+      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      showAlert('Game Over', `Score: ${tScore + scoreAdd} | Lignes: ${tLines + cleared}`);
+    } else {
+      setPiece(next);
+    }
+  }, [tScore, tLines, onWin, showAlert]);
+
+  const moveDown = useCallback(() => {
+    if (gameOverRef.current || pausedRef.current) return;
+    const p = pieceRef.current;
+    if (!hasCollision(boardRef.current, p.shape, p.row + 1, p.col)) {
+      setPiece(prev => ({ ...prev, row: prev.row + 1 }));
+    } else {
+      lockAndSpawn();
+    }
+  }, [lockAndSpawn]);
+
+  useEffect(() => {
+    if (gameOver || isPaused) { if (intervalRef.current) clearInterval(intervalRef.current); return; }
+    const speed = Math.max(150, 600 - Math.floor(tLines / 5) * 80);
+    intervalRef.current = setInterval(moveDown, speed);
+    return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
+  }, [gameOver, isPaused, tLines, moveDown]);
+
+  const moveLeft = useCallback(() => {
+    if (gameOverRef.current || pausedRef.current) return;
+    const p = pieceRef.current;
+    if (!hasCollision(boardRef.current, p.shape, p.row, p.col - 1)) {
+      if (Platform.OS !== 'web') Haptics.selectionAsync();
+      setPiece(prev => ({ ...prev, col: prev.col - 1 }));
+    }
+  }, []);
+
+  const moveRight = useCallback(() => {
+    if (gameOverRef.current || pausedRef.current) return;
+    const p = pieceRef.current;
+    if (!hasCollision(boardRef.current, p.shape, p.row, p.col + 1)) {
+      if (Platform.OS !== 'web') Haptics.selectionAsync();
+      setPiece(prev => ({ ...prev, col: prev.col + 1 }));
+    }
+  }, []);
+
+  const rotateCurrent = useCallback(() => {
+    if (gameOverRef.current || pausedRef.current) return;
+    const p = pieceRef.current;
+    const rotated = rotatePieceMatrix(p.shape);
+    if (!hasCollision(boardRef.current, rotated, p.row, p.col)) {
+      if (Platform.OS !== 'web') Haptics.selectionAsync();
+      setPiece(prev => ({ ...prev, shape: rotated }));
+    }
+  }, []);
+
+  const hardDrop = useCallback(() => {
+    if (gameOverRef.current || pausedRef.current) return;
+    const p = pieceRef.current;
+    let newRow = p.row;
+    while (!hasCollision(boardRef.current, p.shape, newRow + 1, p.col)) newRow++;
+    if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setPiece(prev => ({ ...prev, row: newRow }));
+    setTimeout(lockAndSpawn, 50);
+  }, [lockAndSpawn]);
+
+  const restart = useCallback(() => {
+    setBoard(createEmptyBoard());
+    setPiece(randomPiece());
+    setTScore(0);
+    setTLines(0);
+    setGameOver(false);
+    setIsPaused(false);
+  }, []);
+
+  const displayBoard = useMemo(() => {
+    const b = board.map(r => [...r]);
+    const p = piece;
+    for (let r = 0; r < p.shape.length; r++) {
+      for (let c = 0; c < p.shape[r].length; c++) {
+        if (p.shape[r][c]) {
+          const br = p.row + r;
+          const bc = p.col + c;
+          if (br >= 0 && br < TETRIS_ROWS && bc >= 0 && bc < TETRIS_COLS) b[br][bc] = p.color;
+        }
+      }
+    }
+    return b;
+  }, [board, piece]);
+
+  const screenW = Dimensions.get('window').width;
+  const cellSz = Math.floor(Math.min(22, (screenW - 64) / TETRIS_COLS));
+
+  return (
+    <SafeAreaView edges={['top']} style={styles.gameContainer}>
+      <View style={styles.gameHeader}>
+        <Pressable onPress={onBack} style={styles.gameBackBtn}>
+          <Ionicons name="arrow-back" size={24} color={theme.textPrimary} />
+        </Pressable>
+        <Text style={styles.gameTitle}>Tetris</Text>
+        <Pressable onPress={() => setIsPaused(p => !p)} style={styles.gameBackBtn}>
+          <Ionicons name={isPaused ? 'play' : 'pause'} size={20} color={theme.primaryLime} />
+        </Pressable>
+      </View>
+
+      <ScrollView contentContainerStyle={{ alignItems: 'center' as const, padding: 16 }} showsVerticalScrollIndicator={false}>
+        <View style={tetrisStyles.scoreBar}>
+          <View style={tetrisStyles.scoreItem}>
+            <Text style={tetrisStyles.scoreLabel}>Score</Text>
+            <Text style={tetrisStyles.scoreVal}>{tScore.toLocaleString()}</Text>
+          </View>
+          <View style={tetrisStyles.scoreItem}>
+            <Text style={tetrisStyles.scoreLabel}>Lignes</Text>
+            <Text style={tetrisStyles.scoreVal}>{tLines}</Text>
+          </View>
+          <View style={tetrisStyles.scoreItem}>
+            <Text style={tetrisStyles.scoreLabel}>Niveau</Text>
+            <Text style={tetrisStyles.scoreVal}>{Math.floor(tLines / 5) + 1}</Text>
+          </View>
+        </View>
+
+        <View style={[tetrisStyles.board, { width: cellSz * TETRIS_COLS + 4 }]}>
+          {displayBoard.map((row, r) => (
+            <View key={r} style={tetrisStyles.row}>
+              {row.map((cell, c) => (
+                <View
+                  key={c}
+                  style={[
+                    tetrisStyles.cell,
+                    { width: cellSz, height: cellSz },
+                    cell ? { backgroundColor: cell, borderColor: cell + '80', borderWidth: 1 } : {},
+                  ]}
+                />
+              ))}
+            </View>
+          ))}
+          {gameOver ? (
+            <View style={tetrisStyles.overlay}>
+              <Text style={tetrisStyles.overlayText}>GAME OVER</Text>
+              <Pressable style={tetrisStyles.restartBtn} onPress={restart}>
+                <Text style={tetrisStyles.restartBtnText}>Rejouer</Text>
+              </Pressable>
+            </View>
+          ) : null}
+          {isPaused && !gameOver ? (
+            <View style={tetrisStyles.overlay}>
+              <Text style={tetrisStyles.overlayText}>PAUSE</Text>
+            </View>
+          ) : null}
+        </View>
+
+        <View style={tetrisStyles.controls}>
+          <View style={tetrisStyles.controlRow}>
+            <Pressable style={tetrisStyles.ctrlBtn} onPress={moveLeft}>
+              <Ionicons name="arrow-back" size={28} color={theme.textPrimary} />
+            </Pressable>
+            <Pressable style={[tetrisStyles.ctrlBtn, tetrisStyles.ctrlBtnAccent]} onPress={hardDrop}>
+              <Ionicons name="arrow-down" size={28} color="#0D1B0F" />
+            </Pressable>
+            <Pressable style={tetrisStyles.ctrlBtn} onPress={moveRight}>
+              <Ionicons name="arrow-forward" size={28} color={theme.textPrimary} />
+            </Pressable>
+          </View>
+          <View style={tetrisStyles.controlRow}>
+            <Pressable style={[tetrisStyles.ctrlBtn, { flex: 1 }]} onPress={rotateCurrent}>
+              <Ionicons name="refresh" size={24} color={theme.primaryLime} />
+              <Text style={tetrisStyles.ctrlLabel}>Rotation</Text>
+            </Pressable>
+            <Pressable style={[tetrisStyles.ctrlBtn, { flex: 1 }]} onPress={moveDown}>
+              <Ionicons name="chevron-down" size={24} color={theme.primaryLime} />
+              <Text style={tetrisStyles.ctrlLabel}>Descendre</Text>
+            </Pressable>
+          </View>
+        </View>
+
+        {gameOver ? (
+          <Pressable style={styles.checkButton} onPress={restart}>
+            <LinearGradient colors={[theme.primary, theme.primaryLime]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.checkButtonGradient}>
+              <Text style={styles.checkButtonText}>Nouvelle partie</Text>
+            </LinearGradient>
+          </Pressable>
+        ) : null}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const tetrisStyles = StyleSheet.create({
+  scoreBar: { flexDirection: 'row', justifyContent: 'space-around', width: '100%', backgroundColor: theme.surface, borderRadius: 14, padding: 12, marginBottom: 16, borderWidth: 1, borderColor: theme.border, ...theme.shadows.card },
+  scoreItem: { alignItems: 'center', gap: 2 },
+  scoreLabel: { fontSize: 11, fontWeight: '600', color: theme.textTertiary, textTransform: 'uppercase', letterSpacing: 0.5 },
+  scoreVal: { fontSize: 20, fontWeight: '800', color: theme.primaryLime },
+  board: { backgroundColor: '#0A140B', borderRadius: 8, padding: 2, borderWidth: 2, borderColor: theme.primaryLime + '30', overflow: 'hidden', position: 'relative' },
+  row: { flexDirection: 'row' },
+  cell: { backgroundColor: '#111D13', borderWidth: 0.5, borderColor: '#1A2E1C' },
+  overlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.75)', alignItems: 'center', justifyContent: 'center', borderRadius: 6, gap: 14 },
+  overlayText: { fontSize: 28, fontWeight: '800', color: '#FFFFFF', letterSpacing: 3 },
+  restartBtn: { backgroundColor: theme.primaryLime, paddingHorizontal: 24, paddingVertical: 10, borderRadius: 12 },
+  restartBtnText: { fontSize: 15, fontWeight: '700', color: '#0D1B0F' },
+  controls: { width: '100%', marginTop: 20, gap: 10 },
+  controlRow: { flexDirection: 'row', justifyContent: 'center', gap: 12 },
+  ctrlBtn: { width: 72, height: 56, borderRadius: 14, backgroundColor: theme.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: theme.border, ...theme.shadows.card },
+  ctrlBtnAccent: { backgroundColor: theme.primaryLime, borderColor: theme.primaryLime },
+  ctrlLabel: { fontSize: 10, fontWeight: '600', color: theme.primaryLime, marginTop: 2 },
+});
+
 // ---- MAIN GAMES SCREEN ----
 export default function GamesScreen() {
   const insets = useSafeAreaInsets();
@@ -383,13 +680,14 @@ export default function GamesScreen() {
   const { addPoints, points, subscriptionTier } = useApp();
   const { showAlert } = useAlert();
 
-  const gamesAccess = subscriptionTier === 'elite' ? 4 : subscriptionTier === 'premium' ? 3 : 2;
+  const gamesAccess = (subscriptionTier === 'elite' || subscriptionTier === 'expert') ? 5 : (subscriptionTier === 'premium' || subscriptionTier === 'pro') ? 3 : subscriptionTier === 'starter' ? 1 : 2;
 
   const gamesList = [
     { id: 'scramble' as GameType, name: 'Scramble', icon: 'text' as const, description: 'Trouvez le mot cache', color: theme.primaryLime, locked: false },
     { id: 'sudoku' as GameType, name: 'Sudoku', icon: 'grid' as const, description: 'Completez la grille', color: theme.vibrant.purple, locked: gamesAccess < 2 },
     { id: 'crossword' as GameType, name: 'Mots Croises', icon: 'apps' as const, description: 'Remplissez les mots', color: theme.vibrant.pink, locked: gamesAccess < 3 },
     { id: 'quiz' as GameType, name: 'Quiz WEECO LAB', icon: 'help-circle' as const, description: 'Testez vos connaissances', color: theme.vibrant.orange, locked: gamesAccess < 4 },
+    { id: 'tetris' as GameType, name: 'Tetris', icon: 'game-controller' as const, description: 'Le classique des classiques', color: '#00BCD4', locked: gamesAccess < 5 },
   ];
 
   const handleWin = useCallback(() => {
@@ -409,6 +707,7 @@ export default function GamesScreen() {
   if (activeGame === 'sudoku') return <SudokuGame onWin={handleWin} onBack={() => setActiveGame('menu')} />;
   if (activeGame === 'crossword') return <CrosswordGame onWin={handleWin} onBack={() => setActiveGame('menu')} />;
   if (activeGame === 'quiz') return <QuizGame onWin={handleWin} onBack={() => setActiveGame('menu')} />;
+  if (activeGame === 'tetris') return <TetrisGame onWin={handleWin} onBack={() => setActiveGame('menu')} />;
 
   return (
     <SafeAreaView edges={['top']} style={styles.container}>
