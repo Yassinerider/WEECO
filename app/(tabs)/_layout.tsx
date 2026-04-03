@@ -70,6 +70,15 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="formations"
+        options={{
+          title: 'Formations',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="school" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="news"
         options={{
           title: 'News',
