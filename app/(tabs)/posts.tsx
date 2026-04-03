@@ -35,7 +35,7 @@ function ArticleCard({ article, onLike, onPress }: { article: Article; onLike: (
         <Text style={styles.articleExcerpt} numberOfLines={2}>{article.excerpt}</Text>
         <View style={styles.articleFooter}>
           <View style={styles.authorRow}>
-            <Avatar initial={article.trainerInitial} color={article.trainerAvatarColor} size={32} fontSize={13} name={article.trainerName} />
+            <Avatar initial={article.trainerInitial} color={article.trainerAvatarColor} size={32} fontSize={13} name={article.trainerName} photoUrl={article.trainerPhotoUrl} />
             <View>
               <Text style={styles.authorName}>{article.trainerName}</Text>
               <Text style={styles.publishedAt}>{article.publishedAt}</Text>

@@ -93,7 +93,7 @@ export default function TrainerDetailScreen() {
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + 24 }} showsVerticalScrollIndicator={false}>
         {/* Hero with Avatar */}
         <View style={styles.heroSection}>
-          <Avatar initial={trainer.avatarInitial} color={trainer.avatarColor} size={120} fontSize={48} name={trainer.name} />
+          <Avatar initial={trainer.avatarInitial} color={trainer.avatarColor} size={120} fontSize={48} name={trainer.name} photoUrl={trainer.photoUrl} />
           <View style={styles.heroTags}>
             {trainer.categories.slice(0, 3).map((cat, i) => (
               <View key={i} style={styles.heroTag}><Text style={styles.heroTagText}>{cat}</Text></View>

@@ -122,7 +122,7 @@ function TrainerSwipeCard({
           colors={[trainer.avatarColor + '20', trainer.avatarColor + '06']}
           style={styles.trainerCardGradient}
         >
-          <Avatar initial={trainer.avatarInitial} color={trainer.avatarColor} size={72} fontSize={28} name={trainer.name} />
+          <Avatar initial={trainer.avatarInitial} color={trainer.avatarColor} size={72} fontSize={28} name={trainer.name} photoUrl={trainer.photoUrl} />
         </LinearGradient>
 
         <Animated.View style={[styles.miniOverlay, styles.miniLikeOverlay, likeStyle]}>

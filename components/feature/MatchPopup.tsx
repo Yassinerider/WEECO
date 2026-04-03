@@ -68,7 +68,7 @@ export default function MatchPopup({ trainer, onDismiss }: MatchPopupProps) {
               <Ionicons name="heart" size={28} color={theme.heartRed} />
             </View>
             <View style={styles.avatarCircle}>
-              <Avatar initial={trainer.avatarInitial} color={trainer.avatarColor} size={64} fontSize={26} name={trainer.name} />
+              <Avatar initial={trainer.avatarInitial} color={trainer.avatarColor} size={64} fontSize={26} name={trainer.name} photoUrl={trainer.photoUrl} />
             </View>
           </View>
 

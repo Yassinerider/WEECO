@@ -103,7 +103,7 @@ function SwipeCard({
         {/* Avatar header */}
         <View style={styles.cardBg}>
           <View style={styles.cardAvatarSection}>
-            <Avatar initial={trainer.avatarInitial} color={trainer.avatarColor} size={100} fontSize={42} name={trainer.name} />
+            <Avatar initial={trainer.avatarInitial} color={trainer.avatarColor} size={100} fontSize={42} name={trainer.name} photoUrl={trainer.photoUrl} />
           </View>
         </View>
 

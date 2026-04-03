@@ -44,7 +44,7 @@ export default function MatchesScreen() {
           {matches.slice(0, 5).map((match) => (
             <Pressable key={match.id} style={styles.newMatchItem} onPress={() => handleOpenChat(match.id)}>
               <View style={styles.newMatchAvatarContainer}>
-                <Avatar initial={match.trainerInitial} color={match.trainerAvatarColor} size={64} fontSize={26} name={match.trainerName} />
+                <Avatar initial={match.trainerInitial} color={match.trainerAvatarColor} size={64} fontSize={26} name={match.trainerName} photoUrl={match.trainerPhotoUrl} />
                 {match.unreadCount > 0 ? <View style={styles.onlineDot} /> : null}
               </View>
               <Text style={styles.newMatchName} numberOfLines={1}>{match.trainerName}</Text>
@@ -63,7 +63,7 @@ export default function MatchesScreen() {
       >
         {matches.map((match) => (
           <Pressable key={match.id} style={styles.chatItem} onPress={() => handleOpenChat(match.id)}>
-            <Avatar initial={match.trainerInitial} color={match.trainerAvatarColor} size={52} fontSize={20} name={match.trainerName} />
+            <Avatar initial={match.trainerInitial} color={match.trainerAvatarColor} size={52} fontSize={20} name={match.trainerName} photoUrl={match.trainerPhotoUrl} />
             <View style={styles.chatInfo}>
               <View style={styles.chatInfoTop}>
                 <Text style={styles.chatName}>{match.trainerName}</Text>
