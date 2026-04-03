@@ -21,6 +21,7 @@ import { useAlert } from '../../template';
 import { getMessagesForMatch, Message } from '../../services/mockData';
 import { quickContactCheck, censorContactInfo, aiContentCheck } from '../../services/contentFilter';
 import { Avatar } from '../../components/ui/Avatar';
+import { WeecoLabBanner } from '../../components/ui/WeecoLabBanner';
 
 export default function ChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -122,6 +123,7 @@ export default function ChatScreen() {
   return (
     <SafeAreaView edges={['top']} style={styles.container}>
       <View style={responsive.isDesktop ? styles.desktopWrapper : { flex: 1 }}>
+        <WeecoLabBanner />
         <View style={styles.header}>
           <Pressable style={styles.backButton} onPress={() => router.back()}>
             <Ionicons name="chevron-back" size={24} color={theme.textPrimary} />
@@ -151,7 +153,7 @@ export default function ChatScreen() {
             </View>
 
             <View style={styles.securityNotice}>
-              <Ionicons name="shield-checkmark" size={14} color={theme.primaryLime} />
+              <Ionicons name="shield-checkmark" size={14} color={theme.primary} />
               <Text style={styles.securityText}>Le partage de coordonnees personnelles est interdit sur WEECO LAB</Text>
             </View>
 
@@ -170,7 +172,7 @@ export default function ChatScreen() {
           <View style={[styles.inputContainer, { paddingBottom: insets.bottom > 0 ? insets.bottom : 12 }]}>
             <View style={styles.inputInner}>
               <Pressable style={styles.attachButton}>
-                <Ionicons name="add-circle" size={28} color={theme.primaryLime} />
+                <Ionicons name="add-circle" size={28} color={theme.primary} />
               </Pressable>
               <View style={styles.inputWrapper}>
                 <TextInput
@@ -185,14 +187,14 @@ export default function ChatScreen() {
                 />
               </View>
               {sending ? (
-                <View style={styles.sendButton}><ActivityIndicator size="small" color="#0D1B0F" /></View>
+                <View style={styles.sendButton}><ActivityIndicator size="small" color="#FFFFFF" /></View>
               ) : inputText.trim() ? (
                 <Pressable style={styles.sendButton} onPress={handleSend}>
-                  <Ionicons name="send" size={20} color="#0D1B0F" />
+                  <Ionicons name="send" size={20} color="#FFFFFF" />
                 </Pressable>
               ) : (
                 <Pressable style={styles.micButton}>
-                  <Ionicons name="mic" size={24} color={theme.primaryLime} />
+                  <Ionicons name="mic" size={24} color={theme.primary} />
                 </Pressable>
               )}
             </View>
@@ -210,14 +212,14 @@ const styles = StyleSheet.create({
   backButton: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   headerInfo: { flex: 1, marginLeft: 4 },
   headerName: { fontSize: 16, fontWeight: '600', color: theme.textPrimary },
-  headerStatus: { fontSize: 12, color: theme.primaryLime, fontWeight: '500' },
+  headerStatus: { fontSize: 12, color: theme.primary, fontWeight: '500' },
   headerAction: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   messageList: { flex: 1 },
   dateSeparator: { flexDirection: 'row', alignItems: 'center', marginVertical: 16, gap: 10 },
   dateLine: { flex: 1, height: 1, backgroundColor: theme.border },
   dateText: { fontSize: 12, fontWeight: '600', color: theme.textTertiary, backgroundColor: theme.backgroundTertiary, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 10, overflow: 'hidden' },
-  securityNotice: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: theme.primary + '20', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, marginBottom: 12, gap: 6 },
-  securityText: { fontSize: 11, color: theme.primaryLime, fontWeight: '500', flex: 1 },
+  securityNotice: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: theme.primary + '10', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, marginBottom: 12, gap: 6 },
+  securityText: { fontSize: 11, color: theme.primary, fontWeight: '500', flex: 1 },
   messageBubbleContainer: { marginVertical: 2, maxWidth: '80%' },
   myMessageContainer: { alignSelf: 'flex-end' },
   theirMessageContainer: { alignSelf: 'flex-start' },
@@ -235,6 +237,6 @@ const styles = StyleSheet.create({
   attachButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   inputWrapper: { flex: 1, backgroundColor: theme.backgroundTertiary, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 8, minHeight: 40, maxHeight: 100, justifyContent: 'center' },
   input: { fontSize: 15, color: theme.textPrimary, maxHeight: 80, ...(Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}) },
-  sendButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: theme.primaryLime, alignItems: 'center', justifyContent: 'center' },
+  sendButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: theme.primary, alignItems: 'center', justifyContent: 'center' },
   micButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
 });

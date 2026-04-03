@@ -19,6 +19,7 @@ import { useResponsive } from '../hooks/useResponsive';
 import { config } from '../constants/config';
 import { useAuth } from '../template';
 import { useUserProfile } from '../hooks/useUserProfile';
+import { WeecoLabBanner } from '../components/ui/WeecoLabBanner';
 
 type TierKey = string;
 
@@ -49,6 +50,7 @@ export default function SubscriptionScreen() {
 
   return (
     <SafeAreaView edges={['top']} style={styles.container}>
+      <WeecoLabBanner />
       <View style={styles.header}>
         <Pressable style={styles.backButton} onPress={() => router.back()}>
           <Ionicons name="chevron-back" size={24} color={theme.textPrimary} />
@@ -64,16 +66,11 @@ export default function SubscriptionScreen() {
       >
         <View style={responsive.isDesktop ? { maxWidth: 700, alignSelf: 'center', width: '100%' } : undefined}>
           {/* Gradient Banner */}
-          <LinearGradient
-            colors={[theme.darkGradientStart, theme.darkGradientMid, theme.primary]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.banner}
-          >
-            <Ionicons name="diamond" size={36} color={theme.primaryLime} />
+          <View style={styles.banner}>
+            <Ionicons name="diamond" size={36} color={theme.primary} />
             <Text style={styles.bannerTitle}>WEECO LAB {isTrainer ? 'Formateur' : 'Entreprise'}</Text>
             <Text style={styles.bannerSubtitle}>Choisissez le plan adapte a vos besoins</Text>
-          </LinearGradient>
+          </View>
 
           {/* Points balance */}
           <View style={styles.pointsBalance}>
@@ -191,10 +188,10 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 8, paddingVertical: 8, backgroundColor: theme.surface, borderBottomWidth: 1, borderBottomColor: theme.border },
   backButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   headerTitle: { fontSize: 18, fontWeight: '700', color: theme.textPrimary },
-  banner: { marginHorizontal: 16, marginTop: 16, borderRadius: 20, padding: 24, alignItems: 'center', gap: 8 },
-  bannerTitle: { fontSize: 24, fontWeight: '800', color: '#FFFFFF' },
-  bannerSubtitle: { fontSize: 14, color: 'rgba(255,255,255,0.7)' },
-  pointsBalance: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.gold + '15', marginHorizontal: 16, marginTop: 16, borderRadius: 14, padding: 14, gap: 8, flexWrap: 'wrap', borderWidth: 1, borderColor: theme.gold + '30' },
+  banner: { marginHorizontal: 16, marginTop: 16, borderRadius: 20, padding: 24, alignItems: 'center', gap: 8, backgroundColor: theme.surfaceTinted, borderWidth: 1, borderColor: theme.border },
+  bannerTitle: { fontSize: 24, fontWeight: '800', color: theme.textPrimary },
+  bannerSubtitle: { fontSize: 14, color: theme.textSecondary },
+  pointsBalance: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.gold + '10', marginHorizontal: 16, marginTop: 16, borderRadius: 14, padding: 14, gap: 8, flexWrap: 'wrap', borderWidth: 1, borderColor: theme.gold + '20' },
   pointsBalanceText: { fontSize: 15, fontWeight: '700', color: theme.gold },
   pointsBalanceHint: { fontSize: 12, color: theme.textSecondary },
   tierCard: { backgroundColor: theme.surface, marginHorizontal: 16, marginTop: 16, borderRadius: 18, padding: 20, borderWidth: 1, borderColor: theme.border, ...theme.shadows.card },

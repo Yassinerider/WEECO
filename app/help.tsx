@@ -11,6 +11,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { theme } from '../constants/theme';
+import { WeecoLabBanner } from '../components/ui/WeecoLabBanner';
 
 const FAQ_ITEMS = [
   { q: 'Comment fonctionne le matching ?', a: 'WEECO LAB utilise un algorithme intelligent qui analyse vos besoins en formation et les competences des formateurs pour vous proposer les profils les plus pertinents. Swipez a droite pour un match, a gauche pour passer.' },
@@ -27,6 +28,7 @@ export default function HelpScreen() {
 
   return (
     <SafeAreaView edges={['top']} style={styles.container}>
+      <WeecoLabBanner />
       <View style={styles.header}>
         <Pressable style={styles.backButton} onPress={() => router.back()}>
           <Ionicons name="chevron-back" size={24} color={theme.textPrimary} />
@@ -95,21 +97,21 @@ export default function HelpScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: theme.backgroundSecondary },
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingVertical: 10, backgroundColor: '#FFFFFF', borderBottomWidth: 1, borderBottomColor: theme.border },
+  container: { flex: 1, backgroundColor: theme.background },
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingVertical: 10, backgroundColor: theme.surface, borderBottomWidth: 1, borderBottomColor: theme.border },
   backButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   headerTitle: { flex: 1, fontSize: 17, fontWeight: '600', color: theme.textPrimary, textAlign: 'center' },
   heroSection: { alignItems: 'center', paddingVertical: 32 },
-  heroIconBg: { width: 72, height: 72, borderRadius: 36, backgroundColor: theme.backgroundTertiary, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
+  heroIconBg: { width: 72, height: 72, borderRadius: 36, backgroundColor: theme.surfaceTinted, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
   heroTitle: { fontSize: 22, fontWeight: '700', color: theme.textPrimary },
   heroSubtitle: { fontSize: 14, color: theme.textSecondary, marginTop: 4 },
   sectionTitle: { fontSize: 12, fontWeight: '700', color: theme.textTertiary, letterSpacing: 1, paddingHorizontal: 20, marginTop: 8, marginBottom: 8 },
-  faqSection: { marginHorizontal: 16, backgroundColor: '#FFFFFF', borderRadius: 16, overflow: 'hidden', ...theme.shadows.card },
+  faqSection: { marginHorizontal: 16, backgroundColor: theme.surface, borderRadius: 16, overflow: 'hidden', ...theme.shadows.card },
   faqItem: { paddingHorizontal: 16, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: theme.borderLight },
   faqHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   faqQuestion: { fontSize: 15, fontWeight: '600', color: theme.textPrimary, flex: 1 },
   faqAnswer: { fontSize: 14, lineHeight: 22, color: theme.textSecondary, marginTop: 10 },
-  contactSection: { marginHorizontal: 16, backgroundColor: '#FFFFFF', borderRadius: 16, overflow: 'hidden', ...theme.shadows.card },
+  contactSection: { marginHorizontal: 16, backgroundColor: theme.surface, borderRadius: 16, overflow: 'hidden', ...theme.shadows.card },
   contactItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: theme.borderLight, gap: 12 },
   contactIconBg: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   contactInfo: { flex: 1 },

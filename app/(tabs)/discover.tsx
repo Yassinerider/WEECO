@@ -30,6 +30,7 @@ import { Trainer } from '../../services/mockData';
 import { useResponsive } from '../../hooks/useResponsive';
 import MatchPopup from '../../components/feature/MatchPopup';
 import { Avatar } from '../../components/ui/Avatar';
+import { WeecoLabBanner } from '../../components/ui/WeecoLabBanner';
 
 const SWIPE_THRESHOLD = 120;
 
@@ -100,14 +101,11 @@ function SwipeCard({
     <GestureDetector gesture={composed}>
       <Animated.View style={[styles.card, animatedCardStyle, { zIndex: 100 - index, width: cardWidth, height: cardHeight }]}>
         {/* Avatar header */}
-        <LinearGradient
-          colors={['#1A3320', trainer.avatarColor + '30', trainer.avatarColor + '10']}
-          style={styles.cardBg}
-        >
+        <View style={styles.cardBg}>
           <View style={styles.cardAvatarSection}>
             <Avatar initial={trainer.avatarInitial} color={trainer.avatarColor} size={100} fontSize={42} name={trainer.name} />
           </View>
-        </LinearGradient>
+        </View>
 
         <Animated.View style={[styles.swipeOverlay, styles.likeOverlay, likeOverlayStyle]}>
           <View style={styles.likeStamp}><Text style={styles.likeStampText}>LIKE</Text></View>
@@ -123,7 +121,7 @@ function SwipeCard({
         </View>
 
         <View style={styles.tapHint}>
-          <Ionicons name="expand-outline" size={14} color="#8BB894" />
+          <Ionicons name="expand-outline" size={14} color={theme.primary} />
           <Text style={styles.tapHintText}>Voir profil</Text>
         </View>
 
@@ -138,11 +136,11 @@ function SwipeCard({
           <Text style={styles.trainerSpecialty} numberOfLines={1}>{trainer.specialty}</Text>
           <View style={styles.cardDetails}>
             <View style={styles.detailItem}>
-              <Ionicons name="location-outline" size={13} color="#8BB894" />
+              <Ionicons name="location-outline" size={13} color={theme.textSecondary} />
               <Text style={styles.detailText}>{trainer.location}</Text>
             </View>
             <View style={styles.detailItem}>
-              <Ionicons name="briefcase-outline" size={13} color="#8BB894" />
+              <Ionicons name="briefcase-outline" size={13} color={theme.textSecondary} />
               <Text style={styles.detailText}>{trainer.experience} ans</Text>
             </View>
           </View>
@@ -152,7 +150,7 @@ function SwipeCard({
               <Text style={styles.priceValue}>{trainer.dailyRate.toLocaleString('fr-FR')} {trainer.currency}</Text>
               <Text style={styles.priceUnit}> /jour</Text>
             </View>
-            <View style={[styles.availabilityBadge, { backgroundColor: availabilityConfig.color + '20' }]}>
+            <View style={[styles.availabilityBadge, { backgroundColor: availabilityConfig.color + '15' }]}>
               <View style={[styles.availabilityDot, { backgroundColor: availabilityConfig.color }]} />
               <Text style={[styles.availabilityText, { color: availabilityConfig.color }]}>{availabilityConfig.label}</Text>
             </View>
@@ -181,18 +179,7 @@ export default function DiscoverScreen() {
 
   return (
     <SafeAreaView edges={['top']} style={styles.container}>
-      {/* Header */}
-      <View style={[styles.header, { paddingHorizontal: responsive.horizontalPadding }]}>
-        <View style={styles.headerLeft}>
-          <Image source={require('../../assets/images/weeco-logo.jpeg')} style={styles.logoImage} contentFit="contain" />
-          <View>
-            <Text style={styles.logo}>WEECO LAB</Text>
-          </View>
-        </View>
-        <Pressable style={styles.filterButton}>
-          <Ionicons name="options-outline" size={22} color={theme.primaryLime} />
-        </Pressable>
-      </View>
+      <WeecoLabBanner />
 
       <View style={styles.filterContainer}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.filterScroll, { paddingHorizontal: responsive.horizontalPadding }]}>
@@ -245,11 +232,6 @@ export default function DiscoverScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.background },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 8 },
-  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  logoImage: { width: 36, height: 36, borderRadius: 10 },
-  logo: { fontSize: 22, fontWeight: '800', color: theme.primaryLime, letterSpacing: -0.5 },
-  filterButton: { width: 42, height: 42, borderRadius: 21, backgroundColor: theme.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: theme.border },
   filterContainer: { height: 44 },
   filterScroll: { paddingHorizontal: 16, gap: 8, alignItems: 'center' },
   filterChip: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, backgroundColor: theme.surface, borderWidth: 1.5, borderColor: theme.border },
@@ -259,33 +241,33 @@ const styles = StyleSheet.create({
   mainContent: { flex: 1 },
   cardStack: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
   card: { position: 'absolute', borderRadius: 20, overflow: 'hidden', backgroundColor: theme.surface, ...theme.shadows.cardElevated },
-  cardBg: { width: '100%', height: '100%', justifyContent: 'flex-start', paddingTop: 60, alignItems: 'center' },
+  cardBg: { width: '100%', height: '100%', justifyContent: 'flex-start', paddingTop: 60, alignItems: 'center', backgroundColor: theme.surfaceTinted },
   cardAvatarSection: { marginBottom: 8 },
   swipeOverlay: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', zIndex: 10 },
-  likeOverlay: { backgroundColor: 'rgba(46, 157, 62, 0.2)' },
-  passOverlay: { backgroundColor: 'rgba(239, 68, 68, 0.2)' },
-  likeStamp: { borderWidth: 4, borderColor: theme.primaryLime, borderRadius: 12, paddingHorizontal: 24, paddingVertical: 10, transform: [{ rotate: '-20deg' }] },
-  likeStampText: { fontSize: 36, fontWeight: '800', color: theme.primaryLime, letterSpacing: 3 },
+  likeOverlay: { backgroundColor: 'rgba(46, 157, 62, 0.15)' },
+  passOverlay: { backgroundColor: 'rgba(239, 68, 68, 0.15)' },
+  likeStamp: { borderWidth: 4, borderColor: theme.primary, borderRadius: 12, paddingHorizontal: 24, paddingVertical: 10, transform: [{ rotate: '-20deg' }] },
+  likeStampText: { fontSize: 36, fontWeight: '800', color: theme.primary, letterSpacing: 3 },
   passStamp: { borderWidth: 4, borderColor: theme.error, borderRadius: 12, paddingHorizontal: 24, paddingVertical: 10, transform: [{ rotate: '20deg' }] },
   passStampText: { fontSize: 36, fontWeight: '800', color: theme.error, letterSpacing: 3 },
   cardTopTags: { position: 'absolute', top: 16, left: 16, right: 16, flexDirection: 'row', flexWrap: 'wrap', gap: 6, zIndex: 5 },
-  categoryTag: { backgroundColor: 'rgba(13,27,15,0.75)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, borderWidth: 1, borderColor: theme.primaryLime + '30' },
-  categoryTagText: { fontSize: 11, fontWeight: '700', color: theme.primaryLime },
-  tapHint: { position: 'absolute', top: 16, right: 16, flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(13,27,15,0.75)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, gap: 4, zIndex: 5 },
-  tapHintText: { fontSize: 11, fontWeight: '600', color: '#8BB894' },
+  categoryTag: { backgroundColor: theme.primary + '15', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, borderWidth: 1, borderColor: theme.primary + '30' },
+  categoryTagText: { fontSize: 11, fontWeight: '700', color: theme.primary },
+  tapHint: { position: 'absolute', top: 16, right: 16, flexDirection: 'row', alignItems: 'center', backgroundColor: theme.surface + 'E0', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, gap: 4, zIndex: 5 },
+  tapHintText: { fontSize: 11, fontWeight: '600', color: theme.primary },
   cardInfo: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: 18, backgroundColor: theme.surface, borderTopWidth: 1, borderTopColor: theme.border },
   cardInfoHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 2 },
   trainerName: { fontSize: 22, fontWeight: '700', color: theme.textPrimary, flex: 1 },
-  ratingBadge: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.gold + '20', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, gap: 4, marginLeft: 8 },
+  ratingBadge: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.gold + '15', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, gap: 4, marginLeft: 8 },
   ratingText: { fontSize: 14, fontWeight: '700', color: theme.gold },
-  trainerSpecialty: { fontSize: 14, fontWeight: '500', color: theme.primaryLime, marginBottom: 8 },
+  trainerSpecialty: { fontSize: 14, fontWeight: '500', color: theme.primary, marginBottom: 8 },
   cardDetails: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 8 },
   detailItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   detailText: { fontSize: 12, color: theme.textSecondary, fontWeight: '500' },
   trainerBio: { fontSize: 13, lineHeight: 18, color: theme.textSecondary, marginBottom: 10 },
   cardFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   priceContainer: { flexDirection: 'row', alignItems: 'baseline' },
-  priceValue: { fontSize: 18, fontWeight: '800', color: theme.primaryLime },
+  priceValue: { fontSize: 18, fontWeight: '800', color: theme.primary },
   priceUnit: { fontSize: 13, fontWeight: '500', color: theme.textSecondary },
   availabilityBadge: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, gap: 5 },
   availabilityDot: { width: 7, height: 7, borderRadius: 3.5 },

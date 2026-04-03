@@ -460,7 +460,7 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.backgroundSecondary,
+    backgroundColor: theme.background,
   },
   scrollContent: {
     flexGrow: 1,
@@ -510,7 +510,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modeTabActive: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: theme.surface,
     ...Platform.select({
       ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 4 },
       android: { elevation: 2 },
@@ -539,7 +539,7 @@ const styles = StyleSheet.create({
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: theme.surface,
     borderRadius: 14,
     borderWidth: 1.5,
     borderColor: theme.border,
@@ -674,7 +674,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   roleCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: theme.surface,
     borderRadius: 18,
     padding: 20,
     borderWidth: 2,
@@ -683,7 +683,7 @@ const styles = StyleSheet.create({
   },
   roleCardSelected: {
     borderColor: theme.primary,
-    backgroundColor: theme.backgroundTertiary,
+    backgroundColor: theme.surfaceTinted,
   },
   roleCardHeader: {
     flexDirection: 'row',

@@ -1,3 +1,4 @@
+
 import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { Dimensions } from 'react-native';
 import {
@@ -17,6 +18,7 @@ import * as Haptics from 'expo-haptics';
 import { theme } from '../../constants/theme';
 import { useApp } from '../../contexts/AppContext';
 import { useAlert } from '../../template';
+import { WeecoLabBanner } from '../../components/ui/WeecoLabBanner';
 
 type GameType = 'menu' | 'scramble' | 'sudoku' | 'crossword' | 'quiz' | 'tetris';
 
@@ -711,16 +713,14 @@ export default function GamesScreen() {
 
   return (
     <SafeAreaView edges={['top']} style={styles.container}>
+      <WeecoLabBanner />
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Gradient Header */}
-        <LinearGradient
-          colors={[theme.darkGradientStart, theme.darkGradientMid, theme.primary]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
+        {/* Header */}
+        <View
           style={styles.menuHeaderGradient}
         >
           <View style={styles.brainIcon}>
@@ -732,7 +732,7 @@ export default function GamesScreen() {
             <Ionicons name="star" size={18} color={theme.gold} />
             <Text style={styles.pointsBannerText}>{points} points accumules</Text>
           </View>
-        </LinearGradient>
+        </View>
 
         <View style={styles.gamesGrid}>
           {gamesList.map((game) => (
@@ -804,11 +804,11 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.background },
 
   // Menu
-  menuHeaderGradient: { alignItems: 'center' as const, paddingTop: 24, paddingBottom: 28, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
-  brainIcon: { width: 76, height: 76, borderRadius: 38, backgroundColor: theme.surface, alignItems: 'center' as const, justifyContent: 'center' as const, marginBottom: 12, borderWidth: 2, borderColor: theme.primaryLime + '40', ...theme.shadows.cardElevated },
-  menuTitle: { fontSize: 28, fontWeight: '800', color: '#FFFFFF' },
-  menuSubtitle: { fontSize: 14, color: 'rgba(255,255,255,0.7)', marginTop: 4 },
-  pointsBanner: { flexDirection: 'row' as const, alignItems: 'center' as const, backgroundColor: 'rgba(0,0,0,0.3)', borderRadius: 20, paddingHorizontal: 16, paddingVertical: 8, marginTop: 12, gap: 6 },
+  menuHeaderGradient: { alignItems: 'center' as const, paddingTop: 24, paddingBottom: 28, backgroundColor: theme.surface, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, ...theme.shadows.card },
+  brainIcon: { width: 76, height: 76, borderRadius: 38, backgroundColor: theme.surfaceTinted, alignItems: 'center' as const, justifyContent: 'center' as const, marginBottom: 12, borderWidth: 2, borderColor: theme.primary + '25', ...theme.shadows.cardElevated },
+  menuTitle: { fontSize: 28, fontWeight: '800', color: theme.textPrimary },
+  menuSubtitle: { fontSize: 14, color: theme.textSecondary, marginTop: 4 },
+  pointsBanner: { flexDirection: 'row' as const, alignItems: 'center' as const, backgroundColor: theme.gold + '12', borderRadius: 20, paddingHorizontal: 16, paddingVertical: 8, marginTop: 12, gap: 6 },
   pointsBannerText: { fontSize: 14, fontWeight: '700', color: theme.gold },
 
   gamesGrid: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, paddingHorizontal: 12, gap: 12, marginTop: 20 },

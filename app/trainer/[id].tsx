@@ -18,6 +18,7 @@ import { useApp } from '../../contexts/AppContext';
 import { trainers } from '../../services/mockData';
 import { getArticlesForTrainer } from '../../services/mockArticles';
 import { Avatar } from '../../components/ui/Avatar';
+import { WeecoLabBanner } from '../../components/ui/WeecoLabBanner';
 
 const TABS = ['Profil', 'Articles', 'Avis'];
 
@@ -65,7 +66,7 @@ export default function TrainerDetailScreen() {
         <View style={styles.notFound}>
           <Text style={styles.notFoundText}>Formateur introuvable</Text>
           <Pressable onPress={() => router.back()}>
-            <Text style={{ color: theme.primaryLime, fontWeight: '600' }}>Retour</Text>
+            <Text style={{ color: theme.primary, fontWeight: '600' }}>Retour</Text>
           </Pressable>
         </View>
       </SafeAreaView>
@@ -78,6 +79,7 @@ export default function TrainerDetailScreen() {
 
   return (
     <SafeAreaView edges={['top']} style={styles.container}>
+      <WeecoLabBanner />
       <View style={styles.header}>
         <Pressable style={styles.backButton} onPress={() => router.back()}>
           <Ionicons name="chevron-back" size={24} color={theme.textPrimary} />
@@ -90,17 +92,14 @@ export default function TrainerDetailScreen() {
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + 24 }} showsVerticalScrollIndicator={false}>
         {/* Hero with Avatar */}
-        <LinearGradient
-          colors={[theme.darkGradientStart, trainer.avatarColor + '40', trainer.avatarColor + '15']}
-          style={styles.heroSection}
-        >
+        <View style={styles.heroSection}>
           <Avatar initial={trainer.avatarInitial} color={trainer.avatarColor} size={120} fontSize={48} name={trainer.name} />
           <View style={styles.heroTags}>
             {trainer.categories.slice(0, 3).map((cat, i) => (
               <View key={i} style={styles.heroTag}><Text style={styles.heroTagText}>{cat}</Text></View>
             ))}
           </View>
-        </LinearGradient>
+        </View>
 
         {/* Info Card */}
         <View style={styles.infoCard}>
@@ -118,15 +117,15 @@ export default function TrainerDetailScreen() {
 
           <View style={styles.detailsRow}>
             <View style={styles.detailChip}>
-              <Ionicons name="location-outline" size={14} color={theme.primaryLime} />
+              <Ionicons name="location-outline" size={14} color={theme.primary} />
               <Text style={styles.detailChipText}>{trainer.location}</Text>
             </View>
             <View style={styles.detailChip}>
-              <Ionicons name="briefcase-outline" size={14} color={theme.primaryLime} />
+              <Ionicons name="briefcase-outline" size={14} color={theme.primary} />
               <Text style={styles.detailChipText}>{trainer.experience} ans</Text>
             </View>
             <View style={styles.detailChip}>
-              <Ionicons name="language-outline" size={14} color={theme.primaryLime} />
+              <Ionicons name="language-outline" size={14} color={theme.primary} />
               <Text style={styles.detailChipText}>{trainer.languages.slice(0, 2).join(', ')}</Text>
             </View>
           </View>
@@ -158,7 +157,7 @@ export default function TrainerDetailScreen() {
               <View style={styles.certList}>
                 {trainer.certifications.map((cert, i) => (
                   <View key={i} style={styles.certItem}>
-                    <Ionicons name="ribbon" size={16} color={theme.primaryLime} />
+                    <Ionicons name="ribbon" size={16} color={theme.primary} />
                     <Text style={styles.certText}>{cert}</Text>
                   </View>
                 ))}
@@ -217,7 +216,7 @@ export default function TrainerDetailScreen() {
 
             {!showReviewForm ? (
               <Pressable style={styles.addReviewButton} onPress={() => setShowReviewForm(true)}>
-                <MaterialIcons name="rate-review" size={20} color={theme.primaryLime} />
+                <MaterialIcons name="rate-review" size={20} color={theme.primary} />
                 <Text style={styles.addReviewText}>Donner un avis</Text>
               </Pressable>
             ) : (
@@ -274,23 +273,23 @@ const styles = StyleSheet.create({
   backButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   headerTitle: { flex: 1, fontSize: 17, fontWeight: '600', color: theme.textPrimary, textAlign: 'center' },
   shareButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  heroSection: { width: '100%', height: 240, alignItems: 'center', justifyContent: 'center', paddingTop: 20 },
+  heroSection: { width: '100%', paddingVertical: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.surfaceTinted },
   heroTags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 16, paddingHorizontal: 16 },
-  heroTag: { backgroundColor: 'rgba(13,27,15,0.7)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, borderWidth: 1, borderColor: theme.primaryLime + '30' },
-  heroTagText: { fontSize: 11, fontWeight: '700', color: theme.primaryLime },
-  infoCard: { backgroundColor: theme.surface, marginHorizontal: 16, marginTop: -32, borderRadius: 20, padding: 20, borderWidth: 1, borderColor: theme.border, ...theme.shadows.cardElevated },
+  heroTag: { backgroundColor: theme.primary + '15', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, borderWidth: 1, borderColor: theme.primary + '25' },
+  heroTagText: { fontSize: 11, fontWeight: '700', color: theme.primary },
+  infoCard: { backgroundColor: theme.surface, marginHorizontal: 16, marginTop: -20, borderRadius: 20, padding: 20, borderWidth: 1, borderColor: theme.border, ...theme.shadows.cardElevated },
   infoHeader: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 12 },
   trainerName: { fontSize: 22, fontWeight: '700', color: theme.textPrimary },
-  trainerSpecialty: { fontSize: 14, color: theme.primaryLime, fontWeight: '600', marginTop: 2 },
-  ratingBox: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.gold + '20', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, gap: 4 },
+  trainerSpecialty: { fontSize: 14, color: theme.primary, fontWeight: '600', marginTop: 2 },
+  ratingBox: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.gold + '15', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, gap: 4 },
   ratingValue: { fontSize: 16, fontWeight: '700', color: theme.gold },
   ratingCount: { fontSize: 12, color: theme.textSecondary },
   detailsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 },
-  detailChip: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.backgroundTertiary, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, gap: 4 },
+  detailChip: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.surfaceTinted, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, gap: 4 },
   detailChipText: { fontSize: 12, fontWeight: '600', color: theme.textSecondary },
-  priceRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: theme.backgroundTertiary, padding: 14, borderRadius: 12 },
+  priceRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: theme.surfaceTinted, padding: 14, borderRadius: 12 },
   priceLabel: { fontSize: 13, fontWeight: '500', color: theme.textSecondary },
-  priceValue: { fontSize: 17, fontWeight: '700', color: theme.primaryLime },
+  priceValue: { fontSize: 17, fontWeight: '700', color: theme.primary },
   tabBar: { flexDirection: 'row', marginHorizontal: 16, marginTop: 20, backgroundColor: theme.surface, borderRadius: 14, padding: 4, borderWidth: 1, borderColor: theme.border },
   tabItem: { flex: 1, paddingVertical: 10, alignItems: 'center', borderRadius: 10 },
   tabItemActive: { backgroundColor: theme.primary },
@@ -304,8 +303,8 @@ const styles = StyleSheet.create({
   certItem: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: theme.surface, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: theme.border },
   certText: { fontSize: 14, fontWeight: '600', color: theme.textPrimary },
   langRow: { flexDirection: 'row', gap: 8 },
-  langChip: { backgroundColor: theme.primaryLime + '15', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10 },
-  langChipText: { fontSize: 13, fontWeight: '600', color: theme.primaryLime },
+  langChip: { backgroundColor: theme.primary + '12', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10 },
+  langChipText: { fontSize: 13, fontWeight: '600', color: theme.primary },
   articleItem: { backgroundColor: theme.surface, borderRadius: 14, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: theme.border },
   articleInfo: { flex: 1 },
   articleTitle: { fontSize: 14, fontWeight: '700', color: theme.textPrimary, lineHeight: 19 },
@@ -317,8 +316,8 @@ const styles = StyleSheet.create({
   scoreMain: { alignItems: 'center', justifyContent: 'center' },
   scoreValue: { fontSize: 40, fontWeight: '800', color: theme.gold },
   scoreCount: { fontSize: 12, color: theme.textSecondary, marginTop: 4 },
-  addReviewButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: theme.surface, padding: 16, borderRadius: 14, borderWidth: 1.5, borderColor: theme.primaryLime, borderStyle: 'dashed', gap: 8, marginBottom: 16 },
-  addReviewText: { fontSize: 15, fontWeight: '600', color: theme.primaryLime },
+  addReviewButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: theme.surface, padding: 16, borderRadius: 14, borderWidth: 1.5, borderColor: theme.primary, borderStyle: 'dashed', gap: 8, marginBottom: 16 },
+  addReviewText: { fontSize: 15, fontWeight: '600', color: theme.primary },
   reviewForm: { backgroundColor: theme.surface, borderRadius: 16, padding: 20, marginBottom: 16, borderWidth: 1, borderColor: theme.border },
   reviewFormTitle: { fontSize: 16, fontWeight: '700', color: theme.textPrimary, marginBottom: 14 },
   reviewInput: { backgroundColor: theme.backgroundTertiary, borderRadius: 12, padding: 14, fontSize: 15, color: theme.textPrimary, minHeight: 100, maxHeight: 200, marginTop: 14, marginBottom: 14, ...(Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}) },
@@ -330,8 +329,8 @@ const styles = StyleSheet.create({
   submitButtonText: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
   reviewCard: { backgroundColor: theme.surface, borderRadius: 14, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: theme.border },
   reviewHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 10, gap: 10 },
-  reviewAvatar: { width: 40, height: 40, borderRadius: 12, backgroundColor: theme.primaryLime + '15', alignItems: 'center', justifyContent: 'center' },
-  reviewAvatarText: { fontSize: 14, fontWeight: '700', color: theme.primaryLime },
+  reviewAvatar: { width: 40, height: 40, borderRadius: 12, backgroundColor: theme.primary + '12', alignItems: 'center', justifyContent: 'center' },
+  reviewAvatarText: { fontSize: 14, fontWeight: '700', color: theme.primary },
   reviewCompany: { fontSize: 14, fontWeight: '600', color: theme.textPrimary },
   reviewTraining: { fontSize: 12, color: theme.textSecondary },
   reviewDate: { fontSize: 12, color: theme.textTertiary },

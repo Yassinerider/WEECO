@@ -31,6 +31,7 @@ import { Avatar } from '../../components/ui/Avatar';
 import { formations, Formation, FORMATION_CATEGORIES, getFormationsByCategory, getPopularFormations } from '../../services/formationsData';
 import { Trainer } from '../../services/mockData';
 import MatchPopup from '../../components/feature/MatchPopup';
+import { WeecoLabBanner } from '../../components/ui/WeecoLabBanner';
 
 type ViewMode = 'all' | 'filter';
 const SWIPE_THRESHOLD = 100;
@@ -336,6 +337,7 @@ export default function FormationsScreen() {
   if (selectedFormation) {
     return (
       <SafeAreaView edges={['top']} style={styles.container}>
+        <WeecoLabBanner />
         <FormationDetailCard
           formation={selectedFormation}
           onBack={() => setSelectedFormation(null)}
@@ -349,6 +351,7 @@ export default function FormationsScreen() {
 
   return (
     <SafeAreaView edges={['top']} style={styles.container}>
+      <WeecoLabBanner />
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
@@ -356,10 +359,7 @@ export default function FormationsScreen() {
       >
         <View style={responsive.isDesktop ? { maxWidth: 960, width: '100%', alignSelf: 'center' } : undefined}>
           {/* Header */}
-          <LinearGradient
-            colors={[theme.gradientStart, theme.gradientMid, theme.gradientEnd]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
+          <View
             style={styles.headerGradient}
           >
             <View style={styles.headerIconBg}>
@@ -367,7 +367,7 @@ export default function FormationsScreen() {
             </View>
             <Text style={styles.headerTitle}>Formations</Text>
             <Text style={styles.headerSubtitle}>Trouvez la formation ideale et swipez pour choisir votre formateur</Text>
-          </LinearGradient>
+          </View>
 
           {/* View Mode Toggle */}
           <View style={styles.modeToggle}>
@@ -525,10 +525,10 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.background },
 
   // Header gradient
-  headerGradient: { alignItems: 'center', paddingTop: 20, paddingBottom: 24, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
-  headerIconBg: { width: 64, height: 64, borderRadius: 32, backgroundColor: theme.surface, alignItems: 'center', justifyContent: 'center', marginBottom: 10, borderWidth: 2, borderColor: theme.primaryLime + '30', ...theme.shadows.cardElevated },
-  headerTitle: { fontSize: 26, fontWeight: '800', color: '#FFFFFF' },
-  headerSubtitle: { fontSize: 13, color: 'rgba(255,255,255,0.85)', marginTop: 4, textAlign: 'center', paddingHorizontal: 32 },
+  headerGradient: { alignItems: 'center', paddingTop: 20, paddingBottom: 24, backgroundColor: theme.surface, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, ...theme.shadows.card },
+  headerIconBg: { width: 64, height: 64, borderRadius: 32, backgroundColor: theme.surfaceTinted, alignItems: 'center', justifyContent: 'center', marginBottom: 10, borderWidth: 2, borderColor: theme.primary + '20', ...theme.shadows.cardElevated },
+  headerTitle: { fontSize: 26, fontWeight: '800', color: theme.textPrimary },
+  headerSubtitle: { fontSize: 13, color: theme.textSecondary, marginTop: 4, textAlign: 'center', paddingHorizontal: 32 },
 
   // Mode toggle
   modeToggle: { flexDirection: 'row', backgroundColor: theme.surface, marginHorizontal: 16, marginTop: 16, marginBottom: 12, borderRadius: 14, padding: 4, borderWidth: 1, borderColor: theme.border, ...theme.shadows.card },

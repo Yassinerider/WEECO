@@ -18,6 +18,7 @@ import { useApp } from '../../contexts/AppContext';
 import { useResponsive } from '../../hooks/useResponsive';
 import { Article } from '../../services/mockArticles';
 import { Avatar } from '../../components/ui/Avatar';
+import { WeecoLabBanner } from '../../components/ui/WeecoLabBanner';
 
 const ARTICLE_CATEGORIES = ['Tous', 'Leadership', 'Communication', 'Marketing digital', 'RH strategique', 'Agilite', 'Finance', 'Developpement personnel'];
 
@@ -76,10 +77,7 @@ export default function PostsScreen() {
 
   return (
     <SafeAreaView edges={['top']} style={styles.container}>
-      <View style={styles.header}>
-        <Image source={require('../../assets/images/weeco-logo.jpeg')} style={styles.logoImage} contentFit="contain" />
-        <Text style={styles.headerTitle}>Posts</Text>
-      </View>
+      <WeecoLabBanner />
 
       <View style={styles.filterBar}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterScroll}>
@@ -113,9 +111,6 @@ export default function PostsScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.background },
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 8, paddingBottom: 4, gap: 10 },
-  logoImage: { width: 36, height: 36, borderRadius: 8 },
-  headerTitle: { fontSize: 26, fontWeight: '800', color: theme.textPrimary },
   filterBar: { height: 48, marginBottom: 4 },
   filterScroll: { paddingHorizontal: 16, gap: 8, alignItems: 'center' },
   filterChip: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border },
@@ -126,8 +121,8 @@ const styles = StyleSheet.create({
   articleCover: { width: '100%', height: 180 },
   articleContent: { padding: 16 },
   articleMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
-  categoryBadge: { backgroundColor: theme.primaryLime + '20', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
-  categoryBadgeText: { fontSize: 11, fontWeight: '700', color: theme.primaryLime },
+  categoryBadge: { backgroundColor: theme.primary + '15', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
+  categoryBadgeText: { fontSize: 11, fontWeight: '700', color: theme.primary },
   readTime: { fontSize: 12, color: theme.textTertiary, fontWeight: '500' },
   articleTitle: { fontSize: 18, fontWeight: '700', color: theme.textPrimary, lineHeight: 24, marginBottom: 6 },
   articleExcerpt: { fontSize: 14, color: theme.textSecondary, lineHeight: 20, marginBottom: 14 },

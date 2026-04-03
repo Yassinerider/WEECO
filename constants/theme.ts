@@ -9,14 +9,14 @@ export const theme = {
   primaryLime: '#A8D843',
 
   // Gradient colors from logo
-  gradientStart: '#0D1B0F',
-  gradientMid: '#1B7A2F',
+  gradientStart: '#2E9D3E',
+  gradientMid: '#4AAF4E',
   gradientEnd: '#A8D843',
 
-  // Dark accent gradient (black to green)
-  darkGradientStart: '#0A0F0B',
-  darkGradientMid: '#142A18',
-  darkGradientEnd: '#1B7A2F',
+  // Dark accent gradient (for headers/banners)
+  darkGradientStart: '#1B7A2F',
+  darkGradientMid: '#2E9D3E',
+  darkGradientEnd: '#A8D843',
 
   // Accent - warm orange from logo palette
   accent: '#F97316',
@@ -34,37 +34,37 @@ export const theme = {
   error: '#EF4444',
   info: '#3B82F6',
 
-  // Backgrounds - dark-tinted green
-  background: '#0D1B0F',
-  backgroundSecondary: '#111F14',
-  backgroundTertiary: '#1A3320',
-  surface: '#162B19',
-  surfaceElevated: '#1D3521',
-  surfaceTinted: '#1A3320',
+  // Backgrounds - gray gradient (lighter to darker)
+  background: '#E8EBE9',
+  backgroundSecondary: '#DEE2DF',
+  backgroundTertiary: '#D0D5D1',
+  surface: '#FFFFFF',
+  surfaceElevated: '#F8FAF8',
+  surfaceTinted: '#F0F5F1',
 
   // Text
-  textPrimary: '#E8F5EA',
-  textSecondary: '#8BB894',
-  textTertiary: '#5A7A5E',
-  textInverse: '#0D1B0F',
+  textPrimary: '#1A1F1B',
+  textSecondary: '#5A6B5E',
+  textTertiary: '#8A9A8E',
+  textInverse: '#FFFFFF',
 
   // Borders
-  border: '#243D28',
-  borderLight: '#1D3221',
+  border: '#C8D0CA',
+  borderLight: '#DDE3DE',
 
   // Special
   heartRed: '#EF4444',
   starBlue: '#3B82F6',
-  passGray: '#6B7280',
+  passGray: '#9CA3AF',
   gold: '#F59E0B',
 
   // Subscription Tier Colors
   tierSilver: '#94A3B8',
-  tierSilverBg: '#1E293B',
+  tierSilverBg: '#F1F5F9',
   tierGold: '#D97706',
-  tierGoldBg: '#422006',
+  tierGoldBg: '#FFFBEB',
   tierDiamond: '#7C3AED',
-  tierDiamondBg: '#2E1065',
+  tierDiamondBg: '#F5F3FF',
 
   // Vibrant palette for cards & accents
   vibrant: {
@@ -78,29 +78,29 @@ export const theme = {
     yellow: '#FBBF24',
   },
 
-  // Card backgrounds (lighter surfaces for contrast)
+  // Card backgrounds
   card: {
-    bg: '#1A3320',
-    bgElevated: '#1D3821',
-    bgHighlight: '#213E26',
+    bg: '#FFFFFF',
+    bgElevated: '#F8FAF8',
+    bgHighlight: '#F0F7F1',
   },
 
   // Shadows
   shadows: {
     card: Platform.select({
-      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.3, shadowRadius: 8 },
-      android: { elevation: 4 },
-      default: { shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.3, shadowRadius: 8 },
+      ios: { shadowColor: '#1A3320', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 8 },
+      android: { elevation: 3 },
+      default: { shadowColor: '#1A3320', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 8 },
     }),
     cardElevated: Platform.select({
-      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 16 },
-      android: { elevation: 8 },
-      default: { shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 16 },
+      ios: { shadowColor: '#1A3320', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.12, shadowRadius: 16 },
+      android: { elevation: 6 },
+      default: { shadowColor: '#1A3320', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.12, shadowRadius: 16 },
     }),
     modal: Platform.select({
-      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.5, shadowRadius: 24 },
+      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.25, shadowRadius: 24 },
       android: { elevation: 16 },
-      default: { shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.5, shadowRadius: 24 },
+      default: { shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.25, shadowRadius: 24 },
     }),
   },
 
