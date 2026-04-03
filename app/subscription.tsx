@@ -13,12 +13,12 @@ import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { theme } from '../../constants/theme';
-import { useApp } from '../../contexts/AppContext';
-import { useResponsive } from '../../hooks/useResponsive';
-import { config } from '../../constants/config';
-import { useAuth } from '../../template';
-import { useUserProfile } from '../../hooks/useUserProfile';
+import { theme } from '../constants/theme';
+import { useApp } from '../contexts/AppContext';
+import { useResponsive } from '../hooks/useResponsive';
+import { config } from '../constants/config';
+import { useAuth } from '../template';
+import { useUserProfile } from '../hooks/useUserProfile';
 
 type TierKey = string;
 
