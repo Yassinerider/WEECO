@@ -121,7 +121,7 @@ function TrainerSwipeCard({
           colors={[trainer.avatarColor + '20', trainer.avatarColor + '06']}
           style={styles.trainerCardGradient}
         >
-          <Avatar initial={trainer.avatarInitial} color={trainer.avatarColor} size={72} fontSize={28} />
+          <Avatar initial={trainer.avatarInitial} color={trainer.avatarColor} size={72} fontSize={28} name={trainer.name} />
         </LinearGradient>
 
         <Animated.View style={[styles.miniOverlay, styles.miniLikeOverlay, likeStyle]}>
@@ -522,16 +522,16 @@ export default function FormationsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: theme.backgroundSecondary },
+  container: { flex: 1, backgroundColor: theme.background },
 
   // Header gradient
   headerGradient: { alignItems: 'center', paddingTop: 20, paddingBottom: 24, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
-  headerIconBg: { width: 64, height: 64, borderRadius: 32, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', marginBottom: 10, ...theme.shadows.cardElevated },
+  headerIconBg: { width: 64, height: 64, borderRadius: 32, backgroundColor: theme.surface, alignItems: 'center', justifyContent: 'center', marginBottom: 10, borderWidth: 2, borderColor: theme.primaryLime + '30', ...theme.shadows.cardElevated },
   headerTitle: { fontSize: 26, fontWeight: '800', color: '#FFFFFF' },
   headerSubtitle: { fontSize: 13, color: 'rgba(255,255,255,0.85)', marginTop: 4, textAlign: 'center', paddingHorizontal: 32 },
 
   // Mode toggle
-  modeToggle: { flexDirection: 'row', backgroundColor: '#FFFFFF', marginHorizontal: 16, marginTop: 16, marginBottom: 12, borderRadius: 14, padding: 4, ...theme.shadows.card },
+  modeToggle: { flexDirection: 'row', backgroundColor: theme.surface, marginHorizontal: 16, marginTop: 16, marginBottom: 12, borderRadius: 14, padding: 4, borderWidth: 1, borderColor: theme.border, ...theme.shadows.card },
   modeTab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 10, borderRadius: 10, gap: 6 },
   modeTabActive: { backgroundColor: theme.primary },
   modeTabText: { fontSize: 13, fontWeight: '600', color: theme.textSecondary },
@@ -550,19 +550,19 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 18, fontWeight: '700', color: theme.textPrimary, paddingHorizontal: 16, marginBottom: 12, marginTop: 8 },
 
   // Popular horizontal cards
-  popularCard: { width: 200, backgroundColor: '#FFFFFF', borderRadius: 16, padding: 16, ...theme.shadows.card },
+  popularCard: { width: 200, backgroundColor: theme.surface, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: theme.border, ...theme.shadows.card },
   popularIconBg: { width: 48, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
   popularTitle: { fontSize: 14, fontWeight: '700', color: theme.textPrimary, lineHeight: 19, marginBottom: 8 },
   popularMeta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
   popularDuration: { fontSize: 11, color: theme.textSecondary, fontWeight: '500' },
   popularPrice: { fontSize: 13, fontWeight: '700' },
   popularTrainers: { flexDirection: 'row', alignItems: 'center' },
-  popularTrainerDot: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#FFFFFF' },
+  popularTrainerDot: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: theme.surface },
   popularTrainerInitial: { fontSize: 10, fontWeight: '700', color: '#FFFFFF' },
   popularTrainerCount: { fontSize: 11, color: theme.textSecondary, fontWeight: '500', marginLeft: 6 },
 
   // Formation list card
-  formationCard: { backgroundColor: '#FFFFFF', marginHorizontal: 16, marginBottom: 12, borderRadius: 16, padding: 16, ...theme.shadows.card },
+  formationCard: { backgroundColor: theme.surface, marginHorizontal: 16, marginBottom: 12, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: theme.border, ...theme.shadows.card },
   formationCardHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 8 },
   formationIconBg: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   formationTitle: { fontSize: 15, fontWeight: '700', color: theme.textPrimary, lineHeight: 20, flex: 1 },
@@ -574,14 +574,14 @@ const styles = StyleSheet.create({
   formationDescription: { fontSize: 13, lineHeight: 18, color: theme.textSecondary, marginBottom: 12 },
   formationFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   formationTrainersRow: { flexDirection: 'row', alignItems: 'center' },
-  formationTrainerAvatar: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#FFFFFF' },
+  formationTrainerAvatar: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: theme.surface },
   formationTrainerInitial: { fontSize: 11, fontWeight: '700', color: '#FFFFFF' },
   formationTrainerLabel: { fontSize: 11, color: theme.textSecondary, fontWeight: '500', marginLeft: 6 },
   formationPrice: { fontSize: 14, fontWeight: '700' },
 
   // Detail view
   detailHeader: { alignItems: 'center', paddingTop: 12, paddingBottom: 20, paddingHorizontal: 16 },
-  detailBackBtn: { alignSelf: 'flex-start', width: 40, height: 40, borderRadius: 20, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', ...theme.shadows.card, marginBottom: 8 },
+  detailBackBtn: { alignSelf: 'flex-start', width: 40, height: 40, borderRadius: 20, backgroundColor: theme.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: theme.border, ...theme.shadows.card, marginBottom: 8 },
   detailIconBg: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
   detailTitle: { fontSize: 22, fontWeight: '800', color: theme.textPrimary, textAlign: 'center', lineHeight: 28 },
   detailBadges: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12, justifyContent: 'center' },
@@ -598,29 +598,29 @@ const styles = StyleSheet.create({
   trainerStackContainer: { alignItems: 'center', marginTop: 8 },
   trainerStackLabel: { fontSize: 13, color: theme.textSecondary, fontWeight: '500', marginBottom: 10 },
   trainerStack: { width: '100%', alignItems: 'center', justifyContent: 'center' },
-  trainerCard: { position: 'absolute', backgroundColor: '#FFFFFF', borderRadius: 16, overflow: 'hidden', ...theme.shadows.cardElevated },
+  trainerCard: { position: 'absolute', backgroundColor: theme.surface, borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: theme.border, ...theme.shadows.cardElevated },
   trainerCardGradient: { width: '100%', height: 100, alignItems: 'center', justifyContent: 'center' },
   miniOverlay: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', zIndex: 10 },
   miniLikeOverlay: { backgroundColor: 'rgba(46, 157, 62, 0.12)' },
   miniPassOverlay: { backgroundColor: 'rgba(239, 68, 68, 0.12)' },
-  miniStampText: { fontSize: 24, fontWeight: '800', color: theme.primary, letterSpacing: 2 },
+  miniStampText: { fontSize: 24, fontWeight: '800', color: theme.primaryLime, letterSpacing: 2 },
   trainerCardInfo: { padding: 14 },
   trainerCardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 2 },
   trainerCardName: { fontSize: 17, fontWeight: '700', color: theme.textPrimary, flex: 1 },
-  trainerRatingBadge: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFBEB', paddingHorizontal: 6, paddingVertical: 3, borderRadius: 6, gap: 3 },
+  trainerRatingBadge: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.gold + '20', paddingHorizontal: 6, paddingVertical: 3, borderRadius: 6, gap: 3 },
   trainerRatingText: { fontSize: 12, fontWeight: '700', color: theme.textPrimary },
-  trainerCardSpecialty: { fontSize: 12, color: theme.primary, fontWeight: '600', marginBottom: 6 },
+  trainerCardSpecialty: { fontSize: 12, color: theme.primaryLime, fontWeight: '600', marginBottom: 6 },
   trainerCardMeta: { flexDirection: 'row', gap: 12, marginBottom: 8 },
   trainerMetaItem: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   trainerMetaText: { fontSize: 11, color: theme.textSecondary, fontWeight: '500' },
   trainerCardFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  trainerPrice: { fontSize: 14, fontWeight: '700', color: theme.primaryDark },
-  trainerTap: { fontSize: 11, color: theme.primary, fontWeight: '600' },
+  trainerPrice: { fontSize: 14, fontWeight: '700', color: theme.primaryLime },
+  trainerTap: { fontSize: 11, color: theme.primaryLime, fontWeight: '600' },
   trainerStackActions: { flexDirection: 'row', gap: 20, marginTop: 12 },
-  trainerActionBtn: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', ...theme.shadows.card, borderWidth: 1.5, borderColor: theme.border },
+  trainerActionBtn: { width: 48, height: 48, borderRadius: 24, backgroundColor: theme.surface, alignItems: 'center', justifyContent: 'center', ...theme.shadows.card, borderWidth: 1.5, borderColor: theme.border },
   trainerLikeBtn: { borderColor: theme.heartRed + '30' },
   trainerStackEmpty: { alignItems: 'center', paddingVertical: 32, gap: 10 },
   trainerStackEmptyText: { fontSize: 14, color: theme.textSecondary, fontWeight: '500' },
-  resetButton: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 10, borderWidth: 1.5, borderColor: theme.primary, marginTop: 4 },
-  resetButtonText: { fontSize: 13, fontWeight: '600', color: theme.primary },
+  resetButton: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 10, borderWidth: 1.5, borderColor: theme.primaryLime, marginTop: 4 },
+  resetButtonText: { fontSize: 13, fontWeight: '600', color: theme.primaryLime },
 });

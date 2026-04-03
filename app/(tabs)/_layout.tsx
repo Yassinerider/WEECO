@@ -1,8 +1,7 @@
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Platform, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { theme } from '../../constants/theme';
 
 export default function TabLayout() {
@@ -24,16 +23,16 @@ export default function TabLayout() {
             android: insets.bottom + 8,
             default: 8,
           }),
-          backgroundColor: '#FFFFFF',
+          backgroundColor: '#0D1B0F',
           borderTopWidth: 0,
           ...Platform.select({
-            ios: { shadowColor: '#1B7A2F', shadowOffset: { width: 0, height: -2 }, shadowOpacity: 0.08, shadowRadius: 12 },
-            android: { elevation: 8 },
-            default: { shadowColor: '#1B7A2F', shadowOffset: { width: 0, height: -2 }, shadowOpacity: 0.08, shadowRadius: 12 },
+            ios: { shadowColor: '#000', shadowOffset: { width: 0, height: -4 }, shadowOpacity: 0.25, shadowRadius: 16 },
+            android: { elevation: 12 },
+            default: { shadowColor: '#000', shadowOffset: { width: 0, height: -4 }, shadowOpacity: 0.25, shadowRadius: 16 },
           }),
         },
-        tabBarActiveTintColor: theme.primary,
-        tabBarInactiveTintColor: theme.textTertiary,
+        tabBarActiveTintColor: '#A8D843',
+        tabBarInactiveTintColor: '#5A7A5E',
         tabBarLabelStyle: {
           fontSize: 10,
           fontWeight: '600',
@@ -54,7 +53,7 @@ export default function TabLayout() {
         options={{
           title: 'Brain Gym',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="brain" size={size} color={color} />
+            <MaterialCommunityIcons name="brain" size={size} color={color} />
           ),
         }}
       />

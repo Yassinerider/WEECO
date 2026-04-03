@@ -48,10 +48,8 @@ export default function ChatScreen() {
     if (!inputText.trim() || !id || sending) return;
     const text = inputText.trim();
 
-    // Quick local pre-filter
     if (quickContactCheck(text)) {
       setSending(true);
-      // Run AI check for thorough multi-language detection
       const result = await aiContentCheck(text);
       setSending(false);
 
@@ -61,7 +59,6 @@ export default function ChatScreen() {
           'Message bloque',
           'Le partage de numeros de telephone, emails ou coordonnees personnelles est interdit sur WEECO LAB. Veuillez utiliser la messagerie interne.'
         );
-        // Show censored version
         setInputText(result.censoredText);
         return;
       }
@@ -82,10 +79,8 @@ export default function ChatScreen() {
     addMessage(id, text);
     setInputText('');
 
-    // Also run background AI check for messages that passed quick filter
     aiContentCheck(text).then(result => {
       if (result.isBlocked) {
-        // Retroactively censor the message
         setMessages(prev => prev.map(m =>
           m.id === newMessage.id ? { ...m, text: result.censoredText } : m
         ));
@@ -96,12 +91,11 @@ export default function ChatScreen() {
       }
     });
 
-    // Simulate reply
     setTimeout(() => {
       const replies = [
         'Merci pour votre message ! Je reviens vers vous rapidement.',
         'Tres bonne question. Laissez-moi verifier.',
-        'D\'accord, on peut programmer un appel via WEECO ?',
+        "D'accord, on peut programmer un appel via WEECO ?",
         'Parfait ! Je prepare une proposition.',
         'Avec plaisir, quelles sont vos disponibilites ?',
       ];
@@ -120,7 +114,7 @@ export default function ChatScreen() {
   if (!match) {
     return (
       <SafeAreaView style={styles.container}>
-        <Text style={{ textAlign: 'center', marginTop: 40 }}>Match introuvable</Text>
+        <Text style={{ textAlign: 'center', marginTop: 40, color: theme.textSecondary }}>Match introuvable</Text>
       </SafeAreaView>
     );
   }
@@ -132,7 +126,7 @@ export default function ChatScreen() {
           <Pressable style={styles.backButton} onPress={() => router.back()}>
             <Ionicons name="chevron-back" size={24} color={theme.textPrimary} />
           </Pressable>
-          <Avatar initial={match.trainerInitial} color={match.trainerAvatarColor} size={40} fontSize={16} />
+          <Avatar initial={match.trainerInitial} color={match.trainerAvatarColor} size={40} fontSize={16} name={match.trainerName} />
           <View style={styles.headerInfo}>
             <Text style={styles.headerName}>{match.trainerName}</Text>
             <Text style={styles.headerStatus}>En ligne</Text>
@@ -156,9 +150,8 @@ export default function ChatScreen() {
               <View style={styles.dateLine} />
             </View>
 
-            {/* Security notice */}
             <View style={styles.securityNotice}>
-              <Ionicons name="shield-checkmark" size={14} color={theme.primary} />
+              <Ionicons name="shield-checkmark" size={14} color={theme.primaryLime} />
               <Text style={styles.securityText}>Le partage de coordonnees personnelles est interdit sur WEECO LAB</Text>
             </View>
 
@@ -177,7 +170,7 @@ export default function ChatScreen() {
           <View style={[styles.inputContainer, { paddingBottom: insets.bottom > 0 ? insets.bottom : 12 }]}>
             <View style={styles.inputInner}>
               <Pressable style={styles.attachButton}>
-                <Ionicons name="add-circle" size={28} color={theme.primary} />
+                <Ionicons name="add-circle" size={28} color={theme.primaryLime} />
               </Pressable>
               <View style={styles.inputWrapper}>
                 <TextInput
@@ -192,14 +185,14 @@ export default function ChatScreen() {
                 />
               </View>
               {sending ? (
-                <View style={styles.sendButton}><ActivityIndicator size="small" color="#FFFFFF" /></View>
+                <View style={styles.sendButton}><ActivityIndicator size="small" color="#0D1B0F" /></View>
               ) : inputText.trim() ? (
                 <Pressable style={styles.sendButton} onPress={handleSend}>
-                  <Ionicons name="send" size={20} color="#FFFFFF" />
+                  <Ionicons name="send" size={20} color="#0D1B0F" />
                 </Pressable>
               ) : (
                 <Pressable style={styles.micButton}>
-                  <Ionicons name="mic" size={24} color={theme.primary} />
+                  <Ionicons name="mic" size={24} color={theme.primaryLime} />
                 </Pressable>
               )}
             </View>
@@ -211,37 +204,37 @@ export default function ChatScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F0F2F5' },
-  desktopWrapper: { flex: 1, maxWidth: 800, width: '100%', alignSelf: 'center', borderLeftWidth: 1, borderRightWidth: 1, borderColor: theme.border, backgroundColor: '#F0F2F5' },
-  header: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', paddingHorizontal: 8, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: theme.border, gap: 8 },
+  container: { flex: 1, backgroundColor: theme.background },
+  desktopWrapper: { flex: 1, maxWidth: 800, width: '100%', alignSelf: 'center', borderLeftWidth: 1, borderRightWidth: 1, borderColor: theme.border, backgroundColor: theme.background },
+  header: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.surface, paddingHorizontal: 8, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: theme.border, gap: 8 },
   backButton: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   headerInfo: { flex: 1, marginLeft: 4 },
   headerName: { fontSize: 16, fontWeight: '600', color: theme.textPrimary },
-  headerStatus: { fontSize: 12, color: theme.primary, fontWeight: '500' },
+  headerStatus: { fontSize: 12, color: theme.primaryLime, fontWeight: '500' },
   headerAction: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   messageList: { flex: 1 },
   dateSeparator: { flexDirection: 'row', alignItems: 'center', marginVertical: 16, gap: 10 },
-  dateLine: { flex: 1, height: 1, backgroundColor: '#D1D5DB' },
-  dateText: { fontSize: 12, fontWeight: '600', color: theme.textTertiary, backgroundColor: '#E5E7EB', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 10, overflow: 'hidden' },
-  securityNotice: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: theme.backgroundTertiary, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, marginBottom: 12, gap: 6 },
-  securityText: { fontSize: 11, color: theme.primary, fontWeight: '500', flex: 1 },
+  dateLine: { flex: 1, height: 1, backgroundColor: theme.border },
+  dateText: { fontSize: 12, fontWeight: '600', color: theme.textTertiary, backgroundColor: theme.backgroundTertiary, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 10, overflow: 'hidden' },
+  securityNotice: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: theme.primary + '20', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, marginBottom: 12, gap: 6 },
+  securityText: { fontSize: 11, color: theme.primaryLime, fontWeight: '500', flex: 1 },
   messageBubbleContainer: { marginVertical: 2, maxWidth: '80%' },
   myMessageContainer: { alignSelf: 'flex-end' },
   theirMessageContainer: { alignSelf: 'flex-start' },
   messageBubble: { borderRadius: 18, paddingHorizontal: 14, paddingVertical: 9 },
   myBubble: { backgroundColor: theme.primary, borderBottomRightRadius: 4 },
-  theirBubble: { backgroundColor: '#FFFFFF', borderBottomLeftRadius: 4, ...theme.shadows.card },
+  theirBubble: { backgroundColor: theme.surface, borderBottomLeftRadius: 4, borderWidth: 1, borderColor: theme.border },
   messageText: { fontSize: 15, lineHeight: 20 },
   myMessageText: { color: '#FFFFFF' },
   theirMessageText: { color: theme.textPrimary },
   messageTime: { fontSize: 11, marginTop: 4, textAlign: 'right' },
   myMessageTime: { color: 'rgba(255,255,255,0.7)' },
   theirMessageTime: { color: theme.textTertiary },
-  inputContainer: { backgroundColor: '#FFFFFF', paddingHorizontal: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: theme.border },
+  inputContainer: { backgroundColor: theme.surface, paddingHorizontal: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: theme.border },
   inputInner: { flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
   attachButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  inputWrapper: { flex: 1, backgroundColor: '#F3F4F6', borderRadius: 22, paddingHorizontal: 16, paddingVertical: 8, minHeight: 40, maxHeight: 100, justifyContent: 'center' },
+  inputWrapper: { flex: 1, backgroundColor: theme.backgroundTertiary, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 8, minHeight: 40, maxHeight: 100, justifyContent: 'center' },
   input: { fontSize: 15, color: theme.textPrimary, maxHeight: 80, ...(Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}) },
-  sendButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: theme.primary, alignItems: 'center', justifyContent: 'center' },
+  sendButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: theme.primaryLime, alignItems: 'center', justifyContent: 'center' },
   micButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
 });

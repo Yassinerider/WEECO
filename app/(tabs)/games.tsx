@@ -9,7 +9,7 @@ import {
   Platform,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { theme } from '../../constants/theme';
@@ -106,7 +106,9 @@ function ScrambleGame({ onWin, onBack }: { onWin: () => void; onBack: () => void
           </Text>
         ) : null}
         <Pressable style={styles.checkButton} onPress={handleCheck}>
-          <Text style={styles.checkButtonText}>Verifier</Text>
+          <LinearGradient colors={[theme.primary, theme.primaryLime]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.checkButtonGradient}>
+            <Text style={styles.checkButtonText}>Verifier</Text>
+          </LinearGradient>
         </Pressable>
       </View>
     </SafeAreaView>
@@ -193,7 +195,9 @@ function SudokuGame({ onWin, onBack }: { onWin: () => void; onBack: () => void }
           ))}
         </View>
         <Pressable style={styles.checkButton} onPress={handleCheck}>
-          <Text style={styles.checkButtonText}>Verifier la grille</Text>
+          <LinearGradient colors={[theme.primary, theme.primaryLime]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.checkButtonGradient}>
+            <Text style={styles.checkButtonText}>Verifier la grille</Text>
+          </LinearGradient>
         </Pressable>
       </View>
     </SafeAreaView>
@@ -288,7 +292,9 @@ function CrosswordGame({ onWin, onBack }: { onWin: () => void; onBack: () => voi
           ))}
 
           <Pressable style={styles.checkButton} onPress={handleCheck}>
-            <Text style={styles.checkButtonText}>Verifier les reponses</Text>
+            <LinearGradient colors={[theme.primary, theme.primaryLime]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.checkButtonGradient}>
+              <Text style={styles.checkButtonText}>Verifier les reponses</Text>
+            </LinearGradient>
           </Pressable>
         </View>
       </ScrollView>
@@ -380,7 +386,7 @@ export default function GamesScreen() {
   const gamesAccess = subscriptionTier === 'elite' ? 4 : subscriptionTier === 'premium' ? 3 : 2;
 
   const gamesList = [
-    { id: 'scramble' as GameType, name: 'Scramble', icon: 'text' as const, description: 'Trouvez le mot cache', color: theme.primary, locked: false },
+    { id: 'scramble' as GameType, name: 'Scramble', icon: 'text' as const, description: 'Trouvez le mot cache', color: theme.primaryLime, locked: false },
     { id: 'sudoku' as GameType, name: 'Sudoku', icon: 'grid' as const, description: 'Completez la grille', color: theme.vibrant.purple, locked: gamesAccess < 2 },
     { id: 'crossword' as GameType, name: 'Mots Croises', icon: 'apps' as const, description: 'Remplissez les mots', color: theme.vibrant.pink, locked: gamesAccess < 3 },
     { id: 'quiz' as GameType, name: 'Quiz WEECO LAB', icon: 'help-circle' as const, description: 'Testez vos connaissances', color: theme.vibrant.orange, locked: gamesAccess < 4 },
@@ -413,13 +419,13 @@ export default function GamesScreen() {
       >
         {/* Gradient Header */}
         <LinearGradient
-          colors={[theme.gradientStart, theme.gradientMid, theme.gradientEnd]}
+          colors={[theme.darkGradientStart, theme.darkGradientMid, theme.primary]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.menuHeaderGradient}
         >
           <View style={styles.brainIcon}>
-            <Ionicons name="brain" size={40} color={theme.primary} />
+            <MaterialCommunityIcons name="brain" size={40} color={theme.primaryLime} />
           </View>
           <Text style={styles.menuTitle}>Brain Gymnastics</Text>
           <Text style={styles.menuSubtitle}>Jouez, gagnez des points et amusez-vous !</Text>
@@ -437,11 +443,11 @@ export default function GamesScreen() {
               onPress={() => handleSelectGame(game)}
             >
               {game.locked ? (
-                <View style={[styles.gameIconCircle, { backgroundColor: '#E5E7EB' }]}>
+                <View style={[styles.gameIconCircle, { backgroundColor: theme.border }]}>
                   <Ionicons name="lock-closed" size={28} color={theme.textTertiary} />
                 </View>
               ) : (
-                <View style={[styles.gameIconCircle, { backgroundColor: game.color + '15' }]}>
+                <View style={[styles.gameIconCircle, { backgroundColor: game.color + '20' }]}>
                   <Ionicons name={game.icon} size={28} color={game.color} />
                 </View>
               )}
@@ -449,12 +455,12 @@ export default function GamesScreen() {
               <Text style={styles.gameCardDesc}>{game.locked ? 'Abonnement superieur requis' : game.description}</Text>
               {!game.locked ? (
                 <LinearGradient
-                  colors={[theme.gradientStart, theme.gradientEnd]}
+                  colors={[theme.primary, theme.primaryLime]}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 0 }}
                   style={styles.playBadge}
                 >
-                  <Ionicons name="play" size={12} color="#FFFFFF" />
+                  <Ionicons name="play" size={12} color="#0D1B0F" />
                   <Text style={styles.playBadgeText}>Jouer</Text>
                 </LinearGradient>
               ) : null}
@@ -466,25 +472,25 @@ export default function GamesScreen() {
         <View style={styles.pointsInfoCard}>
           <Text style={styles.pointsInfoTitle}>Comment gagner des points ?</Text>
           <View style={styles.pointsInfoItem}>
-            <View style={[styles.pointsInfoIconBg, { backgroundColor: '#FFFBEB' }]}>
+            <View style={[styles.pointsInfoIconBg, { backgroundColor: theme.gold + '20' }]}>
               <Ionicons name="trophy" size={16} color={theme.gold} />
             </View>
             <Text style={styles.pointsInfoText}>Gagner un jeu: +1 point</Text>
           </View>
           <View style={styles.pointsInfoItem}>
-            <View style={[styles.pointsInfoIconBg, { backgroundColor: theme.backgroundTertiary }]}>
-              <Ionicons name="create" size={16} color={theme.primary} />
+            <View style={[styles.pointsInfoIconBg, { backgroundColor: theme.primary + '20' }]}>
+              <Ionicons name="create" size={16} color={theme.primaryLime} />
             </View>
             <Text style={styles.pointsInfoText}>Publier un post: +1 point</Text>
           </View>
           <View style={styles.pointsInfoItem}>
-            <View style={[styles.pointsInfoIconBg, { backgroundColor: '#FEF2F2' }]}>
+            <View style={[styles.pointsInfoIconBg, { backgroundColor: theme.heartRed + '20' }]}>
               <Ionicons name="heart" size={16} color={theme.heartRed} />
             </View>
             <Text style={styles.pointsInfoText}>Recevoir un like: +5 points</Text>
           </View>
           <View style={styles.pointsInfoItem}>
-            <View style={[styles.pointsInfoIconBg, { backgroundColor: '#EFF6FF' }]}>
+            <View style={[styles.pointsInfoIconBg, { backgroundColor: theme.secondary + '20' }]}>
               <Ionicons name="share-social" size={16} color={theme.secondary} />
             </View>
             <Text style={styles.pointsInfoText}>Partager WEECO LAB a 5 contacts: +100 points</Text>
@@ -496,79 +502,80 @@ export default function GamesScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: theme.backgroundSecondary },
+  container: { flex: 1, backgroundColor: theme.background },
 
   // Menu
   menuHeaderGradient: { alignItems: 'center' as const, paddingTop: 24, paddingBottom: 28, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
-  brainIcon: { width: 76, height: 76, borderRadius: 38, backgroundColor: '#FFFFFF', alignItems: 'center' as const, justifyContent: 'center' as const, marginBottom: 12, ...theme.shadows.cardElevated },
+  brainIcon: { width: 76, height: 76, borderRadius: 38, backgroundColor: theme.surface, alignItems: 'center' as const, justifyContent: 'center' as const, marginBottom: 12, borderWidth: 2, borderColor: theme.primaryLime + '40', ...theme.shadows.cardElevated },
   menuTitle: { fontSize: 28, fontWeight: '800', color: '#FFFFFF' },
-  menuSubtitle: { fontSize: 14, color: 'rgba(255,255,255,0.85)', marginTop: 4 },
-  pointsBanner: { flexDirection: 'row' as const, alignItems: 'center' as const, backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 20, paddingHorizontal: 16, paddingVertical: 8, marginTop: 12, gap: 6 },
-  pointsBannerText: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
+  menuSubtitle: { fontSize: 14, color: 'rgba(255,255,255,0.7)', marginTop: 4 },
+  pointsBanner: { flexDirection: 'row' as const, alignItems: 'center' as const, backgroundColor: 'rgba(0,0,0,0.3)', borderRadius: 20, paddingHorizontal: 16, paddingVertical: 8, marginTop: 12, gap: 6 },
+  pointsBannerText: { fontSize: 14, fontWeight: '700', color: theme.gold },
 
   gamesGrid: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, paddingHorizontal: 12, gap: 12, marginTop: 20 },
-  gameCard: { width: '46%' as any, flexGrow: 1, backgroundColor: '#FFFFFF', borderRadius: 18, padding: 20, alignItems: 'center' as const, ...theme.shadows.card },
-  gameCardLocked: { opacity: 0.6 },
+  gameCard: { width: '46%' as any, flexGrow: 1, backgroundColor: theme.surface, borderRadius: 18, padding: 20, alignItems: 'center' as const, borderWidth: 1, borderColor: theme.border, ...theme.shadows.card },
+  gameCardLocked: { opacity: 0.5 },
   gameIconCircle: { width: 64, height: 64, borderRadius: 32, alignItems: 'center' as const, justifyContent: 'center' as const, marginBottom: 12 },
   gameCardName: { fontSize: 16, fontWeight: '700', color: theme.textPrimary, marginBottom: 4 },
   gameCardNameLocked: { color: theme.textTertiary },
   gameCardDesc: { fontSize: 12, color: theme.textSecondary, textAlign: 'center' as const },
   playBadge: { flexDirection: 'row' as const, alignItems: 'center' as const, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 6, marginTop: 12, gap: 4 },
-  playBadgeText: { fontSize: 12, fontWeight: '700', color: '#FFFFFF' },
+  playBadgeText: { fontSize: 12, fontWeight: '700', color: '#0D1B0F' },
 
-  pointsInfoCard: { margin: 16, backgroundColor: '#FFFFFF', borderRadius: 18, padding: 20, ...theme.shadows.card },
+  pointsInfoCard: { margin: 16, backgroundColor: theme.surface, borderRadius: 18, padding: 20, borderWidth: 1, borderColor: theme.border, ...theme.shadows.card },
   pointsInfoTitle: { fontSize: 16, fontWeight: '700', color: theme.textPrimary, marginBottom: 14 },
   pointsInfoItem: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 10, marginBottom: 10 },
   pointsInfoIconBg: { width: 32, height: 32, borderRadius: 10, alignItems: 'center' as const, justifyContent: 'center' as const },
   pointsInfoText: { fontSize: 14, color: theme.textSecondary, fontWeight: '500' },
 
   // Game shared
-  gameContainer: { flex: 1, backgroundColor: theme.backgroundSecondary },
-  gameHeader: { flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'space-between' as const, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#FFFFFF', borderBottomWidth: 1, borderBottomColor: theme.border },
+  gameContainer: { flex: 1, backgroundColor: theme.background },
+  gameHeader: { flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'space-between' as const, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: theme.surface, borderBottomWidth: 1, borderBottomColor: theme.border },
   gameBackBtn: { width: 44, height: 44, alignItems: 'center' as const, justifyContent: 'center' as const },
   gameTitle: { fontSize: 18, fontWeight: '700', color: theme.textPrimary },
-  gameScore: { fontSize: 14, fontWeight: '600', color: theme.primary },
+  gameScore: { fontSize: 14, fontWeight: '600', color: theme.primaryLime },
 
-  checkButton: { backgroundColor: theme.primary, borderRadius: 14, paddingVertical: 14, alignItems: 'center' as const, marginTop: 20 },
-  checkButtonText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
+  checkButton: { borderRadius: 14, overflow: 'hidden' as const, marginTop: 20 },
+  checkButtonGradient: { paddingVertical: 14, alignItems: 'center' as const },
+  checkButtonText: { fontSize: 16, fontWeight: '700', color: '#0D1B0F' },
 
   feedback: { textAlign: 'center' as const, fontSize: 15, fontWeight: '700', marginTop: 10 },
-  feedbackSuccess: { color: theme.primary },
+  feedbackSuccess: { color: theme.primaryLime },
   feedbackError: { color: theme.error },
 
   // Scramble
-  scrambleCard: { margin: 16, backgroundColor: '#FFFFFF', borderRadius: 18, padding: 24, ...theme.shadows.card },
+  scrambleCard: { margin: 16, backgroundColor: theme.surface, borderRadius: 18, padding: 24, borderWidth: 1, borderColor: theme.border, ...theme.shadows.card },
   scrambleHint: { fontSize: 14, color: theme.textSecondary, marginBottom: 20, textAlign: 'center' as const },
   scrambleLetters: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, justifyContent: 'center' as const, gap: 8, marginBottom: 24 },
-  scrambleLetter: { width: 44, height: 48, backgroundColor: theme.primary + '12', borderRadius: 10, alignItems: 'center' as const, justifyContent: 'center' as const, borderWidth: 1.5, borderColor: theme.primary + '30' },
-  scrambleLetterText: { fontSize: 20, fontWeight: '800', color: theme.primary },
-  scrambleInput: { backgroundColor: theme.backgroundSecondary, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 14, fontSize: 18, fontWeight: '700', textAlign: 'center' as const, color: theme.textPrimary, letterSpacing: 2, ...(Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}) },
+  scrambleLetter: { width: 44, height: 48, backgroundColor: theme.primaryLime + '15', borderRadius: 10, alignItems: 'center' as const, justifyContent: 'center' as const, borderWidth: 1.5, borderColor: theme.primaryLime + '40' },
+  scrambleLetterText: { fontSize: 20, fontWeight: '800', color: theme.primaryLime },
+  scrambleInput: { backgroundColor: theme.backgroundTertiary, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 14, fontSize: 18, fontWeight: '700', textAlign: 'center' as const, color: theme.textPrimary, letterSpacing: 2, ...(Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}) },
 
   // Sudoku
-  sudokuCard: { margin: 16, backgroundColor: '#FFFFFF', borderRadius: 18, padding: 24, alignItems: 'center' as const, ...theme.shadows.card },
+  sudokuCard: { margin: 16, backgroundColor: theme.surface, borderRadius: 18, padding: 24, alignItems: 'center' as const, borderWidth: 1, borderColor: theme.border, ...theme.shadows.card },
   sudokuInstructions: { fontSize: 13, color: theme.textSecondary, marginBottom: 16, textAlign: 'center' as const },
-  sudokuGrid: { borderWidth: 2, borderColor: theme.textPrimary, borderRadius: 4 },
+  sudokuGrid: { borderWidth: 2, borderColor: theme.primaryLime, borderRadius: 4 },
   sudokuRow: { flexDirection: 'row' as const },
-  sudokuCell: { width: 56, height: 56, borderWidth: 1, borderColor: theme.border, textAlign: 'center' as const, fontSize: 22, fontWeight: '700', color: theme.textPrimary, ...(Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}) },
-  sudokuCellFixed: { backgroundColor: theme.backgroundTertiary, color: theme.primary },
+  sudokuCell: { width: 56, height: 56, borderWidth: 1, borderColor: theme.border, textAlign: 'center' as const, fontSize: 22, fontWeight: '700', color: theme.textPrimary, backgroundColor: theme.backgroundTertiary, ...(Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}) },
+  sudokuCellFixed: { backgroundColor: theme.primary + '25', color: theme.primaryLime },
 
   // Crossword
-  crosswordCard: { backgroundColor: '#FFFFFF', borderRadius: 18, padding: 20, ...theme.shadows.card },
+  crosswordCard: { backgroundColor: theme.surface, borderRadius: 18, padding: 20, borderWidth: 1, borderColor: theme.border, ...theme.shadows.card },
   crosswordSection: { fontSize: 12, fontWeight: '700', color: theme.textTertiary, letterSpacing: 1, marginBottom: 12 },
   crosswordClue: { flexDirection: 'row' as const, gap: 12, marginBottom: 16 },
   clueNumber: { width: 28, height: 28, borderRadius: 14, backgroundColor: theme.primary, alignItems: 'center' as const, justifyContent: 'center' as const },
   clueNumberText: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
   clueText: { fontSize: 14, color: theme.textPrimary, fontWeight: '500', marginBottom: 6 },
-  crosswordInput: { backgroundColor: theme.backgroundSecondary, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10, fontSize: 16, fontWeight: '600', color: theme.textPrimary, letterSpacing: 1, ...(Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}) },
+  crosswordInput: { backgroundColor: theme.backgroundTertiary, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10, fontSize: 16, fontWeight: '600', color: theme.textPrimary, letterSpacing: 1, ...(Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}) },
 
   // Quiz
-  quizCard: { margin: 16, backgroundColor: '#FFFFFF', borderRadius: 18, padding: 24, ...theme.shadows.card },
+  quizCard: { margin: 16, backgroundColor: theme.surface, borderRadius: 18, padding: 24, borderWidth: 1, borderColor: theme.border, ...theme.shadows.card },
   quizQuestion: { fontSize: 18, fontWeight: '700', color: theme.textPrimary, marginBottom: 24, lineHeight: 26 },
   quizOption: { borderWidth: 2, borderColor: theme.border, borderRadius: 14, paddingVertical: 16, paddingHorizontal: 20, marginBottom: 12 },
-  quizOptionCorrect: { borderColor: theme.primary, backgroundColor: theme.primary },
+  quizOptionCorrect: { borderColor: theme.primaryLime, backgroundColor: theme.primary },
   quizOptionWrong: { borderColor: theme.error, backgroundColor: theme.error },
   quizOptionText: { fontSize: 15, fontWeight: '600', color: theme.textPrimary },
   quizProgress: { flexDirection: 'row' as const, justifyContent: 'center' as const, gap: 8, marginTop: 16 },
   quizDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: theme.border },
-  quizDotActive: { backgroundColor: theme.primary },
+  quizDotActive: { backgroundColor: theme.primaryLime },
 });

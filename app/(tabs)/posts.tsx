@@ -34,7 +34,7 @@ function ArticleCard({ article, onLike, onPress }: { article: Article; onLike: (
         <Text style={styles.articleExcerpt} numberOfLines={2}>{article.excerpt}</Text>
         <View style={styles.articleFooter}>
           <View style={styles.authorRow}>
-            <Avatar initial={article.trainerInitial} color={article.trainerAvatarColor} size={32} fontSize={13} />
+            <Avatar initial={article.trainerInitial} color={article.trainerAvatarColor} size={32} fontSize={13} name={article.trainerName} />
             <View>
               <Text style={styles.authorName}>{article.trainerName}</Text>
               <Text style={styles.publishedAt}>{article.publishedAt}</Text>
@@ -112,7 +112,7 @@ export default function PostsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: theme.backgroundSecondary },
+  container: { flex: 1, backgroundColor: theme.background },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 8, paddingBottom: 4, gap: 10 },
   logoImage: { width: 36, height: 36, borderRadius: 8 },
   headerTitle: { fontSize: 26, fontWeight: '800', color: theme.textPrimary },
@@ -122,12 +122,12 @@ const styles = StyleSheet.create({
   filterChipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
   filterChipText: { fontSize: 13, fontWeight: '600', color: theme.textSecondary },
   filterChipTextActive: { color: '#FFFFFF' },
-  articleCard: { backgroundColor: '#FFFFFF', borderRadius: 16, overflow: 'hidden', ...theme.shadows.card },
+  articleCard: { backgroundColor: theme.surface, borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: theme.border, ...theme.shadows.card },
   articleCover: { width: '100%', height: 180 },
   articleContent: { padding: 16 },
   articleMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
-  categoryBadge: { backgroundColor: theme.primaryLime + '25', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
-  categoryBadgeText: { fontSize: 11, fontWeight: '700', color: theme.primaryDark },
+  categoryBadge: { backgroundColor: theme.primaryLime + '20', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
+  categoryBadgeText: { fontSize: 11, fontWeight: '700', color: theme.primaryLime },
   readTime: { fontSize: 12, color: theme.textTertiary, fontWeight: '500' },
   articleTitle: { fontSize: 18, fontWeight: '700', color: theme.textPrimary, lineHeight: 24, marginBottom: 6 },
   articleExcerpt: { fontSize: 14, color: theme.textSecondary, lineHeight: 20, marginBottom: 14 },

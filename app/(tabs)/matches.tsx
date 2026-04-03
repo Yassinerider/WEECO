@@ -41,7 +41,7 @@ export default function MatchesScreen() {
           {matches.slice(0, 5).map((match) => (
             <Pressable key={match.id} style={styles.newMatchItem} onPress={() => handleOpenChat(match.id)}>
               <View style={styles.newMatchAvatarContainer}>
-                <Avatar initial={match.trainerInitial} color={match.trainerAvatarColor} size={64} fontSize={26} />
+                <Avatar initial={match.trainerInitial} color={match.trainerAvatarColor} size={64} fontSize={26} name={match.trainerName} />
                 {match.unreadCount > 0 ? <View style={styles.onlineDot} /> : null}
               </View>
               <Text style={styles.newMatchName} numberOfLines={1}>{match.trainerName}</Text>
@@ -60,7 +60,7 @@ export default function MatchesScreen() {
       >
         {matches.map((match) => (
           <Pressable key={match.id} style={styles.chatItem} onPress={() => handleOpenChat(match.id)}>
-            <Avatar initial={match.trainerInitial} color={match.trainerAvatarColor} size={52} fontSize={20} />
+            <Avatar initial={match.trainerInitial} color={match.trainerAvatarColor} size={52} fontSize={20} name={match.trainerName} />
             <View style={styles.chatInfo}>
               <View style={styles.chatInfoTop}>
                 <Text style={styles.chatName}>{match.trainerName}</Text>
@@ -93,24 +93,24 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 28, fontWeight: '700', color: theme.textPrimary },
   headerSubtitle: { fontSize: 14, color: theme.textSecondary, marginTop: 2 },
   newMatchesSection: { paddingTop: 4 },
-  sectionLabel: { fontSize: 11, fontWeight: '700', color: theme.textSecondary, letterSpacing: 1, paddingHorizontal: 20, marginBottom: 12 },
-  sectionLabel2: { fontSize: 11, fontWeight: '700', color: theme.textSecondary, letterSpacing: 1, paddingHorizontal: 20, marginTop: 16, marginBottom: 8 },
+  sectionLabel: { fontSize: 11, fontWeight: '700', color: theme.textTertiary, letterSpacing: 1, paddingHorizontal: 20, marginBottom: 12 },
+  sectionLabel2: { fontSize: 11, fontWeight: '700', color: theme.textTertiary, letterSpacing: 1, paddingHorizontal: 20, marginTop: 16, marginBottom: 8 },
   newMatchesScroll: { paddingHorizontal: 20, gap: 16 },
   newMatchItem: { alignItems: 'center', width: 70 },
   newMatchAvatarContainer: { position: 'relative' },
-  onlineDot: { position: 'absolute', bottom: 2, right: 2, width: 14, height: 14, borderRadius: 7, backgroundColor: theme.primary, borderWidth: 2.5, borderColor: '#FFFFFF' },
+  onlineDot: { position: 'absolute', bottom: 2, right: 2, width: 14, height: 14, borderRadius: 7, backgroundColor: theme.primaryLime, borderWidth: 2.5, borderColor: theme.background },
   newMatchName: { fontSize: 12, fontWeight: '600', color: theme.textPrimary, marginTop: 6, textAlign: 'center' },
   divider: { height: 1, backgroundColor: theme.border, marginHorizontal: 20, marginTop: 16 },
   chatList: { flex: 1 },
-  chatItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: theme.borderLight, gap: 14 },
+  chatItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: theme.border, gap: 14 },
   chatInfo: { flex: 1 },
   chatInfoTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   chatName: { fontSize: 16, fontWeight: '600', color: theme.textPrimary },
   chatTime: { fontSize: 12, color: theme.textTertiary },
-  chatSpecialty: { fontSize: 12, color: theme.primary, fontWeight: '600', marginTop: 1 },
+  chatSpecialty: { fontSize: 12, color: theme.primaryLime, fontWeight: '600', marginTop: 1 },
   chatLastMessage: { fontSize: 14, color: theme.textSecondary, marginTop: 3 },
-  unreadBadge: { width: 22, height: 22, borderRadius: 11, backgroundColor: theme.primary, alignItems: 'center', justifyContent: 'center', marginLeft: 8 },
-  unreadText: { fontSize: 11, fontWeight: '700', color: '#FFFFFF' },
+  unreadBadge: { width: 22, height: 22, borderRadius: 11, backgroundColor: theme.primaryLime, alignItems: 'center', justifyContent: 'center', marginLeft: 8 },
+  unreadText: { fontSize: 11, fontWeight: '700', color: '#0D1B0F' },
   emptyState: { alignItems: 'center', justifyContent: 'center', paddingTop: 80, gap: 12 },
   emptyTitle: { fontSize: 20, fontWeight: '700', color: theme.textPrimary },
   emptySubtitle: { fontSize: 15, color: theme.textSecondary, textAlign: 'center', paddingHorizontal: 40 },
