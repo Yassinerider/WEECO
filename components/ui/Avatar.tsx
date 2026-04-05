@@ -11,10 +11,25 @@ interface AvatarProps {
   textColor?: string;
   name?: string;
   photoUrl?: string;
+  localAvatar?: any;
 }
 
-export function Avatar({ initial, color, size = 56, fontSize = 22, textColor = '#FFFFFF', name, photoUrl }: AvatarProps) {
-  // If a photo URL is provided, show the real photo
+export function Avatar({ initial, color, size = 56, fontSize = 22, textColor = '#FFFFFF', name, photoUrl, localAvatar }: AvatarProps) {
+  // Priority: localAvatar > photoUrl > gradient initials
+  if (localAvatar) {
+    return (
+      <View style={[styles.container, { width: size, height: size, borderRadius: size / 2 }]}>
+        <Image
+          source={localAvatar}
+          style={[styles.photo, { width: size, height: size, borderRadius: size / 2 }]}
+          contentFit="cover"
+          transition={200}
+        />
+        <View style={[styles.photoRing, { width: size, height: size, borderRadius: size / 2 }]} />
+      </View>
+    );
+  }
+
   if (photoUrl) {
     return (
       <View style={[styles.container, { width: size, height: size, borderRadius: size / 2 }]}>
@@ -25,7 +40,6 @@ export function Avatar({ initial, color, size = 56, fontSize = 22, textColor = '
           transition={200}
           placeholder={{ blurhash: 'LKO2:N%2Tw=w]~RBVZRi};RPxuwH' }}
         />
-        {/* Subtle ring overlay for polish */}
         <View style={[styles.photoRing, { width: size, height: size, borderRadius: size / 2 }]} />
       </View>
     );

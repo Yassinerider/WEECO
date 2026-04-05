@@ -39,6 +39,9 @@ interface AppContextType extends AppState {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
+// Subscription tier sorting priority: diamond first, platinum next, gold last
+const TIER_ORDER: Record<string, number> = { diamond: 0, platinum: 1, gold: 2 };
+
 export function AppProvider({ children }: { children: ReactNode }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [matches, setMatches] = useState<Match[]>(initialMatches);
@@ -55,11 +58,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [points, setPoints] = useState(350);
   const [monthlyPointsUsed, setMonthlyPointsUsed] = useState(0);
 
-  const filteredTrainers = allTrainers.filter(t => {
-    if (swipedIds.includes(t.id) || passedIds.includes(t.id)) return false;
-    if (selectedCategory === 'Tous') return true;
-    return t.categories.includes(selectedCategory);
-  });
+  const filteredTrainers = allTrainers
+    .filter(t => {
+      if (swipedIds.includes(t.id) || passedIds.includes(t.id)) return false;
+      if (selectedCategory === 'Tous') return true;
+      return t.categories.includes(selectedCategory);
+    })
+    .sort((a, b) => (TIER_ORDER[a.subscriptionTier] ?? 2) - (TIER_ORDER[b.subscriptionTier] ?? 2));
 
   const swipeRight = useCallback((trainer: Trainer) => {
     const isMatch = Math.random() > 0.3;
@@ -73,6 +78,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         trainerAvatarColor: trainer.avatarColor,
         trainerInitial: trainer.avatarInitial,
         trainerPhotoUrl: trainer.photoUrl,
+        trainerLocalAvatar: trainer.localAvatar,
         trainerSpecialty: trainer.specialty,
         matchedAt: new Date().toISOString().split('T')[0],
         lastMessage: 'Nouveau match ! Commencez la conversation.',
@@ -102,6 +108,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       trainerAvatarColor: trainer.avatarColor,
       trainerInitial: trainer.avatarInitial,
       trainerPhotoUrl: trainer.photoUrl,
+      trainerLocalAvatar: trainer.localAvatar,
       trainerSpecialty: trainer.specialty,
       matchedAt: new Date().toISOString().split('T')[0],
       lastMessage: 'Super Like ! Ce formateur a ete shortliste.',

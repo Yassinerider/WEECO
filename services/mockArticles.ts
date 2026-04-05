@@ -1,3 +1,5 @@
+import { getTrainerById } from './mockData';
+
 export interface Article {
   id: string;
   trainerId: string;
@@ -5,6 +7,7 @@ export interface Article {
   trainerAvatarColor: string;
   trainerInitial: string;
   trainerPhotoUrl: string;
+  trainerLocalAvatar: any;
   trainerSpecialty: string;
   title: string;
   excerpt: string;
@@ -30,6 +33,11 @@ export interface Review {
   helpful: number;
 }
 
+function trainerAvatar(id: string) {
+  const t = getTrainerById(id);
+  return t?.localAvatar || null;
+}
+
 export const articles: Article[] = [
   {
     id: 'a1',
@@ -37,7 +45,8 @@ export const articles: Article[] = [
     trainerName: 'Karim',
     trainerAvatarColor: '#2E9D3E',
     trainerInitial: 'K',
-    trainerPhotoUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop&crop=face',
+    trainerPhotoUrl: '',
+    trainerLocalAvatar: trainerAvatar('1'),
     trainerSpecialty: 'Leadership & Management',
     title: '5 Strategies de Leadership pour 2026',
     excerpt: 'Decouvrez les nouvelles approches du leadership transformationnel qui redefinissent le management en entreprise au Maroc.',
@@ -56,7 +65,8 @@ export const articles: Article[] = [
     trainerName: 'Salma',
     trainerAvatarColor: '#3B82F6',
     trainerInitial: 'S',
-    trainerPhotoUrl: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=400&h=400&fit=crop&crop=face',
+    trainerPhotoUrl: '',
+    trainerLocalAvatar: trainerAvatar('2'),
     trainerSpecialty: 'Communication & CNV',
     title: 'La Communication Non Violente en Milieu Professionnel',
     excerpt: 'Comment la CNV transforme les relations professionnelles et reduit les conflits de 60% en entreprise.',
@@ -75,7 +85,8 @@ export const articles: Article[] = [
     trainerName: 'Nadia',
     trainerAvatarColor: '#EC4899',
     trainerInitial: 'N',
-    trainerPhotoUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&h=400&fit=crop&crop=face',
+    trainerPhotoUrl: '',
+    trainerLocalAvatar: trainerAvatar('4'),
     trainerSpecialty: 'Marketing Digital',
     title: 'IA et Marketing Digital: Le Guide Complet 2026',
     excerpt: 'L intelligence artificielle revolutionne le marketing digital. Voici comment en tirer profit.',
@@ -94,7 +105,8 @@ export const articles: Article[] = [
     trainerName: 'Youssef',
     trainerAvatarColor: '#8B5CF6',
     trainerInitial: 'Y',
-    trainerPhotoUrl: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&h=400&fit=crop&crop=face',
+    trainerPhotoUrl: '',
+    trainerLocalAvatar: trainerAvatar('3'),
     trainerSpecialty: 'RH & Transformation',
     title: 'Transformation RH: Les 3 Piliers du Succes',
     excerpt: 'La transformation RH ne se limite pas aux outils digitaux. Decouvrez les 3 piliers essentiels.',
@@ -113,7 +125,8 @@ export const articles: Article[] = [
     trainerName: 'Omar',
     trainerAvatarColor: '#F59E0B',
     trainerInitial: 'O',
-    trainerPhotoUrl: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop&crop=face',
+    trainerPhotoUrl: '',
+    trainerLocalAvatar: trainerAvatar('5'),
     trainerSpecialty: 'Agile & Gestion de Projet',
     title: 'Scrum vs Kanban: Quel Framework Choisir?',
     excerpt: 'Une analyse comparative pratique pour choisir le bon framework agile.',
@@ -132,7 +145,8 @@ export const articles: Article[] = [
     trainerName: 'Imane',
     trainerAvatarColor: '#EF4444',
     trainerInitial: 'I',
-    trainerPhotoUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400&h=400&fit=crop&crop=face',
+    trainerPhotoUrl: '',
+    trainerLocalAvatar: trainerAvatar('14'),
     trainerSpecialty: 'Intelligence Emotionnelle',
     title: 'Prevenir le Burnout: Signaux et Solutions',
     excerpt: 'Un guide pratique pour identifier les signaux d alerte du burnout.',
@@ -151,7 +165,8 @@ export const articles: Article[] = [
     trainerName: 'Amine',
     trainerAvatarColor: '#D97706',
     trainerInitial: 'A',
-    trainerPhotoUrl: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=400&h=400&fit=crop&crop=face',
+    trainerPhotoUrl: '',
+    trainerLocalAvatar: trainerAvatar('9'),
     trainerSpecialty: 'Transformation Digitale',
     title: 'Cloud Computing au Maroc: Etat des Lieux',
     excerpt: 'Analyse du marche cloud marocain et recommandations strategiques.',
@@ -170,7 +185,8 @@ export const articles: Article[] = [
     trainerName: 'Fatima',
     trainerAvatarColor: '#EF4444',
     trainerInitial: 'F',
-    trainerPhotoUrl: 'https://images.unsplash.com/photo-1594744803329-e58b31de8bf5?w=400&h=400&fit=crop&crop=face',
+    trainerPhotoUrl: '',
+    trainerLocalAvatar: trainerAvatar('6'),
     trainerSpecialty: 'Finance d Entreprise',
     title: 'Budget Previsionnel: Erreurs a Eviter en PME',
     excerpt: 'Les 7 erreurs les plus frequentes dans le budget previsionnel des PME.',

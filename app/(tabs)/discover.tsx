@@ -26,7 +26,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { theme } from '../../constants/theme';
 import { config } from '../../constants/config';
 import { useApp } from '../../contexts/AppContext';
-import { Trainer } from '../../services/mockData';
+import { Trainer, TIER_CONFIG } from '../../services/mockData';
 import { useResponsive } from '../../hooks/useResponsive';
 import MatchPopup from '../../components/feature/MatchPopup';
 import { Avatar } from '../../components/ui/Avatar';
@@ -103,7 +103,7 @@ function SwipeCard({
         {/* Avatar header */}
         <View style={styles.cardBg}>
           <View style={styles.cardAvatarSection}>
-            <Avatar initial={trainer.avatarInitial} color={trainer.avatarColor} size={100} fontSize={42} name={trainer.name} photoUrl={trainer.photoUrl} />
+            <Avatar initial={trainer.avatarInitial} color={trainer.avatarColor} size={100} fontSize={42} name={trainer.name} photoUrl={trainer.photoUrl} localAvatar={trainer.localAvatar} />
           </View>
         </View>
 
@@ -115,7 +115,11 @@ function SwipeCard({
         </Animated.View>
 
         <View style={styles.cardTopTags}>
-          {trainer.categories.slice(0, 3).map((cat, i) => (
+          <View style={[styles.tierBadge, { backgroundColor: TIER_CONFIG[trainer.subscriptionTier].color + '25' }]}>
+            <Ionicons name={TIER_CONFIG[trainer.subscriptionTier].icon as any} size={12} color={TIER_CONFIG[trainer.subscriptionTier].color === '#FFD700' ? '#B8860B' : TIER_CONFIG[trainer.subscriptionTier].color === '#E5E4E2' ? '#8B8B8B' : '#5BC0DE'} />
+            <Text style={[styles.tierBadgeText, { color: TIER_CONFIG[trainer.subscriptionTier].color === '#FFD700' ? '#B8860B' : TIER_CONFIG[trainer.subscriptionTier].color === '#E5E4E2' ? '#8B8B8B' : '#5BC0DE' }]}>{TIER_CONFIG[trainer.subscriptionTier].label}</Text>
+          </View>
+          {trainer.categories.slice(0, 2).map((cat, i) => (
             <View key={i} style={styles.categoryTag}><Text style={styles.categoryTagText}>{cat}</Text></View>
           ))}
         </View>
@@ -253,6 +257,8 @@ const styles = StyleSheet.create({
   cardTopTags: { position: 'absolute', top: 16, left: 16, right: 16, flexDirection: 'row', flexWrap: 'wrap', gap: 6, zIndex: 5 },
   categoryTag: { backgroundColor: theme.primary + '15', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, borderWidth: 1, borderColor: theme.primary + '30' },
   categoryTagText: { fontSize: 11, fontWeight: '700', color: theme.primary },
+  tierBadge: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, gap: 4, borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)' },
+  tierBadgeText: { fontSize: 11, fontWeight: '800', letterSpacing: 0.5 },
   tapHint: { position: 'absolute', top: 16, right: 16, flexDirection: 'row', alignItems: 'center', backgroundColor: theme.surface + 'E0', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, gap: 4, zIndex: 5 },
   tapHintText: { fontSize: 11, fontWeight: '600', color: theme.primary },
   cardInfo: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: 18, backgroundColor: theme.surface, borderTopWidth: 1, borderTopColor: theme.border },

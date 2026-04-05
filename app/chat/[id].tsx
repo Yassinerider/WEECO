@@ -128,7 +128,7 @@ export default function ChatScreen() {
           <Pressable style={styles.backButton} onPress={() => router.back()}>
             <Ionicons name="chevron-back" size={24} color={theme.textPrimary} />
           </Pressable>
-          <Avatar initial={match.trainerInitial} color={match.trainerAvatarColor} size={40} fontSize={16} name={match.trainerName} photoUrl={match.trainerPhotoUrl} />
+          <Avatar initial={match.trainerInitial} color={match.trainerAvatarColor} size={40} fontSize={16} name={match.trainerName} photoUrl={match.trainerPhotoUrl} localAvatar={match.trainerLocalAvatar} />
           <View style={styles.headerInfo}>
             <Text style={styles.headerName}>{match.trainerName}</Text>
             <Text style={styles.headerStatus}>En ligne</Text>
