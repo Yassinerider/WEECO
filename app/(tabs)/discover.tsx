@@ -29,7 +29,6 @@ import { useApp } from '../../contexts/AppContext';
 import { Trainer, TIER_CONFIG } from '../../services/mockData';
 import { useResponsive } from '../../hooks/useResponsive';
 import MatchPopup from '../../components/feature/MatchPopup';
-import { Avatar } from '../../components/ui/Avatar';
 import { WeecoLabBanner } from '../../components/ui/WeecoLabBanner';
 
 const SWIPE_THRESHOLD = 120;
@@ -97,16 +96,38 @@ function SwipeCard({
 
   const availabilityConfig = config.availabilityStatuses[trainer.availability];
 
+  // Determine avatar source
+  const avatarSource = trainer.localAvatar
+    ? trainer.localAvatar
+    : trainer.photoUrl
+      ? { uri: trainer.photoUrl }
+      : null;
+
   return (
     <GestureDetector gesture={composed}>
       <Animated.View style={[styles.card, animatedCardStyle, { zIndex: 100 - index, width: cardWidth, height: cardHeight }]}>
-        {/* Avatar header */}
-        <View style={styles.cardBg}>
-          <View style={styles.cardAvatarSection}>
-            <Avatar initial={trainer.avatarInitial} color={trainer.avatarColor} size={100} fontSize={42} name={trainer.name} photoUrl={trainer.photoUrl} localAvatar={trainer.localAvatar} />
+        {/* Full-bleed avatar image */}
+        {avatarSource ? (
+          <Image
+            source={avatarSource}
+            style={styles.cardFullImage}
+            contentFit="cover"
+            transition={200}
+          />
+        ) : (
+          <View style={[styles.cardFullImage, { backgroundColor: trainer.avatarColor + '30' }]}>
+            <Text style={{ fontSize: 80, fontWeight: '800', color: trainer.avatarColor }}>{trainer.avatarInitial}</Text>
           </View>
-        </View>
+        )}
 
+        {/* Dark gradient overlay on bottom half */}
+        <LinearGradient
+          colors={['transparent', 'rgba(0,0,0,0.02)', 'rgba(0,0,0,0.25)', 'rgba(0,0,0,0.7)', 'rgba(0,0,0,0.92)']}
+          locations={[0, 0.3, 0.5, 0.7, 1]}
+          style={styles.cardGradientOverlay}
+        />
+
+        {/* Swipe overlays */}
         <Animated.View style={[styles.swipeOverlay, styles.likeOverlay, likeOverlayStyle]}>
           <View style={styles.likeStamp}><Text style={styles.likeStampText}>LIKE</Text></View>
         </Animated.View>
@@ -114,47 +135,65 @@ function SwipeCard({
           <View style={styles.passStamp}><Text style={styles.passStampText}>PASSER</Text></View>
         </Animated.View>
 
+        {/* Top tags - tier + categories */}
         <View style={styles.cardTopTags}>
-          <View style={[styles.tierBadge, { backgroundColor: TIER_CONFIG[trainer.subscriptionTier].color + '25' }]}>
-            <Ionicons name={TIER_CONFIG[trainer.subscriptionTier].icon as any} size={12} color={TIER_CONFIG[trainer.subscriptionTier].color === '#FFD700' ? '#B8860B' : TIER_CONFIG[trainer.subscriptionTier].color === '#E5E4E2' ? '#8B8B8B' : '#5BC0DE'} />
-            <Text style={[styles.tierBadgeText, { color: TIER_CONFIG[trainer.subscriptionTier].color === '#FFD700' ? '#B8860B' : TIER_CONFIG[trainer.subscriptionTier].color === '#E5E4E2' ? '#8B8B8B' : '#5BC0DE' }]}>{TIER_CONFIG[trainer.subscriptionTier].label}</Text>
+          <View style={[styles.tierBadge, { backgroundColor: TIER_CONFIG[trainer.subscriptionTier].color + '35' }]}>
+            <Ionicons name={TIER_CONFIG[trainer.subscriptionTier].icon as any} size={12} color={TIER_CONFIG[trainer.subscriptionTier].color === '#FFD700' ? '#FFD700' : TIER_CONFIG[trainer.subscriptionTier].color === '#E5E4E2' ? '#CCC' : '#7DD3FC'} />
+            <Text style={[styles.tierBadgeText, { color: TIER_CONFIG[trainer.subscriptionTier].color === '#FFD700' ? '#FFD700' : TIER_CONFIG[trainer.subscriptionTier].color === '#E5E4E2' ? '#CCC' : '#7DD3FC' }]}>{TIER_CONFIG[trainer.subscriptionTier].label}</Text>
           </View>
           {trainer.categories.slice(0, 2).map((cat, i) => (
             <View key={i} style={styles.categoryTag}><Text style={styles.categoryTagText}>{cat}</Text></View>
           ))}
+          {trainer.certifications.length > 0 ? (
+            <View style={styles.certTag}><Text style={styles.certTagText}>{trainer.certifications[0]}</Text></View>
+          ) : null}
         </View>
 
+        {/* Voir profil hint */}
         <View style={styles.tapHint}>
-          <Ionicons name="expand-outline" size={14} color={theme.primary} />
+          <Ionicons name="expand-outline" size={14} color="#FFFFFF" />
           <Text style={styles.tapHintText}>Voir profil</Text>
         </View>
 
+        {/* Info overlaid on gradient */}
         <View style={styles.cardInfo}>
           <View style={styles.cardInfoHeader}>
             <Text style={styles.trainerName} numberOfLines={1}>{trainer.name}</Text>
             <View style={styles.ratingBadge}>
-              <FontAwesome name="star" size={12} color={theme.gold} />
+              <FontAwesome name="star" size={13} color={theme.gold} />
               <Text style={styles.ratingText}>{trainer.rating}</Text>
             </View>
           </View>
-          <Text style={styles.trainerSpecialty} numberOfLines={1}>{trainer.specialty}</Text>
+
           <View style={styles.cardDetails}>
             <View style={styles.detailItem}>
-              <Ionicons name="location-outline" size={13} color={theme.textSecondary} />
+              <Ionicons name="location-outline" size={13} color="rgba(255,255,255,0.7)" />
               <Text style={styles.detailText}>{trainer.location}</Text>
             </View>
             <View style={styles.detailItem}>
-              <Ionicons name="briefcase-outline" size={13} color={theme.textSecondary} />
-              <Text style={styles.detailText}>{trainer.experience} ans</Text>
+              <Ionicons name="briefcase-outline" size={13} color="rgba(255,255,255,0.7)" />
+              <Text style={styles.detailText}>{trainer.experience} ans d'experience</Text>
             </View>
+            <View style={styles.detailItem}>
+              <Ionicons name="language-outline" size={13} color="rgba(255,255,255,0.7)" />
+              <Text style={styles.detailText}>{trainer.languages.slice(0, 3).join(', ')}</Text>
+            </View>
+            {trainer.certifications.length > 0 ? (
+              <View style={styles.detailItem}>
+                <Ionicons name="ribbon-outline" size={13} color="rgba(255,255,255,0.7)" />
+                <Text style={styles.detailText}>{trainer.certifications[0]}</Text>
+              </View>
+            ) : null}
           </View>
+
           <Text style={styles.trainerBio} numberOfLines={2}>{trainer.bio}</Text>
+
           <View style={styles.cardFooter}>
             <View style={styles.priceContainer}>
-              <Text style={styles.priceValue}>{trainer.dailyRate.toLocaleString('fr-FR')} {trainer.currency}</Text>
+              <Text style={styles.priceValue}>{trainer.dailyRate.toLocaleString('fr-FR')} DH</Text>
               <Text style={styles.priceUnit}> /jour</Text>
             </View>
-            <View style={[styles.availabilityBadge, { backgroundColor: availabilityConfig.color + '15' }]}>
+            <View style={[styles.availabilityBadge, { backgroundColor: availabilityConfig.color + '25' }]}>
               <View style={[styles.availabilityDot, { backgroundColor: availabilityConfig.color }]} />
               <Text style={[styles.availabilityText, { color: availabilityConfig.color }]}>{availabilityConfig.label}</Text>
             </View>
@@ -174,7 +213,7 @@ export default function DiscoverScreen() {
   const visibleTrainers = useMemo(() => filteredTrainers.slice(0, config.maxVisibleCards), [filteredTrainers]);
 
   const cardWidth = responsive.value(responsive.width - 32, Math.min(400, responsive.width - 48), Math.min(420, responsive.width * 0.35));
-  const cardHeight = responsive.value(responsive.height * 0.55, responsive.height * 0.58, responsive.height * 0.65);
+  const cardHeight = responsive.value(responsive.height * 0.6, responsive.height * 0.62, responsive.height * 0.68);
 
   const handleTapCard = useCallback((trainerId: string) => {
     if (Platform.OS !== 'web') Haptics.selectionAsync();
@@ -244,45 +283,187 @@ const styles = StyleSheet.create({
   filterChipTextActive: { color: '#FFFFFF' },
   mainContent: { flex: 1 },
   cardStack: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
-  card: { position: 'absolute', borderRadius: 20, overflow: 'hidden', backgroundColor: theme.surface, ...theme.shadows.cardElevated },
-  cardBg: { width: '100%', height: '100%', justifyContent: 'flex-start', paddingTop: 60, alignItems: 'center', backgroundColor: theme.surfaceTinted },
-  cardAvatarSection: { marginBottom: 8 },
+
+  // Card - full bleed image style
+  card: {
+    position: 'absolute',
+    borderRadius: 22,
+    overflow: 'hidden',
+    backgroundColor: '#1A1D1B',
+    ...Platform.select({
+      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.2, shadowRadius: 16 },
+      android: { elevation: 8 },
+      default: { shadowColor: '#000', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.2, shadowRadius: 16 },
+    }),
+  },
+  cardFullImage: {
+    ...StyleSheet.absoluteFillObject,
+    width: '100%',
+    height: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#E5E7EB',
+  },
+  cardGradientOverlay: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: '65%',
+  },
+
+  // Swipe overlays
   swipeOverlay: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', zIndex: 10 },
   likeOverlay: { backgroundColor: 'rgba(46, 157, 62, 0.15)' },
   passOverlay: { backgroundColor: 'rgba(239, 68, 68, 0.15)' },
-  likeStamp: { borderWidth: 4, borderColor: theme.primary, borderRadius: 12, paddingHorizontal: 24, paddingVertical: 10, transform: [{ rotate: '-20deg' }] },
-  likeStampText: { fontSize: 36, fontWeight: '800', color: theme.primary, letterSpacing: 3 },
+  likeStamp: { borderWidth: 4, borderColor: '#4CB050', borderRadius: 12, paddingHorizontal: 24, paddingVertical: 10, transform: [{ rotate: '-20deg' }] },
+  likeStampText: { fontSize: 36, fontWeight: '800', color: '#4CB050', letterSpacing: 3 },
   passStamp: { borderWidth: 4, borderColor: theme.error, borderRadius: 12, paddingHorizontal: 24, paddingVertical: 10, transform: [{ rotate: '20deg' }] },
   passStampText: { fontSize: 36, fontWeight: '800', color: theme.error, letterSpacing: 3 },
-  cardTopTags: { position: 'absolute', top: 16, left: 16, right: 16, flexDirection: 'row', flexWrap: 'wrap', gap: 6, zIndex: 5 },
-  categoryTag: { backgroundColor: theme.primary + '15', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, borderWidth: 1, borderColor: theme.primary + '30' },
-  categoryTagText: { fontSize: 11, fontWeight: '700', color: theme.primary },
-  tierBadge: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, gap: 4, borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)' },
+
+  // Top tags on image
+  cardTopTags: {
+    position: 'absolute',
+    top: 14,
+    left: 14,
+    right: 14,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    zIndex: 5,
+  },
+  categoryTag: {
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.15)',
+  },
+  categoryTagText: { fontSize: 11, fontWeight: '700', color: '#FFFFFF' },
+  certTag: {
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.15)',
+  },
+  certTagText: { fontSize: 11, fontWeight: '700', color: '#FFFFFF' },
+  tierBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
+    gap: 4,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
+  },
   tierBadgeText: { fontSize: 11, fontWeight: '800', letterSpacing: 0.5 },
-  tapHint: { position: 'absolute', top: 16, right: 16, flexDirection: 'row', alignItems: 'center', backgroundColor: theme.surface + 'E0', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, gap: 4, zIndex: 5 },
-  tapHintText: { fontSize: 11, fontWeight: '600', color: theme.primary },
-  cardInfo: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: 18, backgroundColor: theme.surface, borderTopWidth: 1, borderTopColor: theme.border },
-  cardInfoHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 2 },
-  trainerName: { fontSize: 22, fontWeight: '700', color: theme.textPrimary, flex: 1 },
-  ratingBadge: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.gold + '15', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, gap: 4, marginLeft: 8 },
+
+  // Tap hint
+  tapHint: {
+    position: 'absolute',
+    top: 14,
+    right: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 12,
+    gap: 4,
+    zIndex: 5,
+  },
+  tapHintText: { fontSize: 11, fontWeight: '600', color: '#FFFFFF' },
+
+  // Card info on gradient
+  cardInfo: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    padding: 18,
+    paddingBottom: 16,
+  },
+  cardInfoHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 6,
+  },
+  trainerName: {
+    fontSize: 24,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    flex: 1,
+    textShadowColor: 'rgba(0,0,0,0.5)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 4,
+  },
+  ratingBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(245, 158, 11, 0.25)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+    gap: 4,
+    marginLeft: 8,
+  },
   ratingText: { fontSize: 14, fontWeight: '700', color: theme.gold },
-  trainerSpecialty: { fontSize: 14, fontWeight: '500', color: theme.primary, marginBottom: 8 },
-  cardDetails: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 8 },
-  detailItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  detailText: { fontSize: 12, color: theme.textSecondary, fontWeight: '500' },
-  trainerBio: { fontSize: 13, lineHeight: 18, color: theme.textSecondary, marginBottom: 10 },
+  cardDetails: {
+    gap: 3,
+    marginBottom: 6,
+  },
+  detailItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  detailText: {
+    fontSize: 13,
+    color: 'rgba(255,255,255,0.85)',
+    fontWeight: '500',
+  },
+  trainerBio: {
+    fontSize: 13,
+    lineHeight: 18,
+    color: 'rgba(255,255,255,0.7)',
+    marginBottom: 10,
+  },
   cardFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   priceContainer: { flexDirection: 'row', alignItems: 'baseline' },
-  priceValue: { fontSize: 18, fontWeight: '800', color: theme.primary },
-  priceUnit: { fontSize: 13, fontWeight: '500', color: theme.textSecondary },
+  priceValue: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: '#4CB050',
+    textShadowColor: 'rgba(0,0,0,0.4)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 3,
+  },
+  priceUnit: { fontSize: 13, fontWeight: '500', color: 'rgba(255,255,255,0.7)' },
   availabilityBadge: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, gap: 5 },
   availabilityDot: { width: 7, height: 7, borderRadius: 3.5 },
   availabilityText: { fontSize: 12, fontWeight: '600' },
+
+  // Action buttons
   actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 20, paddingTop: 10 },
-  actionButton: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.surface, ...theme.shadows.cardElevated },
+  actionButton: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: theme.surface,
+    ...Platform.select({
+      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.12, shadowRadius: 10 },
+      android: { elevation: 6 },
+      default: { shadowColor: '#000', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.12, shadowRadius: 10 },
+    }),
+  },
   passButton: { borderWidth: 2, borderColor: theme.border },
   superButton: { width: 52, height: 52, borderRadius: 26, borderWidth: 2, borderColor: theme.gold + '30' },
   likeButton: { borderWidth: 2, borderColor: theme.heartRed + '30' },
+
+  // Empty state
   emptyState: { alignItems: 'center', justifyContent: 'center', gap: 12 },
   emptyTitle: { fontSize: 20, fontWeight: '700', color: theme.textPrimary },
   emptySubtitle: { fontSize: 15, color: theme.textSecondary, textAlign: 'center' },
