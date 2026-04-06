@@ -26,6 +26,7 @@ function InnerLayout() {
         <Stack.Screen name="help" options={{ headerShown: false, animation: 'slide_from_right' }} />
         <Stack.Screen name="admin" options={{ headerShown: false, animation: 'slide_from_right' }} />
         <Stack.Screen name="booking" options={{ headerShown: false, animation: 'slide_from_right' }} />
+        <Stack.Screen name="edit-profile" options={{ headerShown: false, animation: 'slide_from_right' }} />
       </Stack>
     </>
   );

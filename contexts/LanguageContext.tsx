@@ -125,6 +125,21 @@ const translations: Record<Language, Record<string, string>> = {
     'booking.notes': 'Notes (optionnel)',
     'booking.confirmed': 'Reservation confirmee',
 
+    // Edit Profile
+    'editProfile.title': 'Modifier le profil',
+    'editProfile.personalInfo': 'INFORMATIONS PERSONNELLES',
+    'editProfile.fullName': 'Nom complet',
+    'editProfile.fullNamePlaceholder': 'Votre nom complet',
+    'editProfile.companyName': 'Entreprise',
+    'editProfile.companyNamePlaceholder': 'Nom de votre entreprise',
+    'editProfile.phone': 'Telephone',
+    'editProfile.phonePlaceholder': '+212 6XX XXX XXX',
+    'editProfile.save': 'Enregistrer les modifications',
+    'editProfile.success': 'Profil mis a jour',
+    'editProfile.successSub': 'Vos modifications ont ete enregistrees.',
+    'editProfile.noChanges': 'Aucune modification',
+    'editProfile.noChangesSub': 'Aucun champ na ete modifie.',
+
     // Common
     'common.error': 'Erreur',
     'common.cancel': 'Annuler',
@@ -268,6 +283,21 @@ const translations: Record<Language, Record<string, string>> = {
     'booking.notes': 'Notes (optional)',
     'booking.confirmed': 'Booking confirmed',
 
+    // Edit Profile
+    'editProfile.title': 'Edit profile',
+    'editProfile.personalInfo': 'PERSONAL INFORMATION',
+    'editProfile.fullName': 'Full name',
+    'editProfile.fullNamePlaceholder': 'Your full name',
+    'editProfile.companyName': 'Company',
+    'editProfile.companyNamePlaceholder': 'Your company name',
+    'editProfile.phone': 'Phone',
+    'editProfile.phonePlaceholder': '+212 6XX XXX XXX',
+    'editProfile.save': 'Save changes',
+    'editProfile.success': 'Profile updated',
+    'editProfile.successSub': 'Your changes have been saved.',
+    'editProfile.noChanges': 'No changes',
+    'editProfile.noChangesSub': 'No fields were modified.',
+
     // Common
     'common.error': 'Error',
     'common.cancel': 'Cancel',
@@ -410,6 +440,21 @@ const translations: Record<Language, Record<string, string>> = {
     'booking.places': 'مقاعد',
     'booking.notes': 'ملاحظات (اختياري)',
     'booking.confirmed': 'تم تأكيد الحجز',
+
+    // Edit Profile
+    'editProfile.title': 'تعديل الملف الشخصي',
+    'editProfile.personalInfo': 'المعلومات الشخصية',
+    'editProfile.fullName': 'الاسم الكامل',
+    'editProfile.fullNamePlaceholder': 'اسمك الكامل',
+    'editProfile.companyName': 'الشركة',
+    'editProfile.companyNamePlaceholder': 'اسم شركتك',
+    'editProfile.phone': 'الهاتف',
+    'editProfile.phonePlaceholder': '+212 6XX XXX XXX',
+    'editProfile.save': 'حفظ التعديلات',
+    'editProfile.success': 'تم تحديث الملف',
+    'editProfile.successSub': 'تم حفظ تعديلاتك.',
+    'editProfile.noChanges': 'لا توجد تعديلات',
+    'editProfile.noChangesSub': 'لم يتم تعديل أي حقل.',
 
     // Common
     'common.error': 'خطأ',

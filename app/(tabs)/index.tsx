@@ -106,7 +106,7 @@ export default function ProfilScreen() {
               <Text style={[styles.tierBadgeText, { color: tierInfo.color }]}>{t('profile.plan')} {tierInfo.label}</Text>
               <Ionicons name="chevron-forward" size={14} color={tierInfo.color} />
             </Pressable>
-            <Pressable style={[styles.editProfileButton, { borderColor: colors.border, backgroundColor: colors.surfaceTinted }]}>
+            <Pressable style={[styles.editProfileButton, { borderColor: colors.border, backgroundColor: colors.surfaceTinted }]} onPress={() => router.push('/edit-profile' as any)}>
               <Text style={[styles.editProfileText, { color: colors.textPrimary }]}>{t('profile.editProfile')}</Text>
             </Pressable>
           </View>

@@ -1,7 +1,6 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { theme } from '../../constants/theme';
 
 interface WeecoLabBannerProps {
@@ -23,10 +22,7 @@ export function WeecoLabBanner({ compact = false }: WeecoLabBannerProps) {
   }
 
   return (
-    <LinearGradient
-      colors={[theme.primary, theme.primaryDark]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 0 }}
+    <View
       style={styles.banner}
     >
       <Image
@@ -35,7 +31,7 @@ export function WeecoLabBanner({ compact = false }: WeecoLabBannerProps) {
         contentFit="contain"
         transition={200}
       />
-    </LinearGradient>
+    </View>
   );
 }
 
@@ -46,6 +42,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 8,
     paddingHorizontal: 16,
+    backgroundColor: '#333333',
   },
   logo: {
     width: 160,
