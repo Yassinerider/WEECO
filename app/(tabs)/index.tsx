@@ -21,6 +21,8 @@ import { useAlert, useAuth } from '../../template';
 import { useUserProfile } from '../../hooks/useUserProfile';
 import { Avatar } from '../../components/ui/Avatar';
 import { WeecoLabBanner } from '../../components/ui/WeecoLabBanner';
+import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 const TIER_CONFIG: Record<string, { label: string; color: string; icon: string }> = {
   essential: { label: 'Essentiel', color: '#94A3B8', icon: 'shield-outline' },
@@ -31,14 +33,6 @@ const TIER_CONFIG: Record<string, { label: string; color: string; icon: string }
   expert: { label: 'Expert', color: '#7C3AED', icon: 'diamond' },
 };
 
-const menuItems = [
-  { icon: 'calendar-month', label: 'Reservations', subtitle: 'Trouver et reserver un lieu', route: '/booking' },
-  { icon: 'settings', label: 'Parametres', subtitle: 'Compte, langue, theme', route: '/settings' },
-  { icon: 'notifications', label: 'Notifications', subtitle: 'Gerer les alertes', route: '/notifications-settings' },
-  { icon: 'shield', label: 'Confidentialite', subtitle: 'Donnees et securite', route: '/privacy' },
-  { icon: 'help-outline', label: 'Aide & Support', subtitle: 'FAQ, contact', route: '/help' },
-];
-
 export default function ProfilScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -47,26 +41,35 @@ export default function ProfilScreen() {
   const { logout, user } = useAuth();
   const { profile, profileLoading } = useUserProfile();
   const responsive = useResponsive();
+  const { colors, isDark, shadows } = useTheme();
+  const { t } = useLanguage();
 
   const tierInfo = TIER_CONFIG[subscriptionTier] || TIER_CONFIG.premium;
-
   const displayName = profile?.full_name || profile?.company_name || user?.email?.split('@')[0] || 'Utilisateur';
   const displayInitials = displayName.substring(0, 1).toUpperCase();
-  const roleLabel = profile?.role === 'trainer' ? 'Formateur' : 'Entreprise';
+  const roleLabel = profile?.role === 'trainer' ? t('profile.trainer') : t('profile.company');
+
+  const menuItems = [
+    { icon: 'calendar-month', label: t('menu.bookings'), subtitle: t('menu.bookingsSub'), route: '/booking' },
+    { icon: 'settings', label: t('menu.settings'), subtitle: t('menu.settingsSub'), route: '/settings' },
+    { icon: 'notifications', label: t('menu.notifications'), subtitle: t('menu.notificationsSub'), route: '/notifications-settings' },
+    { icon: 'shield', label: t('menu.privacy'), subtitle: t('menu.privacySub'), route: '/privacy' },
+    { icon: 'help-outline', label: t('menu.help'), subtitle: t('menu.helpSub'), route: '/help' },
+  ];
 
   const handleLogout = () => {
     if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
     showAlert(
-      'Se deconnecter',
-      'Etes-vous sur de vouloir vous deconnecter ?',
+      t('profile.logout'),
+      t('profile.logoutConfirm'),
       [
-        { text: 'Annuler', style: 'cancel' },
+        { text: t('profile.cancel'), style: 'cancel' },
         {
-          text: 'Deconnexion',
+          text: t('profile.disconnect'),
           style: 'destructive',
           onPress: async () => {
             const { error } = await logout();
-            if (error) showAlert('Erreur', error);
+            if (error) showAlert(t('common.error'), error);
           },
         },
       ]
@@ -75,7 +78,7 @@ export default function ProfilScreen() {
 
   if (profileLoading) {
     return (
-      <SafeAreaView edges={['top']} style={styles.container}>
+      <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor: colors.background }]}>
         <WeecoLabBanner />
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
           <ActivityIndicator size="large" color={theme.primary} />
@@ -85,111 +88,96 @@ export default function ProfilScreen() {
   }
 
   return (
-    <SafeAreaView edges={['top']} style={styles.container}>
+    <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor: colors.background }]}>
       <WeecoLabBanner />
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + 16 }} showsVerticalScrollIndicator={false}>
         <View style={responsive.isDesktop ? styles.desktopWrapper : undefined}>
           {/* Profile Header */}
-          <View style={styles.profileHeader}>
+          <View style={[styles.profileHeader, { backgroundColor: colors.surface, ...shadows.card }]}>
             <View style={styles.profileAvatarRing}>
               <Avatar initial={displayInitials} color={theme.primary} size={88} fontSize={32} name={displayName} />
             </View>
-            <Text style={styles.companyName}>{displayName}</Text>
-            <Text style={styles.companyType}>{roleLabel}  {user?.email}</Text>
-
-            {/* Tier Badge */}
-            <Pressable
-              style={[styles.tierBadge, { borderColor: tierInfo.color + '60' }]}
-              onPress={() => router.push('/subscription')}
-            >
+            <Text style={[styles.companyName, { color: colors.textPrimary }]}>{displayName}</Text>
+            <Text style={[styles.companyType, { color: colors.textSecondary }]}>{roleLabel}  {user?.email}</Text>
+            <Pressable style={[styles.tierBadge, { borderColor: tierInfo.color + '60', backgroundColor: colors.surface }]} onPress={() => router.push('/subscription')}>
               <Ionicons name={tierInfo.icon as any} size={16} color={tierInfo.color} />
-              <Text style={[styles.tierBadgeText, { color: tierInfo.color }]}>Plan {tierInfo.label}</Text>
+              <Text style={[styles.tierBadgeText, { color: tierInfo.color }]}>{t('profile.plan')} {tierInfo.label}</Text>
               <Ionicons name="chevron-forward" size={14} color={tierInfo.color} />
             </Pressable>
-
-            <Pressable style={styles.editProfileButton}>
-              <Text style={styles.editProfileText}>Modifier le profil</Text>
+            <Pressable style={[styles.editProfileButton, { borderColor: colors.border, backgroundColor: colors.surfaceTinted }]}>
+              <Text style={[styles.editProfileText, { color: colors.textPrimary }]}>{t('profile.editProfile')}</Text>
             </Pressable>
           </View>
 
-          {/* Points Card */}
-          <View style={[styles.pointsCard, { marginHorizontal: responsive.horizontalPadding }]}>
+          {/* Points */}
+          <View style={[styles.pointsCard, { marginHorizontal: responsive.horizontalPadding, backgroundColor: isDark ? '#2A2200' : '#FFFBEB', borderColor: theme.gold + '25', ...shadows.card }]}>
             <View style={styles.pointsIconBg}>
               <Ionicons name="star" size={24} color={theme.gold} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.pointsValue}>{points} points</Text>
-              <Text style={styles.pointsSubtext}>Utilisables pour votre abonnement</Text>
+              <Text style={styles.pointsValue}>{points} {t('profile.points')}</Text>
+              <Text style={[styles.pointsSubtext, { color: colors.textSecondary }]}>{t('profile.usableForSubscription')}</Text>
             </View>
             <Pressable style={styles.pointsDetailBtn} onPress={() => router.push('/subscription')}>
-              <Text style={styles.pointsDetailText}>Details</Text>
+              <Text style={styles.pointsDetailText}>{t('profile.details')}</Text>
             </Pressable>
           </View>
 
-          {/* Quick Stats */}
+          {/* Stats */}
           <View style={[styles.statsRow, { marginHorizontal: responsive.horizontalPadding }]}>
-            <View style={styles.statItem}>
+            <View style={[styles.statItem, { backgroundColor: colors.surface, borderColor: colors.border, ...shadows.card }]}>
               <Ionicons name="heart" size={20} color={theme.primary} />
               <Text style={[styles.statValue, { color: theme.primary }]}>{matches.length}</Text>
-              <Text style={styles.statLabel}>Matches</Text>
+              <Text style={[styles.statLabel, { color: colors.textSecondary }]}>{t('profile.matches')}</Text>
             </View>
-            <View style={styles.statItem}>
+            <View style={[styles.statItem, { backgroundColor: colors.surface, borderColor: colors.border, ...shadows.card }]}>
               <MaterialIcons name="school" size={20} color={theme.accent} />
               <Text style={[styles.statValue, { color: theme.accent }]}>12</Text>
-              <Text style={styles.statLabel}>Formations</Text>
+              <Text style={[styles.statLabel, { color: colors.textSecondary }]}>{t('profile.formations')}</Text>
             </View>
-            <View style={styles.statItem}>
+            <View style={[styles.statItem, { backgroundColor: colors.surface, borderColor: colors.border, ...shadows.card }]}>
               <Ionicons name="star" size={20} color={theme.gold} />
               <Text style={[styles.statValue, { color: theme.gold }]}>{points}</Text>
-              <Text style={styles.statLabel}>Points</Text>
+              <Text style={[styles.statLabel, { color: colors.textSecondary }]}>{t('profile.points')}</Text>
             </View>
           </View>
 
           {/* Menu */}
-          <View style={[styles.menuSection, { marginHorizontal: responsive.horizontalPadding }]}>
+          <View style={[styles.menuSection, { marginHorizontal: responsive.horizontalPadding, backgroundColor: colors.surface, borderColor: colors.border, ...shadows.card }]}>
             {menuItems.map((item, index) => (
               <Pressable
                 key={index}
-                style={({ pressed }) => [styles.menuItem, pressed && { backgroundColor: theme.surfaceTinted }]}
+                style={({ pressed }) => [styles.menuItem, { borderBottomColor: colors.borderLight }, pressed && { backgroundColor: colors.surfaceTinted }]}
                 onPress={() => {
                   if (Platform.OS !== 'web') Haptics.selectionAsync();
                   router.push(item.route as any);
                 }}
               >
-                <View style={styles.menuIconBg}>
+                <View style={[styles.menuIconBg, { backgroundColor: colors.surfaceTinted }]}>
                   <MaterialIcons name={item.icon as any} size={22} color={theme.primary} />
                 </View>
                 <View style={styles.menuTextContainer}>
-                  <Text style={styles.menuLabel}>{item.label}</Text>
-                  <Text style={styles.menuSubtitle}>{item.subtitle}</Text>
+                  <Text style={[styles.menuLabel, { color: colors.textPrimary }]}>{item.label}</Text>
+                  <Text style={[styles.menuSubtitle, { color: colors.textTertiary }]}>{item.subtitle}</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color={theme.textTertiary} />
+                <Ionicons name="chevron-forward" size={18} color={colors.textTertiary} />
               </Pressable>
             ))}
           </View>
 
-          {/* Admin Panel - visible for admin role */}
           {profile?.role === 'admin' ? (
-            <Pressable
-              style={[styles.adminButton, { marginHorizontal: responsive.horizontalPadding }]}
-              onPress={() => router.push('/admin' as any)}
-            >
+            <Pressable style={[styles.adminButton, { marginHorizontal: responsive.horizontalPadding }]} onPress={() => router.push('/admin' as any)}>
               <MaterialIcons name="admin-panel-settings" size={20} color={theme.primary} />
-              <Text style={styles.adminButtonText}>Panneau Admin</Text>
+              <Text style={styles.adminButtonText}>{t('profile.adminPanel')}</Text>
             </Pressable>
           ) : null}
 
-          {/* Logout */}
           <Pressable style={[styles.logoutButton, { marginHorizontal: responsive.horizontalPadding }]} onPress={handleLogout}>
             <MaterialIcons name="logout" size={20} color={theme.error} />
-            <Text style={styles.logoutText}>Se deconnecter</Text>
+            <Text style={styles.logoutText}>{t('profile.logout')}</Text>
           </Pressable>
 
-          <Text style={styles.versionText}>WEECO LAB v1.0.0</Text>
+          <Text style={[styles.versionText, { color: colors.textTertiary }]}>{t('profile.version')}</Text>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -197,35 +185,35 @@ export default function ProfilScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: theme.background },
+  container: { flex: 1 },
   desktopWrapper: { maxWidth: 960, width: '100%', alignSelf: 'center' as const },
-  profileHeader: { alignItems: 'center' as const, paddingTop: 24, paddingBottom: 20, backgroundColor: theme.surface, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, ...StyleSheet.flatten(theme.shadows.card) },
+  profileHeader: { alignItems: 'center' as const, paddingTop: 24, paddingBottom: 20, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
   profileAvatarRing: { borderWidth: 3, borderColor: theme.primary + '30', borderRadius: 50, padding: 3 },
-  companyName: { fontSize: 22, fontWeight: '700', color: theme.textPrimary, marginTop: 14 },
-  companyType: { fontSize: 14, color: theme.textSecondary, marginTop: 2 },
-  tierBadge: { flexDirection: 'row' as const, alignItems: 'center' as const, marginTop: 10, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 20, borderWidth: 1.5, gap: 6, backgroundColor: theme.surface },
+  companyName: { fontSize: 22, fontWeight: '700', marginTop: 14 },
+  companyType: { fontSize: 14, marginTop: 2 },
+  tierBadge: { flexDirection: 'row' as const, alignItems: 'center' as const, marginTop: 10, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 20, borderWidth: 1.5, gap: 6 },
   tierBadgeText: { fontSize: 13, fontWeight: '700' },
-  editProfileButton: { marginTop: 12, paddingHorizontal: 20, paddingVertical: 8, borderRadius: 20, borderWidth: 1.5, borderColor: theme.border, backgroundColor: theme.surfaceTinted },
-  editProfileText: { fontSize: 14, fontWeight: '600', color: theme.textPrimary },
-  pointsCard: { flexDirection: 'row' as const, alignItems: 'center' as const, backgroundColor: '#FFFBEB', borderRadius: 16, padding: 16, marginTop: 16, marginBottom: 16, gap: 12, borderWidth: 1, borderColor: theme.gold + '25', ...theme.shadows.card },
+  editProfileButton: { marginTop: 12, paddingHorizontal: 20, paddingVertical: 8, borderRadius: 20, borderWidth: 1.5 },
+  editProfileText: { fontSize: 14, fontWeight: '600' },
+  pointsCard: { flexDirection: 'row' as const, alignItems: 'center' as const, borderRadius: 16, padding: 16, marginTop: 16, marginBottom: 16, gap: 12, borderWidth: 1 },
   pointsIconBg: { width: 48, height: 48, borderRadius: 24, backgroundColor: theme.gold + '15', alignItems: 'center' as const, justifyContent: 'center' as const },
   pointsValue: { fontSize: 18, fontWeight: '700', color: theme.gold },
-  pointsSubtext: { fontSize: 12, color: theme.textSecondary, marginTop: 2 },
+  pointsSubtext: { fontSize: 12, marginTop: 2 },
   pointsDetailBtn: { backgroundColor: theme.gold, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 8 },
   pointsDetailText: { fontSize: 13, fontWeight: '700', color: '#FFFFFF' },
   statsRow: { flexDirection: 'row' as const, gap: 10, marginBottom: 16 },
-  statItem: { flex: 1, alignItems: 'center' as const, borderRadius: 16, paddingVertical: 16, gap: 4, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, ...theme.shadows.card },
+  statItem: { flex: 1, alignItems: 'center' as const, borderRadius: 16, paddingVertical: 16, gap: 4, borderWidth: 1 },
   statValue: { fontSize: 24, fontWeight: '700' },
-  statLabel: { fontSize: 12, fontWeight: '500', color: theme.textSecondary },
-  menuSection: { backgroundColor: theme.surface, borderRadius: 16, overflow: 'hidden' as const, borderWidth: 1, borderColor: theme.border, ...theme.shadows.card },
-  menuItem: { flexDirection: 'row' as const, alignItems: 'center' as const, paddingVertical: 14, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: theme.borderLight },
-  menuIconBg: { width: 40, height: 40, borderRadius: 12, backgroundColor: theme.surfaceTinted, alignItems: 'center' as const, justifyContent: 'center' as const },
+  statLabel: { fontSize: 12, fontWeight: '500' },
+  menuSection: { borderRadius: 16, overflow: 'hidden' as const, borderWidth: 1 },
+  menuItem: { flexDirection: 'row' as const, alignItems: 'center' as const, paddingVertical: 14, paddingHorizontal: 16, borderBottomWidth: 1 },
+  menuIconBg: { width: 40, height: 40, borderRadius: 12, alignItems: 'center' as const, justifyContent: 'center' as const },
   menuTextContainer: { flex: 1, marginLeft: 12 },
-  menuLabel: { fontSize: 15, fontWeight: '600', color: theme.textPrimary },
-  menuSubtitle: { fontSize: 12, color: theme.textTertiary, marginTop: 1 },
+  menuLabel: { fontSize: 15, fontWeight: '600' },
+  menuSubtitle: { fontSize: 12, marginTop: 1 },
   logoutButton: { flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const, marginTop: 24, paddingVertical: 14, borderRadius: 14, backgroundColor: theme.error + '10', borderWidth: 1, borderColor: theme.error + '25', gap: 8 },
   logoutText: { fontSize: 15, fontWeight: '600', color: theme.error },
   adminButton: { flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const, marginTop: 16, paddingVertical: 14, borderRadius: 14, backgroundColor: theme.primary + '10', borderWidth: 1, borderColor: theme.primary + '25', gap: 8 },
   adminButtonText: { fontSize: 15, fontWeight: '600', color: theme.primary },
-  versionText: { textAlign: 'center' as const, fontSize: 12, color: theme.textTertiary, marginTop: 20 },
+  versionText: { textAlign: 'center' as const, fontSize: 12, marginTop: 20 },
 });

@@ -1,11 +1,15 @@
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Platform, View } from 'react-native';
+import { Platform } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { theme } from '../../constants/theme';
+import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
+  const { colors, isDark, shadows } = useTheme();
+  const { t } = useLanguage();
 
   return (
     <Tabs
@@ -23,17 +27,17 @@ export default function TabLayout() {
             android: insets.bottom + 8,
             default: 8,
           }),
-          backgroundColor: '#FFFFFF',
+          backgroundColor: colors.tabBar,
           borderTopWidth: 1,
-          borderTopColor: theme.border,
+          borderTopColor: colors.tabBarBorder,
           ...Platform.select({
-            ios: { shadowColor: '#1A3320', shadowOffset: { width: 0, height: -2 }, shadowOpacity: 0.08, shadowRadius: 8 },
+            ios: { shadowColor: isDark ? '#000' : '#1A3320', shadowOffset: { width: 0, height: -2 }, shadowOpacity: isDark ? 0.3 : 0.08, shadowRadius: 8 },
             android: { elevation: 8 },
-            default: { shadowColor: '#1A3320', shadowOffset: { width: 0, height: -2 }, shadowOpacity: 0.08, shadowRadius: 8 },
+            default: { shadowColor: isDark ? '#000' : '#1A3320', shadowOffset: { width: 0, height: -2 }, shadowOpacity: isDark ? 0.3 : 0.08, shadowRadius: 8 },
           }),
         },
         tabBarActiveTintColor: theme.primary,
-        tabBarInactiveTintColor: theme.textTertiary,
+        tabBarInactiveTintColor: colors.textTertiary,
         tabBarLabelStyle: {
           fontSize: 10,
           fontWeight: '600',
@@ -43,7 +47,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Profil',
+          title: t('tab.profile'),
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="person-circle" size={size} color={color} />
           ),
@@ -52,18 +56,16 @@ export default function TabLayout() {
       <Tabs.Screen
         name="discover"
         options={{
-          title: 'Decouvrir',
+          title: t('tab.discover'),
           tabBarIcon: ({ color, size }) => (
-            <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: theme.primary, alignItems: 'center', justifyContent: 'center', marginBottom: Platform.OS === 'web' ? 0 : 16 }}>
-              <Ionicons name="compass" size={26} color="#FFFFFF" />
-            </View>
+            <Ionicons name="compass" size={size} color={color} />
           ),
         }}
       />
       <Tabs.Screen
         name="matches"
         options={{
-          title: 'Matches',
+          title: t('tab.matches'),
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="chatbubbles" size={size} color={color} />
           ),
@@ -72,7 +74,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="formations"
         options={{
-          title: 'Formations',
+          title: t('tab.formations'),
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="school" size={size} color={color} />
           ),
@@ -81,7 +83,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="news"
         options={{
-          title: 'News',
+          title: t('tab.news'),
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="newspaper" size={size} color={color} />
           ),
@@ -90,7 +92,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="posts"
         options={{
-          title: 'Posts',
+          title: t('tab.posts'),
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="document-text" size={size} color={color} />
           ),
@@ -99,7 +101,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="games"
         options={{
-          title: 'Brain Gym',
+          title: t('tab.brainGym'),
           tabBarIcon: ({ color, size }) => (
             <MaterialCommunityIcons name="brain" size={size} color={color} />
           ),
