@@ -17,6 +17,7 @@ import { theme } from '../../constants/theme';
 import { useApp } from '../../contexts/AppContext';
 import { useAlert } from '../../template';
 import { WeecoLabBanner } from '../../components/ui/WeecoLabBanner';
+import { GradientBackground } from '../../components/layout/GradientBackground';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 
@@ -65,7 +66,8 @@ function ScrambleGame({ onWin, onBack }: { onWin: () => void; onBack: () => void
   }, [guess, wordIndex, score, onWin, showAlert]);
 
   return (
-    <SafeAreaView edges={['top']} style={[gs.gameContainer, { backgroundColor: colors.background }]}>
+    <GradientBackground>
+    <SafeAreaView edges={['top']} style={gs.gameContainer}>
       <View style={[gs.gameHeader, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
         <Pressable onPress={onBack} style={gs.gameBackBtn}><Ionicons name="arrow-back" size={24} color={colors.textPrimary} /></Pressable>
         <Text style={[gs.gameTitle, { color: colors.textPrimary }]}>Scramble</Text>
@@ -83,6 +85,7 @@ function ScrambleGame({ onWin, onBack }: { onWin: () => void; onBack: () => void
         </Pressable>
       </View>
     </SafeAreaView>
+    </GradientBackground>
   );
 }
 
@@ -103,7 +106,8 @@ function SudokuGame({ onWin, onBack }: { onWin: () => void; onBack: () => void }
   }, [grid, onWin, showAlert]);
 
   return (
-    <SafeAreaView edges={['top']} style={[gs.gameContainer, { backgroundColor: colors.background }]}>
+    <GradientBackground>
+    <SafeAreaView edges={['top']} style={gs.gameContainer}>
       <View style={[gs.gameHeader, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
         <Pressable onPress={onBack} style={gs.gameBackBtn}><Ionicons name="arrow-back" size={24} color={colors.textPrimary} /></Pressable>
         <Text style={[gs.gameTitle, { color: colors.textPrimary }]}>Sudoku 4x4</Text>
@@ -119,6 +123,7 @@ function SudokuGame({ onWin, onBack }: { onWin: () => void; onBack: () => void }
         </Pressable>
       </View>
     </SafeAreaView>
+    </GradientBackground>
   );
 }
 
@@ -136,7 +141,8 @@ function CrosswordGame({ onWin, onBack }: { onWin: () => void; onBack: () => voi
   }, [answers, onWin, showAlert]);
 
   return (
-    <SafeAreaView edges={['top']} style={[gs.gameContainer, { backgroundColor: colors.background }]}>
+    <GradientBackground>
+    <SafeAreaView edges={['top']} style={gs.gameContainer}>
       <View style={[gs.gameHeader, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
         <Pressable onPress={onBack} style={gs.gameBackBtn}><Ionicons name="arrow-back" size={24} color={colors.textPrimary} /></Pressable>
         <Text style={[gs.gameTitle, { color: colors.textPrimary }]}>Mots Croises</Text>
@@ -168,6 +174,7 @@ function CrosswordGame({ onWin, onBack }: { onWin: () => void; onBack: () => voi
         </View>
       </ScrollView>
     </SafeAreaView>
+    </GradientBackground>
   );
 }
 
@@ -195,7 +202,8 @@ function QuizGame({ onWin, onBack }: { onWin: () => void; onBack: () => void }) 
   const q = QUIZ_QUESTIONS[qIndex];
 
   return (
-    <SafeAreaView edges={['top']} style={[gs.gameContainer, { backgroundColor: colors.background }]}>
+    <GradientBackground>
+    <SafeAreaView edges={['top']} style={gs.gameContainer}>
       <View style={[gs.gameHeader, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
         <Pressable onPress={onBack} style={gs.gameBackBtn}><Ionicons name="arrow-back" size={24} color={colors.textPrimary} /></Pressable>
         <Text style={[gs.gameTitle, { color: colors.textPrimary }]}>Quiz WEECO LAB</Text>
@@ -213,6 +221,7 @@ function QuizGame({ onWin, onBack }: { onWin: () => void; onBack: () => void }) 
         </View>
       </View>
     </SafeAreaView>
+    </GradientBackground>
   );
 }
 
@@ -276,7 +285,8 @@ function TetrisGame({ onWin, onBack }: { onWin: () => void; onBack: () => void }
   const cellSz = Math.floor(Math.min(22, (screenW - 64) / TETRIS_COLS));
 
   return (
-    <SafeAreaView edges={['top']} style={[gs.gameContainer, { backgroundColor: colors.background }]}>
+    <GradientBackground>
+    <SafeAreaView edges={['top']} style={gs.gameContainer}>
       <View style={[gs.gameHeader, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
         <Pressable onPress={onBack} style={gs.gameBackBtn}><Ionicons name="arrow-back" size={24} color={colors.textPrimary} /></Pressable>
         <Text style={[gs.gameTitle, { color: colors.textPrimary }]}>Tetris</Text>
@@ -306,6 +316,7 @@ function TetrisGame({ onWin, onBack }: { onWin: () => void; onBack: () => void }
         </View>
       </ScrollView>
     </SafeAreaView>
+    </GradientBackground>
   );
 }
 
@@ -342,7 +353,8 @@ export default function GamesScreen() {
   if (activeGame === 'tetris') return <TetrisGame onWin={handleWin} onBack={() => setActiveGame('menu')} />;
 
   return (
-    <SafeAreaView edges={['top']} style={[menuStyles.container, { backgroundColor: colors.background }]}>
+    <GradientBackground>
+    <SafeAreaView edges={['top']} style={menuStyles.container}>
       <WeecoLabBanner />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + 16 }} showsVerticalScrollIndicator={false}>
         <View style={[menuStyles.headerCard, { backgroundColor: colors.surface, ...shadows.card }]}>
@@ -393,6 +405,7 @@ export default function GamesScreen() {
         </View>
       </ScrollView>
     </SafeAreaView>
+    </GradientBackground>
   );
 }
 

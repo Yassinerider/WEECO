@@ -15,6 +15,7 @@ import * as Haptics from 'expo-haptics';
 import { theme } from '../constants/theme';
 import { useAlert } from '../template';
 import { WeecoLabBanner } from '../components/ui/WeecoLabBanner';
+import { GradientBackground } from '../components/layout/GradientBackground';
 
 export default function PrivacyScreen() {
   const insets = useSafeAreaInsets();
@@ -30,6 +31,7 @@ export default function PrivacyScreen() {
   };
 
   return (
+    <GradientBackground>
     <SafeAreaView edges={['top']} style={styles.container}>
       <WeecoLabBanner />
       <View style={styles.header}>
@@ -100,11 +102,12 @@ export default function PrivacyScreen() {
         </View>
       </ScrollView>
     </SafeAreaView>
+    </GradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: theme.background },
+  container: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingVertical: 10, backgroundColor: theme.surface, borderBottomWidth: 1, borderBottomColor: theme.border },
   backButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   headerTitle: { flex: 1, fontSize: 17, fontWeight: '600', color: theme.textPrimary, textAlign: 'center' },

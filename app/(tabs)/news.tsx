@@ -17,6 +17,7 @@ import { useResponsive } from '../../hooks/useResponsive';
 import { config } from '../../constants/config';
 import { Avatar } from '../../components/ui/Avatar';
 import { WeecoLabBanner } from '../../components/ui/WeecoLabBanner';
+import { GradientBackground } from '../../components/layout/GradientBackground';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 
@@ -37,7 +38,8 @@ export default function NewsScreen() {
   const { t } = useLanguage();
 
   return (
-    <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor: colors.background }]}>
+    <GradientBackground>
+    <SafeAreaView edges={['top']} style={styles.container}>
       <WeecoLabBanner />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + 16 }} showsVerticalScrollIndicator={false}>
         <View style={responsive.isDesktop ? { maxWidth: 960, width: '100%', alignSelf: 'center' } : undefined}>
@@ -115,6 +117,7 @@ export default function NewsScreen() {
         </View>
       </ScrollView>
     </SafeAreaView>
+    </GradientBackground>
   );
 }
 

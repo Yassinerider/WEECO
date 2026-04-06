@@ -12,6 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { theme } from '../constants/theme';
 import { WeecoLabBanner } from '../components/ui/WeecoLabBanner';
+import { GradientBackground } from '../components/layout/GradientBackground';
 
 const FAQ_ITEMS = [
   { q: 'Comment fonctionne le matching ?', a: 'WEECO LAB utilise un algorithme intelligent qui analyse vos besoins en formation et les competences des formateurs pour vous proposer les profils les plus pertinents. Swipez a droite pour un match, a gauche pour passer.' },
@@ -27,6 +28,7 @@ export default function HelpScreen() {
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
 
   return (
+    <GradientBackground>
     <SafeAreaView edges={['top']} style={styles.container}>
       <WeecoLabBanner />
       <View style={styles.header}>
@@ -93,11 +95,12 @@ export default function HelpScreen() {
         </View>
       </ScrollView>
     </SafeAreaView>
+    </GradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: theme.background },
+  container: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingVertical: 10, backgroundColor: theme.surface, borderBottomWidth: 1, borderBottomColor: theme.border },
   backButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   headerTitle: { flex: 1, fontSize: 17, fontWeight: '600', color: theme.textPrimary, textAlign: 'center' },

@@ -32,6 +32,7 @@ import { formations, Formation, FORMATION_CATEGORIES, getFormationsByCategory, g
 import { Trainer } from '../../services/mockData';
 import MatchPopup from '../../components/feature/MatchPopup';
 import { WeecoLabBanner } from '../../components/ui/WeecoLabBanner';
+import { GradientBackground } from '../../components/layout/GradientBackground';
 
 type ViewMode = 'all' | 'filter';
 const SWIPE_THRESHOLD = 100;
@@ -336,6 +337,7 @@ export default function FormationsScreen() {
   // If a formation is selected, show detail view
   if (selectedFormation) {
     return (
+      <GradientBackground>
       <SafeAreaView edges={['top']} style={styles.container}>
         <WeecoLabBanner />
         <FormationDetailCard
@@ -346,10 +348,12 @@ export default function FormationsScreen() {
         />
         {showMatch && lastMatchedTrainer ? <MatchPopup trainer={lastMatchedTrainer} onDismiss={dismissMatch} /> : null}
       </SafeAreaView>
+      </GradientBackground>
     );
   }
 
   return (
+    <GradientBackground>
     <SafeAreaView edges={['top']} style={styles.container}>
       <WeecoLabBanner />
       <ScrollView
@@ -518,11 +522,12 @@ export default function FormationsScreen() {
       </ScrollView>
       {showMatch && lastMatchedTrainer ? <MatchPopup trainer={lastMatchedTrainer} onDismiss={dismissMatch} /> : null}
     </SafeAreaView>
+    </GradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: theme.background },
+  container: { flex: 1 },
 
   // Header gradient
   headerGradient: { alignItems: 'center', paddingTop: 20, paddingBottom: 24, backgroundColor: theme.surface, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, ...theme.shadows.card },

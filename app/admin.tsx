@@ -16,6 +16,7 @@ import { useRouter } from 'expo-router';
 import { theme } from '../constants/theme';
 import { useAlert } from '../template';
 import { WeecoLabBanner } from '../components/ui/WeecoLabBanner';
+import { GradientBackground } from '../components/layout/GradientBackground';
 import {
   AdminCity, AdminService, AdminLocation,
   getCities, createCity, updateCity, deleteCity,
@@ -250,10 +251,9 @@ export default function AdminScreen() {
   const COLOR_OPTIONS = ['#2E9D3E', '#3B82F6', '#8B5CF6', '#EC4899', '#F59E0B', '#EF4444', '#06B6D4', '#10B981', '#D97706', '#7C3AED'];
 
   return (
+    <GradientBackground>
     <SafeAreaView edges={['top']} style={styles.container}>
       <WeecoLabBanner />
-
-      {/* Header */}
       <View style={styles.header}>
         <Pressable style={styles.backBtn} onPress={() => router.back()}>
           <Ionicons name="chevron-back" size={24} color={theme.textPrimary} />
@@ -443,11 +443,12 @@ export default function AdminScreen() {
         ) : null}
       </FormModal>
     </SafeAreaView>
+    </GradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: theme.background },
+  container: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, gap: 8 },
   backBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: theme.surface, alignItems: 'center', justifyContent: 'center', ...theme.shadows.card },
   headerTitle: { fontSize: 22, fontWeight: '700', color: theme.textPrimary },

@@ -16,6 +16,7 @@ import * as Haptics from 'expo-haptics';
 import { theme } from '../constants/theme';
 import { useAlert } from '../template';
 import { WeecoLabBanner } from '../components/ui/WeecoLabBanner';
+import { GradientBackground } from '../components/layout/GradientBackground';
 import { useTheme } from '../contexts/ThemeContext';
 import { useLanguage, Language } from '../contexts/LanguageContext';
 
@@ -40,7 +41,8 @@ export default function SettingsScreen() {
   };
 
   return (
-    <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor: colors.background }]}>
+    <GradientBackground>
+    <SafeAreaView edges={['top']} style={styles.container}>
       <WeecoLabBanner />
       <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
         <Pressable style={styles.backButton} onPress={() => router.back()}>
@@ -164,6 +166,7 @@ export default function SettingsScreen() {
         </View>
       </Modal>
     </SafeAreaView>
+    </GradientBackground>
   );
 }
 

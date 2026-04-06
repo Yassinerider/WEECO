@@ -16,6 +16,7 @@ import { useApp } from '../../contexts/AppContext';
 import { useResponsive } from '../../hooks/useResponsive';
 import { Avatar } from '../../components/ui/Avatar';
 import { WeecoLabBanner } from '../../components/ui/WeecoLabBanner';
+import { GradientBackground } from '../../components/layout/GradientBackground';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 
@@ -33,7 +34,8 @@ export default function MatchesScreen() {
   };
 
   return (
-    <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor: colors.background }]}>
+    <GradientBackground>
+    <SafeAreaView edges={['top']} style={styles.container}>
       <WeecoLabBanner />
 
       <View style={[styles.header, { paddingHorizontal: responsive.horizontalPadding }]}>
@@ -85,6 +87,7 @@ export default function MatchesScreen() {
         ) : null}
       </ScrollView>
     </SafeAreaView>
+    </GradientBackground>
   );
 }
 

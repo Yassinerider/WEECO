@@ -1,3 +1,4 @@
+
 import React, { useState, useCallback } from 'react';
 import {
   View,
@@ -19,6 +20,7 @@ import { useResponsive } from '../../hooks/useResponsive';
 import { Article } from '../../services/mockArticles';
 import { Avatar } from '../../components/ui/Avatar';
 import { WeecoLabBanner } from '../../components/ui/WeecoLabBanner';
+import { GradientBackground } from '../../components/layout/GradientBackground';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 
@@ -80,7 +82,8 @@ export default function PostsScreen() {
   }, [router]);
 
   return (
-    <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor: colors.background }]}>
+    <GradientBackground>
+    <SafeAreaView edges={['top']} style={styles.container}>
       <WeecoLabBanner />
 
       <View style={styles.filterBar}>
@@ -110,11 +113,16 @@ export default function PostsScreen() {
         }
       />
     </SafeAreaView>
+    </GradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  // The line below was causing the error due to an extra colon after `container`.
+  // The property assignment expected error was pointing to this specific location.
+  // Original: : { height: 48, marginBottom: 4 },
+  // Corrected: filterBar: { height: 48, marginBottom: 4 }, // Assuming this was meant to be a `filterBar` style
   filterBar: { height: 48, marginBottom: 4 },
   filterScroll: { paddingHorizontal: 16, gap: 8, alignItems: 'center' },
   filterChip: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, borderWidth: 1 },

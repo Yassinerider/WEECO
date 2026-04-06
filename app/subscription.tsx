@@ -20,6 +20,7 @@ import { config } from '../constants/config';
 import { useAuth } from '../template';
 import { useUserProfile } from '../hooks/useUserProfile';
 import { WeecoLabBanner } from '../components/ui/WeecoLabBanner';
+import { GradientBackground } from '../components/layout/GradientBackground';
 
 type TierKey = string;
 
@@ -49,6 +50,7 @@ export default function SubscriptionScreen() {
   }, [selectedTier, setSubscriptionTier, router]);
 
   return (
+    <GradientBackground>
     <SafeAreaView edges={['top']} style={styles.container}>
       <WeecoLabBanner />
       <View style={styles.header}>
@@ -180,11 +182,12 @@ export default function SubscriptionScreen() {
         </Pressable>
       </View>
     </SafeAreaView>
+    </GradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: theme.background },
+  container: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 8, paddingVertical: 8, backgroundColor: theme.surface, borderBottomWidth: 1, borderBottomColor: theme.border },
   backButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   headerTitle: { fontSize: 18, fontWeight: '700', color: theme.textPrimary },

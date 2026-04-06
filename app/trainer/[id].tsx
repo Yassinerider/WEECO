@@ -19,6 +19,7 @@ import { trainers } from '../../services/mockData';
 import { getArticlesForTrainer } from '../../services/mockArticles';
 import { Avatar } from '../../components/ui/Avatar';
 import { WeecoLabBanner } from '../../components/ui/WeecoLabBanner';
+import { GradientBackground } from '../../components/layout/GradientBackground';
 
 const TABS = ['Profil', 'Articles', 'Avis'];
 
@@ -62,6 +63,7 @@ export default function TrainerDetailScreen() {
 
   if (!trainer) {
     return (
+      <GradientBackground>
       <SafeAreaView style={styles.container}>
         <View style={styles.notFound}>
           <Text style={styles.notFoundText}>Formateur introuvable</Text>
@@ -70,6 +72,7 @@ export default function TrainerDetailScreen() {
           </Pressable>
         </View>
       </SafeAreaView>
+      </GradientBackground>
     );
   }
 
@@ -78,6 +81,7 @@ export default function TrainerDetailScreen() {
     : trainer.rating.toString();
 
   return (
+    <GradientBackground>
     <SafeAreaView edges={['top']} style={styles.container}>
       <WeecoLabBanner />
       <View style={styles.header}>
@@ -262,11 +266,12 @@ export default function TrainerDetailScreen() {
         )}
       </ScrollView>
     </SafeAreaView>
+    </GradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: theme.background },
+  container: { flex: 1 },
   notFound: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
   notFoundText: { fontSize: 16, color: theme.textSecondary },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingVertical: 8, backgroundColor: theme.surface, borderBottomWidth: 1, borderBottomColor: theme.border },

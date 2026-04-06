@@ -22,6 +22,7 @@ import { getMessagesForMatch, Message } from '../../services/mockData';
 import { quickContactCheck, censorContactInfo, aiContentCheck } from '../../services/contentFilter';
 import { Avatar } from '../../components/ui/Avatar';
 import { WeecoLabBanner } from '../../components/ui/WeecoLabBanner';
+import { GradientBackground } from '../../components/layout/GradientBackground';
 
 export default function ChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -114,13 +115,16 @@ export default function ChatScreen() {
 
   if (!match) {
     return (
+      <GradientBackground>
       <SafeAreaView style={styles.container}>
         <Text style={{ textAlign: 'center', marginTop: 40, color: theme.textSecondary }}>Match introuvable</Text>
       </SafeAreaView>
+      </GradientBackground>
     );
   }
 
   return (
+    <GradientBackground>
     <SafeAreaView edges={['top']} style={styles.container}>
       <View style={responsive.isDesktop ? styles.desktopWrapper : { flex: 1 }}>
         <WeecoLabBanner />
@@ -202,11 +206,12 @@ export default function ChatScreen() {
         </KeyboardAvoidingView>
       </View>
     </SafeAreaView>
+    </GradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: theme.background },
+  container: { flex: 1 },
   desktopWrapper: { flex: 1, maxWidth: 800, width: '100%', alignSelf: 'center', borderLeftWidth: 1, borderRightWidth: 1, borderColor: theme.border, backgroundColor: theme.background },
   header: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.surface, paddingHorizontal: 8, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: theme.border, gap: 8 },
   backButton: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },

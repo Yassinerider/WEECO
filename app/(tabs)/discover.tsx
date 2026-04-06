@@ -31,6 +31,7 @@ import { Trainer, TIER_CONFIG } from '../../services/mockData';
 import { useResponsive } from '../../hooks/useResponsive';
 import MatchPopup from '../../components/feature/MatchPopup';
 import { WeecoLabBanner } from '../../components/ui/WeecoLabBanner';
+import { GradientBackground } from '../../components/layout/GradientBackground';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 
@@ -225,7 +226,8 @@ export default function DiscoverScreen() {
   }, [router]);
 
   return (
-    <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor: colors.background }]}>
+    <GradientBackground>
+    <SafeAreaView edges={['top']} style={styles.container}>
       <WeecoLabBanner />
 
       <View style={styles.filterContainer}>
@@ -295,6 +297,7 @@ export default function DiscoverScreen() {
 
       {showMatch && lastMatchedTrainer ? <MatchPopup trainer={lastMatchedTrainer} onDismiss={dismissMatch} /> : null}
     </SafeAreaView>
+    </GradientBackground>
   );
 }
 

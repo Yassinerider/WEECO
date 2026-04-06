@@ -16,6 +16,7 @@ import { useRouter } from 'expo-router';
 import { theme } from '../constants/theme';
 import { useAuth, useAlert } from '../template';
 import { WeecoLabBanner } from '../components/ui/WeecoLabBanner';
+import { GradientBackground } from '../components/layout/GradientBackground';
 import {
   AdminCity, AdminService, AdminLocation, Booking,
   getCities, getServices, getLocations, getBookings, createBooking,
@@ -105,10 +106,9 @@ export default function BookingScreen() {
   };
 
   return (
+    <GradientBackground>
     <SafeAreaView edges={['top']} style={styles.container}>
       <WeecoLabBanner />
-
-      {/* Header */}
       <View style={styles.header}>
         <Pressable style={styles.backBtn} onPress={() => router.back()}>
           <Ionicons name="chevron-back" size={24} color={theme.textPrimary} />
@@ -320,11 +320,12 @@ export default function BookingScreen() {
         </View>
       </Modal>
     </SafeAreaView>
+    </GradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: theme.background },
+  container: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, gap: 8 },
   backBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: theme.surface, alignItems: 'center', justifyContent: 'center', ...theme.shadows.card },
   headerTitle: { fontSize: 22, fontWeight: '700', color: theme.textPrimary },
