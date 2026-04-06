@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { theme } from '../../constants/theme';
@@ -12,9 +12,12 @@ export function WeecoLabBanner({ compact = false }: WeecoLabBannerProps) {
   if (compact) {
     return (
       <View style={styles.compactContainer}>
-        <Image source={require('../../assets/images/weeco-logo.jpeg')} style={styles.compactLogo} contentFit="contain" />
-        <Text style={styles.compactWeeco}>WEECO</Text>
-        <Text style={styles.compactLab}> LAB</Text>
+        <Image
+          source={require('../../assets/images/logo-horizontal.png')}
+          style={styles.compactLogo}
+          contentFit="contain"
+          transition={200}
+        />
       </View>
     );
   }
@@ -26,9 +29,12 @@ export function WeecoLabBanner({ compact = false }: WeecoLabBannerProps) {
       end={{ x: 1, y: 0 }}
       style={styles.banner}
     >
-      <Image source={require('../../assets/images/weeco-logo.jpeg')} style={styles.logo} contentFit="contain" />
-      <Text style={styles.weeco}>WEECO</Text>
-      <Text style={styles.lab}> LAB</Text>
+      <Image
+        source={require('../../assets/images/logo-horizontal.png')}
+        style={styles.logo}
+        contentFit="contain"
+        transition={200}
+      />
     </LinearGradient>
   );
 }
@@ -38,49 +44,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 10,
+    paddingVertical: 8,
     paddingHorizontal: 16,
-    gap: 0,
   },
   logo: {
-    width: 28,
-    height: 28,
-    borderRadius: 7,
-    marginRight: 8,
-  },
-  weeco: {
-    fontSize: 20,
-    fontWeight: '900',
-    color: '#FFFFFF',
-    letterSpacing: 2,
-  },
-  lab: {
-    fontSize: 20,
-    fontWeight: '900',
-    color: '#A8D843',
-    letterSpacing: 2,
+    width: 160,
+    height: 38,
   },
   compactContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 0,
+    justifyContent: 'center',
+    paddingVertical: 4,
   },
   compactLogo: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
-    marginRight: 8,
-  },
-  compactWeeco: {
-    fontSize: 20,
-    fontWeight: '900',
-    color: theme.primary,
-    letterSpacing: 1,
-  },
-  compactLab: {
-    fontSize: 20,
-    fontWeight: '900',
-    color: '#A8D843',
-    letterSpacing: 1,
+    width: 140,
+    height: 34,
   },
 });

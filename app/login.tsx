@@ -121,17 +121,14 @@ export default function LoginScreen() {
           style={landingStyles.gradient}
         >
           <View style={landingStyles.content}>
-            {/* Logo */}
+            {/* Stacked Logo */}
             <View style={landingStyles.logoArea}>
               <Image
-                source={require('../assets/images/weeco-logo.jpeg')}
+                source={require('../assets/images/logo-stacked.png')}
                 style={landingStyles.logo}
                 contentFit="contain"
+                transition={200}
               />
-              <View style={landingStyles.brandRow}>
-                <Text style={landingStyles.brandWeeco}>weeco</Text>
-                <Text style={landingStyles.brandLab}> lab</Text>
-              </View>
             </View>
 
             {/* Buttons */}
@@ -276,13 +273,9 @@ export default function LoginScreen() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <View style={[styles.formContainer, { maxWidth: containerWidth as any }]}>
-            {/* Logo */}
+            {/* Horizontal Logo */}
             <View style={styles.logoArea}>
-              <Image source={require('../assets/images/weeco-logo.jpeg')} style={styles.logo} contentFit="contain" />
-              <View style={styles.brandRow}>
-                <Text style={styles.brandWeeco}>weeco</Text>
-                <Text style={styles.brandLab}> lab</Text>
-              </View>
+              <Image source={require('../assets/images/logo-horizontal.png')} style={styles.logo} contentFit="contain" transition={200} />
               <Text style={styles.brandTagline}>Connectez-vous aux meilleurs formateurs</Text>
             </View>
 
@@ -365,26 +358,8 @@ const landingStyles = StyleSheet.create({
     marginBottom: 60,
   },
   logo: {
-    width: 120,
-    height: 120,
-    borderRadius: 28,
-    marginBottom: 16,
-  },
-  brandRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-  },
-  brandWeeco: {
-    fontSize: 42,
-    fontWeight: '800',
-    color: '#FFFFFF',
-    letterSpacing: -1,
-  },
-  brandLab: {
-    fontSize: 42,
-    fontWeight: '800',
-    color: '#A8D843',
-    letterSpacing: -1,
+    width: 220,
+    height: 220,
   },
   buttonsArea: {
     width: '100%',
@@ -435,10 +410,7 @@ const styles = StyleSheet.create({
   scrollContent: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 32 },
   formContainer: { width: '100%', alignSelf: 'center' },
   logoArea: { alignItems: 'center', marginBottom: 32 },
-  logo: { width: 80, height: 80, borderRadius: 20, marginBottom: 12 },
-  brandRow: { flexDirection: 'row', alignItems: 'baseline' },
-  brandWeeco: { fontSize: 32, fontWeight: '800', color: '#FFFFFF', letterSpacing: -1 },
-  brandLab: { fontSize: 32, fontWeight: '800', color: '#A8D843', letterSpacing: -1 },
+  logo: { width: 200, height: 60, marginBottom: 8 },
   brandTagline: { fontSize: 14, color: theme.textSecondary, marginTop: 4, fontWeight: '500' },
   modeToggle: { flexDirection: 'row', backgroundColor: theme.border, borderRadius: 14, padding: 3, marginBottom: 28 },
   modeTab: { flex: 1, paddingVertical: 12, borderRadius: 12, alignItems: 'center' },
