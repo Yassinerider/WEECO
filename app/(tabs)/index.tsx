@@ -32,6 +32,7 @@ const TIER_CONFIG: Record<string, { label: string; color: string; icon: string }
 };
 
 const menuItems = [
+  { icon: 'calendar-month', label: 'Reservations', subtitle: 'Trouver et reserver un lieu', route: '/booking' },
   { icon: 'settings', label: 'Parametres', subtitle: 'Compte, langue, theme', route: '/settings' },
   { icon: 'notifications', label: 'Notifications', subtitle: 'Gerer les alertes', route: '/notifications-settings' },
   { icon: 'shield', label: 'Confidentialite', subtitle: 'Donnees et securite', route: '/privacy' },
@@ -171,6 +172,17 @@ export default function ProfilScreen() {
             ))}
           </View>
 
+          {/* Admin Panel - visible for admin role */}
+          {profile?.role === 'admin' ? (
+            <Pressable
+              style={[styles.adminButton, { marginHorizontal: responsive.horizontalPadding }]}
+              onPress={() => router.push('/admin' as any)}
+            >
+              <MaterialIcons name="admin-panel-settings" size={20} color={theme.primary} />
+              <Text style={styles.adminButtonText}>Panneau Admin</Text>
+            </Pressable>
+          ) : null}
+
           {/* Logout */}
           <Pressable style={[styles.logoutButton, { marginHorizontal: responsive.horizontalPadding }]} onPress={handleLogout}>
             <MaterialIcons name="logout" size={20} color={theme.error} />
@@ -213,5 +225,7 @@ const styles = StyleSheet.create({
   menuSubtitle: { fontSize: 12, color: theme.textTertiary, marginTop: 1 },
   logoutButton: { flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const, marginTop: 24, paddingVertical: 14, borderRadius: 14, backgroundColor: theme.error + '10', borderWidth: 1, borderColor: theme.error + '25', gap: 8 },
   logoutText: { fontSize: 15, fontWeight: '600', color: theme.error },
+  adminButton: { flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const, marginTop: 16, paddingVertical: 14, borderRadius: 14, backgroundColor: theme.primary + '10', borderWidth: 1, borderColor: theme.primary + '25', gap: 8 },
+  adminButtonText: { fontSize: 15, fontWeight: '600', color: theme.primary },
   versionText: { textAlign: 'center' as const, fontSize: 12, color: theme.textTertiary, marginTop: 20 },
 });

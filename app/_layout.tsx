@@ -12,7 +12,7 @@ export default function RootLayout() {
         <GestureHandlerRootView style={{ flex: 1 }}>
           <SafeAreaProvider>
             <AppProvider>
-              <StatusBar style="dark" />
+              <StatusBar style="light" />
               <Stack screenOptions={{ headerShown: false }}>
                 <Stack.Screen name="index" options={{ headerShown: false }} />
                 <Stack.Screen name="(tabs)" />
@@ -24,6 +24,8 @@ export default function RootLayout() {
                 <Stack.Screen name="notifications-settings" options={{ headerShown: false, animation: 'slide_from_right' }} />
                 <Stack.Screen name="privacy" options={{ headerShown: false, animation: 'slide_from_right' }} />
                 <Stack.Screen name="help" options={{ headerShown: false, animation: 'slide_from_right' }} />
+                <Stack.Screen name="admin" options={{ headerShown: false, animation: 'slide_from_right' }} />
+                <Stack.Screen name="booking" options={{ headerShown: false, animation: 'slide_from_right' }} />
               </Stack>
             </AppProvider>
           </SafeAreaProvider>

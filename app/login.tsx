@@ -22,6 +22,22 @@ import { updateUserProfile, UserRole } from '../services/profileService';
 type AuthMode = 'landing' | 'login' | 'register';
 type RegisterStep = 'credentials' | 'otp' | 'role';
 
+// Dark theme colors
+const dark = {
+  bg: '#161918',
+  bgAlt: '#1E2120',
+  bgCard: '#2A2D2B',
+  surface: '#2A2D2B',
+  surfaceLight: '#353837',
+  border: '#3E4240',
+  borderLight: '#4A4D4B',
+  text: '#FFFFFF',
+  textSecondary: '#A0A8A3',
+  textTertiary: '#6B746D',
+  green: '#4CB050',
+  greenDark: '#2E9D3E',
+};
+
 export default function LoginScreen() {
   const { sendOTP, verifyOTPAndLogin, signInWithPassword, operationLoading } = useAuth();
   const { showAlert } = useAlert();
@@ -112,7 +128,7 @@ export default function LoginScreen() {
 
   const containerWidth = responsive.value('100%', '100%', 460);
 
-  // LANDING PAGE - Dark themed with Sign In / Sign Up buttons
+  // LANDING PAGE
   if (mode === 'landing') {
     return (
       <View style={landingStyles.container}>
@@ -121,7 +137,6 @@ export default function LoginScreen() {
           style={landingStyles.gradient}
         >
           <View style={landingStyles.content}>
-            {/* Stacked Logo */}
             <View style={landingStyles.logoArea}>
               <Image
                 source={require('../assets/images/logo-stacked.png')}
@@ -130,8 +145,6 @@ export default function LoginScreen() {
                 transition={200}
               />
             </View>
-
-            {/* Buttons */}
             <View style={[landingStyles.buttonsArea, { maxWidth: containerWidth as any }]}>
               <Pressable
                 style={({ pressed }) => [landingStyles.signInButton, pressed && { opacity: 0.85 }]}
@@ -146,7 +159,6 @@ export default function LoginScreen() {
                   <Text style={landingStyles.signInText}>Sign In</Text>
                 </LinearGradient>
               </Pressable>
-
               <Pressable
                 style={({ pressed }) => [landingStyles.signUpButton, pressed && { opacity: 0.85 }]}
                 onPress={resetToRegister}
@@ -160,212 +172,204 @@ export default function LoginScreen() {
     );
   }
 
-  // ROLE SELECTION STEP
+  // ROLE SELECTION STEP (dark themed)
   if (mode === 'register' && registerStep === 'role') {
     return (
-      <SafeAreaView style={styles.container}>
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-          <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-            <View style={[styles.formContainer, { maxWidth: containerWidth as any }]}>
-              <View style={styles.roleHeader}>
-                <View style={styles.roleIconCircle}>
-                  <Ionicons name="people" size={32} color={theme.primary} />
-                </View>
-                <Text style={styles.roleTitle}>Quel est votre profil ?</Text>
-                <Text style={styles.roleSubtitle}>Choisissez votre role pour personnaliser votre experience WEECO LAB</Text>
-              </View>
-
-              <Pressable style={[styles.roleCard, selectedRole === 'hr' && styles.roleCardSelected]} onPress={() => setSelectedRole('hr')}>
-                <View style={styles.roleCardHeader}>
-                  <View style={[styles.roleCardIcon, { backgroundColor: '#EFF6FF' }]}>
-                    <MaterialIcons name="business" size={28} color={theme.accent} />
+      <View style={darkStyles.container}>
+        <LinearGradient colors={['#2A2D2B', '#1E2120', '#161918']} style={{ flex: 1 }}>
+          <SafeAreaView style={{ flex: 1 }}>
+            <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+              <ScrollView contentContainerStyle={darkStyles.scrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+                <View style={[darkStyles.formContainer, { maxWidth: containerWidth as any }]}>
+                  <View style={darkStyles.roleHeader}>
+                    <View style={darkStyles.iconCircle}>
+                      <Ionicons name="people" size={32} color={dark.green} />
+                    </View>
+                    <Text style={darkStyles.title}>Quel est votre profil ?</Text>
+                    <Text style={darkStyles.subtitle}>Choisissez votre role pour personnaliser votre experience WEECO LAB</Text>
                   </View>
-                  <View style={[styles.roleRadio, selectedRole === 'hr' && styles.roleRadioSelected]}>
-                    {selectedRole === 'hr' ? <View style={styles.roleRadioDot} /> : null}
-                  </View>
-                </View>
-                <Text style={styles.roleCardTitle}>Entreprise / RH</Text>
-                <Text style={styles.roleCardDescription}>Je recherche des formateurs professionnels pour mon entreprise</Text>
-                <View style={styles.roleFeatures}>
-                  <View style={styles.roleFeatureItem}><Ionicons name="checkmark-circle" size={16} color={theme.primary} /><Text style={styles.roleFeatureText}>Decouvrir les formateurs</Text></View>
-                  <View style={styles.roleFeatureItem}><Ionicons name="checkmark-circle" size={16} color={theme.primary} /><Text style={styles.roleFeatureText}>Gerer les formations</Text></View>
-                  <View style={styles.roleFeatureItem}><Ionicons name="checkmark-circle" size={16} color={theme.primary} /><Text style={styles.roleFeatureText}>Dashboard et statistiques</Text></View>
-                </View>
-              </Pressable>
 
-              <Pressable style={[styles.roleCard, selectedRole === 'trainer' && styles.roleCardSelected]} onPress={() => setSelectedRole('trainer')}>
-                <View style={styles.roleCardHeader}>
-                  <View style={[styles.roleCardIcon, { backgroundColor: '#FFF7ED' }]}>
-                    <Ionicons name="school" size={28} color="#EA580C" />
-                  </View>
-                  <View style={[styles.roleRadio, selectedRole === 'trainer' && styles.roleRadioSelected]}>
-                    {selectedRole === 'trainer' ? <View style={styles.roleRadioDot} /> : null}
-                  </View>
-                </View>
-                <Text style={styles.roleCardTitle}>Formateur</Text>
-                <Text style={styles.roleCardDescription}>Je suis formateur professionnel et je propose mes services</Text>
-                <View style={styles.roleFeatures}>
-                  <View style={styles.roleFeatureItem}><Ionicons name="checkmark-circle" size={16} color={theme.primary} /><Text style={styles.roleFeatureText}>Publier des articles</Text></View>
-                  <View style={styles.roleFeatureItem}><Ionicons name="checkmark-circle" size={16} color={theme.primary} /><Text style={styles.roleFeatureText}>Recevoir des demandes</Text></View>
-                  <View style={styles.roleFeatureItem}><Ionicons name="checkmark-circle" size={16} color={theme.primary} /><Text style={styles.roleFeatureText}>Gerer votre profil public</Text></View>
-                </View>
-              </Pressable>
+                  <Pressable style={[darkStyles.roleCard, selectedRole === 'hr' && darkStyles.roleCardSelected]} onPress={() => setSelectedRole('hr')}>
+                    <View style={darkStyles.roleCardHeader}>
+                      <View style={[darkStyles.roleCardIcon, { backgroundColor: '#1A2A3A' }]}>
+                        <MaterialIcons name="business" size={28} color="#60A5FA" />
+                      </View>
+                      <View style={[darkStyles.roleRadio, selectedRole === 'hr' && darkStyles.roleRadioSelected]}>
+                        {selectedRole === 'hr' ? <View style={darkStyles.roleRadioDot} /> : null}
+                      </View>
+                    </View>
+                    <Text style={darkStyles.roleCardTitle}>Entreprise / RH</Text>
+                    <Text style={darkStyles.roleCardDescription}>Je recherche des formateurs professionnels pour mon entreprise</Text>
+                    <View style={darkStyles.roleFeatures}>
+                      <View style={darkStyles.roleFeatureItem}><Ionicons name="checkmark-circle" size={16} color={dark.green} /><Text style={darkStyles.roleFeatureText}>Decouvrir les formateurs</Text></View>
+                      <View style={darkStyles.roleFeatureItem}><Ionicons name="checkmark-circle" size={16} color={dark.green} /><Text style={darkStyles.roleFeatureText}>Gerer les formations</Text></View>
+                      <View style={darkStyles.roleFeatureItem}><Ionicons name="checkmark-circle" size={16} color={dark.green} /><Text style={darkStyles.roleFeatureText}>Dashboard et statistiques</Text></View>
+                    </View>
+                  </Pressable>
 
-              <Pressable style={[styles.primaryButton, isLoading && styles.buttonDisabled]} onPress={handleCompleteRegistration} disabled={isLoading}>
-                {isLoading ? <ActivityIndicator color="#FFFFFF" size="small" /> : <Text style={styles.primaryButtonText}>Creer mon compte</Text>}
-              </Pressable>
+                  <Pressable style={[darkStyles.roleCard, selectedRole === 'trainer' && darkStyles.roleCardSelected]} onPress={() => setSelectedRole('trainer')}>
+                    <View style={darkStyles.roleCardHeader}>
+                      <View style={[darkStyles.roleCardIcon, { backgroundColor: '#2A1A0A' }]}>
+                        <Ionicons name="school" size={28} color="#FB923C" />
+                      </View>
+                      <View style={[darkStyles.roleRadio, selectedRole === 'trainer' && darkStyles.roleRadioSelected]}>
+                        {selectedRole === 'trainer' ? <View style={darkStyles.roleRadioDot} /> : null}
+                      </View>
+                    </View>
+                    <Text style={darkStyles.roleCardTitle}>Formateur</Text>
+                    <Text style={darkStyles.roleCardDescription}>Je suis formateur professionnel et je propose mes services</Text>
+                    <View style={darkStyles.roleFeatures}>
+                      <View style={darkStyles.roleFeatureItem}><Ionicons name="checkmark-circle" size={16} color={dark.green} /><Text style={darkStyles.roleFeatureText}>Publier des articles</Text></View>
+                      <View style={darkStyles.roleFeatureItem}><Ionicons name="checkmark-circle" size={16} color={dark.green} /><Text style={darkStyles.roleFeatureText}>Recevoir des demandes</Text></View>
+                      <View style={darkStyles.roleFeatureItem}><Ionicons name="checkmark-circle" size={16} color={dark.green} /><Text style={darkStyles.roleFeatureText}>Gerer votre profil public</Text></View>
+                    </View>
+                  </Pressable>
 
-              <Pressable style={styles.backLink} onPress={() => setRegisterStep('otp')}>
-                <Ionicons name="arrow-back" size={16} color={theme.textSecondary} />
-                <Text style={styles.backLinkText}>Retour</Text>
-              </Pressable>
-            </View>
-          </ScrollView>
-        </KeyboardAvoidingView>
-      </SafeAreaView>
+                  <Pressable style={[darkStyles.primaryButton, isLoading && { opacity: 0.6 }]} onPress={handleCompleteRegistration} disabled={isLoading}>
+                    {isLoading ? <ActivityIndicator color="#FFFFFF" size="small" /> : <Text style={darkStyles.primaryButtonText}>Creer mon compte</Text>}
+                  </Pressable>
+
+                  <Pressable style={darkStyles.backLink} onPress={() => setRegisterStep('otp')}>
+                    <Ionicons name="arrow-back" size={16} color={dark.textSecondary} />
+                    <Text style={darkStyles.backLinkText}>Retour</Text>
+                  </Pressable>
+                </View>
+              </ScrollView>
+            </KeyboardAvoidingView>
+          </SafeAreaView>
+        </LinearGradient>
+      </View>
     );
   }
 
-  // OTP STEP
+  // OTP STEP (dark themed)
   if (mode === 'register' && registerStep === 'otp') {
     return (
-      <SafeAreaView style={styles.container}>
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-          <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-            <View style={[styles.formContainer, { maxWidth: containerWidth as any }]}>
-              <View style={styles.otpHeader}>
-                <View style={styles.otpIconCircle}><Ionicons name="mail-open" size={32} color={theme.primary} /></View>
-                <Text style={styles.otpTitle}>Verification email</Text>
-                <Text style={styles.otpSubtitle}>Un code de 4 chiffres a ete envoye a</Text>
-                <Text style={styles.otpEmail}>{email}</Text>
-              </View>
+      <View style={darkStyles.container}>
+        <LinearGradient colors={['#2A2D2B', '#1E2120', '#161918']} style={{ flex: 1 }}>
+          <SafeAreaView style={{ flex: 1 }}>
+            <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+              <ScrollView contentContainerStyle={darkStyles.scrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+                <View style={[darkStyles.formContainer, { maxWidth: containerWidth as any }]}>
+                  <View style={{ alignItems: 'center', marginBottom: 32 }}>
+                    <View style={darkStyles.iconCircle}><Ionicons name="mail-open" size={32} color={dark.green} /></View>
+                    <Text style={darkStyles.title}>Verification email</Text>
+                    <Text style={darkStyles.subtitle}>Un code de 4 chiffres a ete envoye a</Text>
+                    <Text style={[darkStyles.subtitle, { color: dark.green, fontWeight: '700', marginTop: 2 }]}>{email}</Text>
+                  </View>
 
-              <View style={styles.inputGroup}>
-                <Text style={styles.inputLabel}>Code de verification</Text>
-                <View style={styles.inputRow}>
-                  <Ionicons name="key-outline" size={20} color={theme.textTertiary} style={styles.inputIcon} />
-                  <TextInput style={styles.input} placeholder="1234" placeholderTextColor={theme.textTertiary} value={otp} onChangeText={setOtp} keyboardType="number-pad" maxLength={4} autoFocus />
+                  <View style={darkStyles.inputGroup}>
+                    <Text style={darkStyles.inputLabel}>Code de verification</Text>
+                    <View style={darkStyles.inputRow}>
+                      <Ionicons name="key-outline" size={20} color={dark.textTertiary} style={{ marginRight: 10 }} />
+                      <TextInput style={darkStyles.input} placeholder="1234" placeholderTextColor={dark.textTertiary} value={otp} onChangeText={setOtp} keyboardType="number-pad" maxLength={4} autoFocus />
+                    </View>
+                  </View>
+
+                  <Pressable style={[darkStyles.primaryButton, isLoading && { opacity: 0.6 }]} onPress={handleVerifyOTP} disabled={isLoading}>
+                    {isLoading ? <ActivityIndicator color="#FFFFFF" size="small" /> : <Text style={darkStyles.primaryButtonText}>Verifier</Text>}
+                  </Pressable>
+
+                  <Pressable style={{ alignItems: 'center', marginTop: 16, paddingVertical: 8 }} onPress={handleSendOTP} disabled={isLoading}>
+                    <Text style={{ fontSize: 14, fontWeight: '600', color: dark.green }}>Renvoyer le code</Text>
+                  </Pressable>
+
+                  <Pressable style={darkStyles.backLink} onPress={() => setRegisterStep('credentials')}>
+                    <Ionicons name="arrow-back" size={16} color={dark.textSecondary} />
+                    <Text style={darkStyles.backLinkText}>Modifier email</Text>
+                  </Pressable>
                 </View>
-              </View>
-
-              <Pressable style={[styles.primaryButton, isLoading && styles.buttonDisabled]} onPress={handleVerifyOTP} disabled={isLoading}>
-                {isLoading ? <ActivityIndicator color="#FFFFFF" size="small" /> : <Text style={styles.primaryButtonText}>Verifier</Text>}
-              </Pressable>
-
-              <Pressable style={styles.resendButton} onPress={handleSendOTP} disabled={isLoading}>
-                <Text style={styles.resendText}>Renvoyer le code</Text>
-              </Pressable>
-
-              <Pressable style={styles.backLink} onPress={() => setRegisterStep('credentials')}>
-                <Ionicons name="arrow-back" size={16} color={theme.textSecondary} />
-                <Text style={styles.backLinkText}>Modifier email</Text>
-              </Pressable>
-            </View>
-          </ScrollView>
-        </KeyboardAvoidingView>
-      </SafeAreaView>
+              </ScrollView>
+            </KeyboardAvoidingView>
+          </SafeAreaView>
+        </LinearGradient>
+      </View>
     );
   }
 
-  // LOGIN / REGISTER CREDENTIALS FORM
+  // LOGIN / REGISTER CREDENTIALS FORM (dark themed)
   return (
-    <SafeAreaView style={styles.container}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-        <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-          <View style={[styles.formContainer, { maxWidth: containerWidth as any }]}>
-            {/* Horizontal Logo */}
-            <View style={styles.logoArea}>
-              <Image source={require('../assets/images/logo-horizontal.png')} style={styles.logo} contentFit="contain" transition={200} />
-              <Text style={styles.brandTagline}>Connectez-vous aux meilleurs formateurs</Text>
-            </View>
+    <View style={darkStyles.container}>
+      <LinearGradient colors={['#2A2D2B', '#1E2120', '#161918']} style={{ flex: 1 }}>
+        <SafeAreaView style={{ flex: 1 }}>
+          <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+            <ScrollView contentContainerStyle={darkStyles.scrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+              <View style={[darkStyles.formContainer, { maxWidth: containerWidth as any }]}>
+                {/* Logo */}
+                <View style={{ alignItems: 'center', marginBottom: 32 }}>
+                  <Image source={require('../assets/images/logo-horizontal.png')} style={{ width: 200, height: 60, marginBottom: 8 }} contentFit="contain" transition={200} />
+                  <Text style={[darkStyles.subtitle, { marginTop: 4 }]}>Connectez-vous aux meilleurs formateurs</Text>
+                </View>
 
-            {/* Mode Toggle */}
-            <View style={styles.modeToggle}>
-              <Pressable style={[styles.modeTab, mode === 'login' && styles.modeTabActive]} onPress={resetToLogin}>
-                <Text style={[styles.modeTabText, mode === 'login' && styles.modeTabTextActive]}>Connexion</Text>
-              </Pressable>
-              <Pressable style={[styles.modeTab, mode === 'register' && styles.modeTabActive]} onPress={resetToRegister}>
-                <Text style={[styles.modeTabText, mode === 'register' && styles.modeTabTextActive]}>Inscription</Text>
-              </Pressable>
-            </View>
+                {/* Mode Toggle */}
+                <View style={darkStyles.modeToggle}>
+                  <Pressable style={[darkStyles.modeTab, mode === 'login' && darkStyles.modeTabActive]} onPress={resetToLogin}>
+                    <Text style={[darkStyles.modeTabText, mode === 'login' && darkStyles.modeTabTextActive]}>Connexion</Text>
+                  </Pressable>
+                  <Pressable style={[darkStyles.modeTab, mode === 'register' && darkStyles.modeTabActive]} onPress={resetToRegister}>
+                    <Text style={[darkStyles.modeTabText, mode === 'register' && darkStyles.modeTabTextActive]}>Inscription</Text>
+                  </Pressable>
+                </View>
 
-            {/* Email */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Email</Text>
-              <View style={styles.inputRow}>
-                <Ionicons name="mail-outline" size={20} color={theme.textTertiary} style={styles.inputIcon} />
-                <TextInput style={styles.input} placeholder="votre@email.com" placeholderTextColor={theme.textTertiary} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" returnKeyType="next" onSubmitEditing={() => passwordRef.current?.focus()} />
-              </View>
-            </View>
+                {/* Email */}
+                <View style={darkStyles.inputGroup}>
+                  <Text style={darkStyles.inputLabel}>Email</Text>
+                  <View style={darkStyles.inputRow}>
+                    <Ionicons name="mail-outline" size={20} color={dark.textTertiary} style={{ marginRight: 10 }} />
+                    <TextInput style={darkStyles.input} placeholder="votre@email.com" placeholderTextColor={dark.textTertiary} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" returnKeyType="next" onSubmitEditing={() => passwordRef.current?.focus()} />
+                  </View>
+                </View>
 
-            {/* Password */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Mot de passe</Text>
-              <View style={styles.inputRow}>
-                <Ionicons name="lock-closed-outline" size={20} color={theme.textTertiary} style={styles.inputIcon} />
-                <TextInput ref={passwordRef} style={styles.input} placeholder="Min. 6 caracteres" placeholderTextColor={theme.textTertiary} value={password} onChangeText={setPassword} secureTextEntry={!showPassword} returnKeyType={mode === 'register' ? 'next' : 'done'} onSubmitEditing={mode === 'register' ? () => confirmRef.current?.focus() : handleLogin} />
-                <Pressable onPress={() => setShowPassword(!showPassword)} style={styles.eyeButton}>
-                  <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color={theme.textTertiary} />
+                {/* Password */}
+                <View style={darkStyles.inputGroup}>
+                  <Text style={darkStyles.inputLabel}>Mot de passe</Text>
+                  <View style={darkStyles.inputRow}>
+                    <Ionicons name="lock-closed-outline" size={20} color={dark.textTertiary} style={{ marginRight: 10 }} />
+                    <TextInput ref={passwordRef} style={darkStyles.input} placeholder="Min. 6 caracteres" placeholderTextColor={dark.textTertiary} value={password} onChangeText={setPassword} secureTextEntry={!showPassword} returnKeyType={mode === 'register' ? 'next' : 'done'} onSubmitEditing={mode === 'register' ? () => confirmRef.current?.focus() : handleLogin} />
+                    <Pressable onPress={() => setShowPassword(!showPassword)} style={{ padding: 6 }}>
+                      <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color={dark.textTertiary} />
+                    </Pressable>
+                  </View>
+                </View>
+
+                {/* Confirm Password */}
+                {mode === 'register' ? (
+                  <View style={darkStyles.inputGroup}>
+                    <Text style={darkStyles.inputLabel}>Confirmer le mot de passe</Text>
+                    <View style={darkStyles.inputRow}>
+                      <Ionicons name="lock-closed-outline" size={20} color={dark.textTertiary} style={{ marginRight: 10 }} />
+                      <TextInput ref={confirmRef} style={darkStyles.input} placeholder="Retapez le mot de passe" placeholderTextColor={dark.textTertiary} value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry={!showPassword} returnKeyType="done" onSubmitEditing={handleSendOTP} />
+                    </View>
+                  </View>
+                ) : null}
+
+                {/* Action */}
+                <Pressable style={[darkStyles.primaryButton, isLoading && { opacity: 0.6 }]} onPress={mode === 'login' ? handleLogin : handleSendOTP} disabled={isLoading}>
+                  {isLoading ? <ActivityIndicator color="#FFFFFF" size="small" /> : <Text style={darkStyles.primaryButtonText}>{mode === 'login' ? 'Se connecter' : 'Continuer'}</Text>}
+                </Pressable>
+
+                {/* Back to landing */}
+                <Pressable style={darkStyles.backLink} onPress={() => setMode('landing')}>
+                  <Ionicons name="arrow-back" size={16} color={dark.textSecondary} />
+                  <Text style={darkStyles.backLinkText}>Retour</Text>
                 </Pressable>
               </View>
-            </View>
-
-            {/* Confirm Password */}
-            {mode === 'register' ? (
-              <View style={styles.inputGroup}>
-                <Text style={styles.inputLabel}>Confirmer le mot de passe</Text>
-                <View style={styles.inputRow}>
-                  <Ionicons name="lock-closed-outline" size={20} color={theme.textTertiary} style={styles.inputIcon} />
-                  <TextInput ref={confirmRef} style={styles.input} placeholder="Retapez le mot de passe" placeholderTextColor={theme.textTertiary} value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry={!showPassword} returnKeyType="done" onSubmitEditing={handleSendOTP} />
-                </View>
-              </View>
-            ) : null}
-
-            {/* Action */}
-            <Pressable style={[styles.primaryButton, isLoading && styles.buttonDisabled]} onPress={mode === 'login' ? handleLogin : handleSendOTP} disabled={isLoading}>
-              {isLoading ? <ActivityIndicator color="#FFFFFF" size="small" /> : <Text style={styles.primaryButtonText}>{mode === 'login' ? 'Se connecter' : 'Continuer'}</Text>}
-            </Pressable>
-
-            {/* Back to landing */}
-            <Pressable style={styles.backLink} onPress={() => setMode('landing')}>
-              <Ionicons name="arrow-back" size={16} color={theme.textSecondary} />
-              <Text style={styles.backLinkText}>Retour</Text>
-            </Pressable>
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+            </ScrollView>
+          </KeyboardAvoidingView>
+        </SafeAreaView>
+      </LinearGradient>
+    </View>
   );
 }
 
-// Landing page styles (dark themed)
+// Landing page styles
 const landingStyles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#161918',
-  },
-  gradient: {
-    flex: 1,
-  },
-  content: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 40,
-  },
-  logoArea: {
-    alignItems: 'center',
-    marginBottom: 60,
-  },
-  logo: {
-    width: 220,
-    height: 220,
-  },
-  buttonsArea: {
-    width: '100%',
-    alignSelf: 'center',
-    gap: 14,
-  },
+  container: { flex: 1, backgroundColor: '#161918' },
+  gradient: { flex: 1 },
+  content: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 40 },
+  logoArea: { alignItems: 'center', marginBottom: 60 },
+  logo: { width: 220, height: 220 },
+  buttonsArea: { width: '100%', alignSelf: 'center', gap: 14 },
   signInButton: {
     borderRadius: 14,
     overflow: 'hidden',
@@ -375,80 +379,68 @@ const landingStyles = StyleSheet.create({
       default: {},
     }),
   },
-  signInGradient: {
-    paddingVertical: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 14,
-  },
-  signInText: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#FFFFFF',
-    letterSpacing: 0.5,
-  },
-  signUpButton: {
-    paddingVertical: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 14,
-    backgroundColor: '#2A2D2B',
-    borderWidth: 1.5,
-    borderColor: '#4A4D4B',
-  },
-  signUpText: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#FFFFFF',
-    letterSpacing: 0.5,
-  },
+  signInGradient: { paddingVertical: 16, alignItems: 'center', justifyContent: 'center', borderRadius: 14 },
+  signInText: { fontSize: 18, fontWeight: '700', color: '#FFFFFF', letterSpacing: 0.5 },
+  signUpButton: { paddingVertical: 16, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: '#2A2D2B', borderWidth: 1.5, borderColor: '#4A4D4B' },
+  signUpText: { fontSize: 18, fontWeight: '700', color: '#FFFFFF', letterSpacing: 0.5 },
 });
 
-// Form page styles
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: theme.background },
+// Dark form styles (shared across login, register, OTP, role selection)
+const darkStyles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: dark.bg },
   scrollContent: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 32 },
   formContainer: { width: '100%', alignSelf: 'center' },
-  logoArea: { alignItems: 'center', marginBottom: 32 },
-  logo: { width: 200, height: 60, marginBottom: 8 },
-  brandTagline: { fontSize: 14, color: theme.textSecondary, marginTop: 4, fontWeight: '500' },
-  modeToggle: { flexDirection: 'row', backgroundColor: theme.border, borderRadius: 14, padding: 3, marginBottom: 28 },
+  title: { fontSize: 24, fontWeight: '700', color: dark.text },
+  subtitle: { fontSize: 14, color: dark.textSecondary, textAlign: 'center', marginTop: 6, lineHeight: 20 },
+  iconCircle: { width: 72, height: 72, borderRadius: 36, backgroundColor: dark.surface, alignItems: 'center', justifyContent: 'center', marginBottom: 16, borderWidth: 1, borderColor: dark.border },
+
+  // Mode toggle
+  modeToggle: { flexDirection: 'row', backgroundColor: dark.surface, borderRadius: 14, padding: 3, marginBottom: 28, borderWidth: 1, borderColor: dark.border },
   modeTab: { flex: 1, paddingVertical: 12, borderRadius: 12, alignItems: 'center' },
-  modeTabActive: { backgroundColor: theme.surface, ...Platform.select({ ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 4 }, android: { elevation: 2 }, default: {} }) },
-  modeTabText: { fontSize: 15, fontWeight: '600', color: theme.textSecondary },
-  modeTabTextActive: { color: theme.primary },
+  modeTabActive: {
+    backgroundColor: dark.surfaceLight,
+    ...Platform.select({
+      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.2, shadowRadius: 4 },
+      android: { elevation: 2 },
+      default: {},
+    }),
+  },
+  modeTabText: { fontSize: 15, fontWeight: '600', color: dark.textTertiary },
+  modeTabTextActive: { color: dark.green },
+
+  // Inputs
   inputGroup: { marginBottom: 18 },
-  inputLabel: { fontSize: 13, fontWeight: '600', color: theme.textPrimary, marginBottom: 6, marginLeft: 2 },
-  inputRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.surface, borderRadius: 14, borderWidth: 1.5, borderColor: theme.border, paddingHorizontal: 14, minHeight: 52 },
-  inputIcon: { marginRight: 10 },
-  input: { flex: 1, fontSize: 15, color: theme.textPrimary, paddingVertical: Platform.OS === 'ios' ? 14 : 10, ...(Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}) },
-  eyeButton: { padding: 6 },
-  primaryButton: { backgroundColor: theme.primary, borderRadius: 14, paddingVertical: 16, alignItems: 'center', justifyContent: 'center', marginTop: 8, minHeight: 52 },
-  buttonDisabled: { opacity: 0.6 },
+  inputLabel: { fontSize: 13, fontWeight: '600', color: dark.textSecondary, marginBottom: 6, marginLeft: 2 },
+  inputRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: dark.surface, borderRadius: 14, borderWidth: 1.5, borderColor: dark.border, paddingHorizontal: 14, minHeight: 52 },
+  input: { flex: 1, fontSize: 15, color: dark.text, paddingVertical: Platform.OS === 'ios' ? 14 : 10, ...(Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}) },
+
+  // Buttons
+  primaryButton: {
+    borderRadius: 14,
+    paddingVertical: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 8,
+    minHeight: 52,
+    overflow: 'hidden',
+    backgroundColor: dark.greenDark,
+  },
   primaryButtonText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
   backLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 16, gap: 6, paddingVertical: 8 },
-  backLinkText: { fontSize: 14, fontWeight: '500', color: theme.textSecondary },
-  otpHeader: { alignItems: 'center', marginBottom: 32 },
-  otpIconCircle: { width: 72, height: 72, borderRadius: 36, backgroundColor: theme.backgroundTertiary, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
-  otpTitle: { fontSize: 24, fontWeight: '700', color: theme.textPrimary },
-  otpSubtitle: { fontSize: 14, color: theme.textSecondary, marginTop: 6 },
-  otpEmail: { fontSize: 15, fontWeight: '700', color: theme.primary, marginTop: 2 },
-  resendButton: { alignItems: 'center', marginTop: 16, paddingVertical: 8 },
-  resendText: { fontSize: 14, fontWeight: '600', color: theme.primary },
+  backLinkText: { fontSize: 14, fontWeight: '500', color: dark.textSecondary },
+
+  // Role cards
   roleHeader: { alignItems: 'center', marginBottom: 28 },
-  roleIconCircle: { width: 72, height: 72, borderRadius: 36, backgroundColor: theme.backgroundTertiary, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
-  roleTitle: { fontSize: 24, fontWeight: '700', color: theme.textPrimary },
-  roleSubtitle: { fontSize: 14, color: theme.textSecondary, textAlign: 'center', marginTop: 6, lineHeight: 20 },
-  roleCard: { backgroundColor: theme.surface, borderRadius: 18, padding: 20, borderWidth: 2, borderColor: theme.border, marginBottom: 16 },
-  roleCardSelected: { borderColor: theme.primary, backgroundColor: theme.surfaceTinted },
+  roleCard: { backgroundColor: dark.surface, borderRadius: 18, padding: 20, borderWidth: 2, borderColor: dark.border, marginBottom: 16 },
+  roleCardSelected: { borderColor: dark.green, backgroundColor: dark.surfaceLight },
   roleCardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
   roleCardIcon: { width: 52, height: 52, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  roleRadio: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: theme.border, alignItems: 'center', justifyContent: 'center' },
-  roleRadioSelected: { borderColor: theme.primary },
-  roleRadioDot: { width: 12, height: 12, borderRadius: 6, backgroundColor: theme.primary },
-  roleCardTitle: { fontSize: 18, fontWeight: '700', color: theme.textPrimary, marginBottom: 4 },
-  roleCardDescription: { fontSize: 14, color: theme.textSecondary, lineHeight: 20, marginBottom: 14 },
+  roleRadio: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: dark.border, alignItems: 'center', justifyContent: 'center' },
+  roleRadioSelected: { borderColor: dark.green },
+  roleRadioDot: { width: 12, height: 12, borderRadius: 6, backgroundColor: dark.green },
+  roleCardTitle: { fontSize: 18, fontWeight: '700', color: dark.text, marginBottom: 4 },
+  roleCardDescription: { fontSize: 14, color: dark.textSecondary, lineHeight: 20, marginBottom: 14 },
   roleFeatures: { gap: 8 },
   roleFeatureItem: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  roleFeatureText: { fontSize: 13, color: theme.textPrimary, fontWeight: '500' },
+  roleFeatureText: { fontSize: 13, color: dark.textSecondary, fontWeight: '500' },
 });
