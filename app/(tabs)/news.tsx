@@ -18,14 +18,15 @@ import { config } from '../../constants/config';
 import { Avatar } from '../../components/ui/Avatar';
 import { WeecoLabBanner } from '../../components/ui/WeecoLabBanner';
 import { GradientBackground } from '../../components/layout/GradientBackground';
+import { NeuCard } from '../../components/ui/NeuCard';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 
 const NEWS_ITEMS = [
-  { id: 'n1', title: 'WEECO LAB lance son programme de points', excerpt: 'Gagnez des points en jouant, postant et partageant. Utilisez-les pour payer votre abonnement.', date: 'Il y a 1h', icon: 'star' as const, color: theme.gold },
-  { id: 'n2', title: 'Nouveaux formateurs cette semaine', excerpt: '12 nouveaux formateurs certifies ont rejoint la plateforme WEECO LAB.', date: 'Il y a 3h', icon: 'person-add' as const, color: theme.primary },
+  { id: 'n1', title: 'WEECO LAB lance son programme de points', excerpt: 'Gagnez des points en jouant, postant et partageant. Utilisez-les pour payer votre abonnement.', date: 'Il y a 1h', icon: 'star' as const, color: '#F5A623' },
+  { id: 'n2', title: 'Nouveaux formateurs cette semaine', excerpt: '12 nouveaux formateurs certifies ont rejoint la plateforme WEECO LAB.', date: 'Il y a 3h', icon: 'person-add' as const, color: '#4CAF50' },
   { id: 'n3', title: 'Brain Gymnastics: 4 jeux disponibles', excerpt: 'Scramble, Sudoku, Mots Croises et Quiz sont maintenant accessibles.', date: 'Hier', icon: 'bulb' as const, color: theme.vibrant.purple },
-  { id: 'n4', title: 'Formation leadership: tendances 2026', excerpt: 'Le leadership transformationnel est au coeur des demandes des entreprises marocaines.', date: 'Il y a 2j', icon: 'trending-up' as const, color: theme.accent },
+  { id: 'n4', title: 'Formation leadership: tendances 2026', excerpt: 'Le leadership transformationnel est au coeur des demandes des entreprises marocaines.', date: 'Il y a 2j', icon: 'trending-up' as const, color: '#F97316' },
   { id: 'n5', title: 'Evenement networking WEECO LAB Casablanca', excerpt: 'Rejoignez-nous le 15 avril pour un evenement exclusif de networking entre formateurs et entreprises.', date: 'Il y a 3j', icon: 'calendar' as const, color: theme.vibrant.pink },
 ];
 
@@ -34,84 +35,84 @@ export default function NewsScreen() {
   const router = useRouter();
   const { matches, points } = useApp();
   const responsive = useResponsive();
-  const { colors, shadows } = useTheme();
+  const { colors, isDark } = useTheme();
   const { t } = useLanguage();
 
   return (
     <GradientBackground>
-    <SafeAreaView edges={['top']} style={styles.container}>
+    <SafeAreaView edges={['top']} style={s.container}>
       <WeecoLabBanner />
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + 16 }} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + 16, paddingHorizontal: 18 }} showsVerticalScrollIndicator={false}>
         <View style={responsive.isDesktop ? { maxWidth: 960, width: '100%', alignSelf: 'center' } : undefined}>
-          <View style={[styles.header, { paddingHorizontal: responsive.horizontalPadding }]}>
-            <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>{t('news.title')}</Text>
-            <Pressable style={[styles.notifButton, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-              <Ionicons name="notifications-outline" size={24} color={theme.primary} />
-              <View style={[styles.notifDot, { borderColor: colors.surface }]} />
+          <View style={s.header}>
+            <Text style={[s.headerTitle, { color: colors.textPrimary }]}>{t('news.title')}</Text>
+            <Pressable style={[s.notifButton, { backgroundColor: colors.surface, borderColor: isDark ? colors.border : 'rgba(255,255,255,0.5)' }]}>
+              <Ionicons name="notifications-outline" size={24} color="#4CAF50" />
+              <View style={s.notifDot} />
             </Pressable>
           </View>
 
-          <View style={[styles.statsRow, { paddingHorizontal: responsive.horizontalPadding }]}>
-            <View style={[styles.statCard, { backgroundColor: colors.surface, ...shadows.neumorphic }]}>
-              <MaterialIcons name="school" size={22} color={theme.primary} />
-              <Text style={[styles.statValue, { color: theme.primary }]}>{dashboardStats.formations}</Text>
-              <Text style={[styles.statLabel, { color: colors.textSecondary }]}>{t('profile.formations')}</Text>
-            </View>
-            <View style={[styles.statCard, { backgroundColor: colors.surface, ...shadows.neumorphic }]}>
-              <Ionicons name="heart" size={22} color={theme.accent} />
-              <Text style={[styles.statValue, { color: theme.accent }]}>{matches.length}</Text>
-              <Text style={[styles.statLabel, { color: colors.textSecondary }]}>{t('profile.matches')}</Text>
-            </View>
-            <View style={[styles.statCard, { backgroundColor: colors.surface, ...shadows.neumorphic }]}>
-              <Ionicons name="star" size={22} color={theme.gold} />
-              <Text style={[styles.statValue, { color: theme.gold }]}>{points}</Text>
-              <Text style={[styles.statLabel, { color: colors.textSecondary }]}>{t('profile.points')}</Text>
-            </View>
+          <View style={s.statsRow}>
+            <NeuCard style={s.statCard}>
+              <MaterialIcons name="school" size={24} color="#4CAF50" />
+              <Text style={[s.statValue, { color: '#4CAF50' }]}>{dashboardStats.formations}</Text>
+              <Text style={[s.statLabel, { color: colors.textSecondary }]}>{t('profile.formations')}</Text>
+            </NeuCard>
+            <NeuCard style={s.statCard}>
+              <Ionicons name="heart" size={24} color="#F97316" />
+              <Text style={[s.statValue, { color: '#F97316' }]}>{matches.length}</Text>
+              <Text style={[s.statLabel, { color: colors.textSecondary }]}>{t('profile.matches')}</Text>
+            </NeuCard>
+            <NeuCard style={s.statCard}>
+              <Ionicons name="star" size={24} color="#F5A623" />
+              <Text style={[s.statValue, { color: '#F5A623' }]}>{points}</Text>
+              <Text style={[s.statLabel, { color: colors.textSecondary }]}>{t('profile.points')}</Text>
+            </NeuCard>
           </View>
 
-          <Pressable style={[styles.matchesBanner, { marginHorizontal: responsive.horizontalPadding }]} onPress={() => router.push('/(tabs)/matches')}>
-            <LinearGradient colors={[theme.primary, theme.primaryDark]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.matchesBannerGradient}>
+          <Pressable style={s.matchesBanner} onPress={() => router.push('/(tabs)/matches')}>
+            <LinearGradient colors={['#4CAF50', '#2E9D3E', '#1B8A2F']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.matchesBannerGradient}>
               <Ionicons name="chatbubbles" size={22} color="#FFFFFF" />
               <View style={{ flex: 1 }}>
-                <Text style={styles.matchesBannerTitle}>{matches.length} {t('news.activeConversations')}</Text>
-                <Text style={styles.matchesBannerSub}>{t('news.checkMatches')}</Text>
+                <Text style={s.matchesBannerTitle}>{matches.length} {t('news.activeConversations')}</Text>
+                <Text style={s.matchesBannerSub}>{t('news.checkMatches')}</Text>
               </View>
               <Ionicons name="chevron-forward" size={20} color="#FFFFFF" />
             </LinearGradient>
           </Pressable>
 
-          <View style={[styles.section, { paddingHorizontal: responsive.horizontalPadding }]}>
-            <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>{t('news.recentTrainings')}</Text>
+          <View style={s.section}>
+            <Text style={[s.sectionTitle, { color: colors.textPrimary }]}>{t('news.recentTrainings')}</Text>
             {recentTrainings.slice(0, 3).map((training) => {
               const statusConfig = config.trainingStatuses[training.status];
               return (
-                <View key={training.id} style={[styles.trainingCard, { backgroundColor: colors.surface, ...shadows.neumorphic }]}>
-                  <Avatar initial={training.trainerInitial} color={training.trainerAvatarColor} size={44} fontSize={18} name={training.trainerName} />
-                  <View style={styles.trainingInfo}>
-                    <Text style={[styles.trainingTitle, { color: colors.textPrimary }]} numberOfLines={1}>{training.title}</Text>
-                    <Text style={[styles.trainingTrainer, { color: colors.textSecondary }]}>{training.trainerName} - {training.date}</Text>
+                <NeuCard key={training.id} style={s.trainingCard}>
+                  <Avatar initial={training.trainerInitial} color={training.trainerAvatarColor} size={46} fontSize={18} name={training.trainerName} />
+                  <View style={s.trainingInfo}>
+                    <Text style={[s.trainingTitle, { color: colors.textPrimary }]} numberOfLines={1}>{training.title}</Text>
+                    <Text style={[s.trainingTrainer, { color: colors.textSecondary }]}>{training.trainerName} - {training.date}</Text>
                   </View>
-                  <View style={[styles.statusBadge, { backgroundColor: statusConfig.color + '15' }]}>
-                    <Text style={[styles.statusText, { color: statusConfig.color }]}>{statusConfig.label}</Text>
+                  <View style={[s.statusBadge, { backgroundColor: statusConfig.color + '18' }]}>
+                    <Text style={[s.statusText, { color: statusConfig.color }]}>{statusConfig.label}</Text>
                   </View>
-                </View>
+                </NeuCard>
               );
             })}
           </View>
 
-          <View style={[styles.section, { paddingHorizontal: responsive.horizontalPadding }]}>
-            <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>{t('news.latestNews')}</Text>
+          <View style={s.section}>
+            <Text style={[s.sectionTitle, { color: colors.textPrimary }]}>{t('news.latestNews')}</Text>
             {NEWS_ITEMS.map((item) => (
-              <Pressable key={item.id} style={[styles.newsCard, { backgroundColor: colors.surface, ...shadows.neumorphic }]}>
-                <View style={[styles.newsIconBg, { backgroundColor: item.color + '15' }]}>
-                  <Ionicons name={item.icon} size={22} color={item.color} />
+              <NeuCard key={item.id} style={s.newsCard}>
+                <View style={[s.newsIconBg, { backgroundColor: item.color + '18' }]}>
+                  <Ionicons name={item.icon} size={24} color={item.color} />
                 </View>
-                <View style={styles.newsContent}>
-                  <Text style={[styles.newsTitle, { color: colors.textPrimary }]}>{item.title}</Text>
-                  <Text style={[styles.newsExcerpt, { color: colors.textSecondary }]} numberOfLines={2}>{item.excerpt}</Text>
-                  <Text style={[styles.newsDate, { color: colors.textTertiary }]}>{item.date}</Text>
+                <View style={s.newsContent}>
+                  <Text style={[s.newsTitle, { color: colors.textPrimary }]}>{item.title}</Text>
+                  <Text style={[s.newsExcerpt, { color: colors.textSecondary }]} numberOfLines={2}>{item.excerpt}</Text>
+                  <Text style={[s.newsDate, { color: colors.textTertiary }]}>{item.date}</Text>
                 </View>
-              </Pressable>
+              </NeuCard>
             ))}
           </View>
         </View>
@@ -121,32 +122,32 @@ export default function NewsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const s = StyleSheet.create({
   container: { flex: 1 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingTop: 8, paddingBottom: 12 },
-  headerTitle: { fontSize: 28, fontWeight: '700' },
-  notifButton: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', position: 'relative' },
-  notifDot: { position: 'absolute', top: 10, right: 12, width: 8, height: 8, borderRadius: 4, backgroundColor: theme.error, borderWidth: 1.5 },
-  statsRow: { flexDirection: 'row', gap: 10, marginBottom: 16 },
-  statCard: { flex: 1, borderRadius: 20, padding: 14, alignItems: 'center', gap: 6 },
-  statValue: { fontSize: 22, fontWeight: '700' },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 8, paddingBottom: 14 },
+  headerTitle: { fontSize: 28, fontWeight: '800' },
+  notifButton: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', position: 'relative', borderWidth: 1 },
+  notifDot: { position: 'absolute', top: 10, right: 12, width: 9, height: 9, borderRadius: 4.5, backgroundColor: theme.error, borderWidth: 1.5, borderColor: '#E8EDF3' },
+  statsRow: { flexDirection: 'row', gap: 12, marginBottom: 18 },
+  statCard: { flex: 1, borderRadius: 26, paddingVertical: 18, alignItems: 'center', gap: 6 },
+  statValue: { fontSize: 24, fontWeight: '800' },
   statLabel: { fontSize: 11, fontWeight: '500' },
-  matchesBanner: { marginBottom: 20, borderRadius: 16, overflow: 'hidden' },
-  matchesBannerGradient: { flexDirection: 'row', alignItems: 'center', padding: 16, gap: 12 },
-  matchesBannerTitle: { fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
+  matchesBanner: { marginBottom: 22, borderRadius: 20, overflow: 'hidden', ...{ shadowColor: '#1B8A2F', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.35, shadowRadius: 14 } },
+  matchesBannerGradient: { flexDirection: 'row', alignItems: 'center', padding: 18, gap: 14 },
+  matchesBannerTitle: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
   matchesBannerSub: { fontSize: 12, color: 'rgba(255,255,255,0.7)', marginTop: 2 },
-  section: { marginBottom: 20 },
-  sectionTitle: { fontSize: 18, fontWeight: '700', marginBottom: 12 },
-  trainingCard: { flexDirection: 'row', alignItems: 'center', borderRadius: 20, padding: 14, marginBottom: 10, gap: 12 },
+  section: { marginBottom: 22 },
+  sectionTitle: { fontSize: 19, fontWeight: '700', marginBottom: 14 },
+  trainingCard: { flexDirection: 'row', alignItems: 'center', borderRadius: 26, padding: 16, marginBottom: 12, gap: 14 },
   trainingInfo: { flex: 1 },
-  trainingTitle: { fontSize: 14, fontWeight: '600' },
-  trainingTrainer: { fontSize: 12, marginTop: 2 },
-  statusBadge: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 },
+  trainingTitle: { fontSize: 15, fontWeight: '600' },
+  trainingTrainer: { fontSize: 12, marginTop: 3 },
+  statusBadge: { borderRadius: 10, paddingHorizontal: 10, paddingVertical: 5 },
   statusText: { fontSize: 11, fontWeight: '700' },
-  newsCard: { flexDirection: 'row', borderRadius: 20, padding: 16, marginBottom: 10, gap: 14 },
-  newsIconBg: { width: 48, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  newsCard: { flexDirection: 'row', borderRadius: 26, padding: 18, marginBottom: 12, gap: 16 },
+  newsIconBg: { width: 52, height: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   newsContent: { flex: 1 },
-  newsTitle: { fontSize: 15, fontWeight: '700', marginBottom: 4 },
-  newsExcerpt: { fontSize: 13, lineHeight: 19 },
-  newsDate: { fontSize: 11, marginTop: 6 },
+  newsTitle: { fontSize: 16, fontWeight: '700', marginBottom: 5 },
+  newsExcerpt: { fontSize: 13, lineHeight: 20 },
+  newsDate: { fontSize: 11, marginTop: 7 },
 });

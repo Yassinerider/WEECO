@@ -12,7 +12,7 @@ export function WeecoLabBanner({ compact = false }: WeecoLabBannerProps) {
 
   if (compact) {
     return (
-      <View style={[styles.compactContainer, { backgroundColor: isDark ? '#0D1117' : 'transparent' }]}>
+      <View style={[styles.compactContainer, { backgroundColor: 'transparent' }]}>
         <Image
           source={require('../../assets/images/logo-horizontal.png')}
           style={styles.compactLogo}
@@ -24,7 +24,7 @@ export function WeecoLabBanner({ compact = false }: WeecoLabBannerProps) {
   }
 
   return (
-    <View style={[styles.banner, { backgroundColor: isDark ? '#0D1117' : 'transparent' }]}>
+    <View style={[styles.banner, { backgroundColor: 'transparent' }]}>
       <Image
         source={require('../../assets/images/logo-horizontal.png')}
         style={styles.logo}
@@ -40,21 +40,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 8,
+    paddingVertical: 10,
     paddingHorizontal: 16,
   },
   logo: {
-    width: 160,
-    height: 38,
+    width: 165,
+    height: 40,
   },
   compactContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 4,
+    paddingVertical: 5,
   },
   compactLogo: {
-    width: 140,
-    height: 34,
+    width: 145,
+    height: 36,
   },
 });

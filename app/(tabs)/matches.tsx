@@ -17,6 +17,7 @@ import { useResponsive } from '../../hooks/useResponsive';
 import { Avatar } from '../../components/ui/Avatar';
 import { WeecoLabBanner } from '../../components/ui/WeecoLabBanner';
 import { GradientBackground } from '../../components/layout/GradientBackground';
+import { NeuCard } from '../../components/ui/NeuCard';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 
@@ -25,7 +26,7 @@ export default function MatchesScreen() {
   const router = useRouter();
   const { matches } = useApp();
   const responsive = useResponsive();
-  const { colors, shadows } = useTheme();
+  const { colors, isDark } = useTheme();
   const { t } = useLanguage();
 
   const handleOpenChat = (matchId: string) => {
@@ -35,54 +36,56 @@ export default function MatchesScreen() {
 
   return (
     <GradientBackground>
-    <SafeAreaView edges={['top']} style={styles.container}>
+    <SafeAreaView edges={['top']} style={s.container}>
       <WeecoLabBanner />
 
-      <View style={[styles.header, { paddingHorizontal: responsive.horizontalPadding }]}>
-        <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>{t('tab.matches')}</Text>
-        <Text style={[styles.headerSubtitle, { color: colors.textSecondary }]}>{matches.length} {t('matches.connections')}</Text>
+      <View style={[s.header, { paddingHorizontal: responsive.horizontalPadding }]}>
+        <Text style={[s.headerTitle, { color: colors.textPrimary }]}>{t('tab.matches')}</Text>
+        <Text style={[s.headerSubtitle, { color: colors.textSecondary }]}>{matches.length} {t('matches.connections')}</Text>
       </View>
 
-      <View style={styles.newMatchesSection}>
-        <Text style={[styles.sectionLabel, { paddingHorizontal: responsive.horizontalPadding, color: colors.textTertiary }]}>{t('matches.newMatches')}</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.newMatchesScroll, { paddingHorizontal: responsive.horizontalPadding }]}>
+      <View style={s.newMatchesSection}>
+        <Text style={[s.sectionLabel, { paddingHorizontal: responsive.horizontalPadding, color: colors.textTertiary }]}>{t('matches.newMatches')}</Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[s.newMatchesScroll, { paddingHorizontal: responsive.horizontalPadding }]}>
           {matches.slice(0, 5).map((match) => (
-            <Pressable key={match.id} style={styles.newMatchItem} onPress={() => handleOpenChat(match.id)}>
-              <View style={styles.newMatchAvatarContainer}>
-                <Avatar initial={match.trainerInitial} color={match.trainerAvatarColor} size={64} fontSize={26} name={match.trainerName} photoUrl={match.trainerPhotoUrl} localAvatar={match.trainerLocalAvatar} />
-                {match.unreadCount > 0 ? <View style={[styles.onlineDot, { borderColor: colors.background }]} /> : null}
+            <Pressable key={match.id} style={s.newMatchItem} onPress={() => handleOpenChat(match.id)}>
+              <View style={s.newMatchAvatarContainer}>
+                <Avatar initial={match.trainerInitial} color={match.trainerAvatarColor} size={66} fontSize={26} name={match.trainerName} photoUrl={match.trainerPhotoUrl} localAvatar={match.trainerLocalAvatar} />
+                {match.unreadCount > 0 ? <View style={s.onlineDot} /> : null}
               </View>
-              <Text style={[styles.newMatchName, { color: colors.textPrimary }]} numberOfLines={1}>{match.trainerName}</Text>
+              <Text style={[s.newMatchName, { color: colors.textPrimary }]} numberOfLines={1}>{match.trainerName}</Text>
             </Pressable>
           ))}
         </ScrollView>
       </View>
 
-      <View style={[styles.divider, { marginHorizontal: responsive.horizontalPadding, backgroundColor: colors.borderLight }]} />
+      <View style={[s.divider, { marginHorizontal: responsive.horizontalPadding, backgroundColor: isDark ? colors.borderLight : 'rgba(180,190,204,0.25)' }]} />
 
-      <Text style={[styles.sectionLabel2, { paddingHorizontal: responsive.horizontalPadding, color: colors.textTertiary }]}>{t('matches.conversations')}</Text>
-      <ScrollView style={styles.chatList} contentContainerStyle={{ paddingBottom: insets.bottom + 16, paddingHorizontal: responsive.horizontalPadding }} showsVerticalScrollIndicator={false}>
+      <Text style={[s.sectionLabel2, { paddingHorizontal: responsive.horizontalPadding, color: colors.textTertiary }]}>{t('matches.conversations')}</Text>
+      <ScrollView style={s.chatList} contentContainerStyle={{ paddingBottom: insets.bottom + 16, paddingHorizontal: responsive.horizontalPadding }} showsVerticalScrollIndicator={false}>
         {matches.map((match) => (
-          <Pressable key={match.id} style={[styles.chatItem, { borderBottomColor: colors.borderLight, backgroundColor: colors.surface, ...shadows.neumorphic, marginBottom: 12, borderRadius: 22, paddingHorizontal: 14, borderBottomWidth: 0 }]} onPress={() => handleOpenChat(match.id)}>
-            <Avatar initial={match.trainerInitial} color={match.trainerAvatarColor} size={52} fontSize={20} name={match.trainerName} photoUrl={match.trainerPhotoUrl} localAvatar={match.trainerLocalAvatar} />
-            <View style={styles.chatInfo}>
-              <View style={styles.chatInfoTop}>
-                <Text style={[styles.chatName, { color: colors.textPrimary }]}>{match.trainerName}</Text>
-                <Text style={[styles.chatTime, { color: colors.textTertiary }]}>{match.lastMessageAt}</Text>
+          <Pressable key={match.id} onPress={() => handleOpenChat(match.id)}>
+            <NeuCard style={s.chatCard}>
+              <Avatar initial={match.trainerInitial} color={match.trainerAvatarColor} size={54} fontSize={20} name={match.trainerName} photoUrl={match.trainerPhotoUrl} localAvatar={match.trainerLocalAvatar} />
+              <View style={s.chatInfo}>
+                <View style={s.chatInfoTop}>
+                  <Text style={[s.chatName, { color: colors.textPrimary }]}>{match.trainerName}</Text>
+                  <Text style={[s.chatTime, { color: colors.textTertiary }]}>{match.lastMessageAt}</Text>
+                </View>
+                <Text style={s.chatSpecialty}>{match.trainerSpecialty}</Text>
+                <Text style={[s.chatLastMessage, { color: colors.textSecondary }]} numberOfLines={1}>{match.lastMessage}</Text>
               </View>
-              <Text style={styles.chatSpecialty}>{match.trainerSpecialty}</Text>
-              <Text style={[styles.chatLastMessage, { color: colors.textSecondary }]} numberOfLines={1}>{match.lastMessage}</Text>
-            </View>
-            {match.unreadCount > 0 ? (
-              <View style={styles.unreadBadge}><Text style={styles.unreadText}>{match.unreadCount}</Text></View>
-            ) : null}
+              {match.unreadCount > 0 ? (
+                <View style={s.unreadBadge}><Text style={s.unreadText}>{match.unreadCount}</Text></View>
+              ) : null}
+            </NeuCard>
           </Pressable>
         ))}
         {matches.length === 0 ? (
-          <View style={styles.emptyState}>
+          <View style={s.emptyState}>
             <Ionicons name="chatbubbles-outline" size={56} color={colors.textTertiary} />
-            <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>{t('matches.noMatches')}</Text>
-            <Text style={[styles.emptySubtitle, { color: colors.textSecondary }]}>{t('matches.exploreLike')}</Text>
+            <Text style={[s.emptyTitle, { color: colors.textPrimary }]}>{t('matches.noMatches')}</Text>
+            <Text style={[s.emptySubtitle, { color: colors.textSecondary }]}>{t('matches.exploreLike')}</Text>
           </View>
         ) : null}
       </ScrollView>
@@ -91,29 +94,33 @@ export default function MatchesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const s = StyleSheet.create({
   container: { flex: 1 },
   header: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 12 },
-  headerTitle: { fontSize: 28, fontWeight: '700' },
-  headerSubtitle: { fontSize: 14, marginTop: 2 },
+  headerTitle: { fontSize: 28, fontWeight: '800' },
+  headerSubtitle: { fontSize: 14, marginTop: 3 },
   newMatchesSection: { paddingTop: 4 },
-  sectionLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 1, paddingHorizontal: 20, marginBottom: 12 },
-  sectionLabel2: { fontSize: 11, fontWeight: '700', letterSpacing: 1, paddingHorizontal: 20, marginTop: 16, marginBottom: 8 },
-  newMatchesScroll: { paddingHorizontal: 20, gap: 16 },
-  newMatchItem: { alignItems: 'center', width: 70 },
+  sectionLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2, paddingHorizontal: 20, marginBottom: 14, textTransform: 'uppercase' },
+  sectionLabel2: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2, paddingHorizontal: 20, marginTop: 18, marginBottom: 10, textTransform: 'uppercase' },
+  newMatchesScroll: { paddingHorizontal: 20, gap: 18 },
+  newMatchItem: { alignItems: 'center', width: 72 },
   newMatchAvatarContainer: { position: 'relative' },
-  onlineDot: { position: 'absolute', bottom: 2, right: 2, width: 14, height: 14, borderRadius: 7, backgroundColor: theme.primary, borderWidth: 2.5 },
-  newMatchName: { fontSize: 12, fontWeight: '600', marginTop: 6, textAlign: 'center' },
+  onlineDot: { position: 'absolute', bottom: 2, right: 2, width: 14, height: 14, borderRadius: 7, backgroundColor: '#4CAF50', borderWidth: 2.5, borderColor: '#E2E8F0' },
+  newMatchName: { fontSize: 12, fontWeight: '600', marginTop: 7, textAlign: 'center' },
   divider: { height: 1, marginHorizontal: 20, marginTop: 16 },
   chatList: { flex: 1 },
-  chatItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, gap: 14 },
+  chatCard: {
+    flexDirection: 'row', alignItems: 'center',
+    paddingVertical: 16, paddingHorizontal: 16, gap: 14,
+    borderRadius: 26, marginBottom: 14,
+  },
   chatInfo: { flex: 1 },
   chatInfoTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  chatName: { fontSize: 16, fontWeight: '600' },
+  chatName: { fontSize: 17, fontWeight: '700' },
   chatTime: { fontSize: 12 },
-  chatSpecialty: { fontSize: 12, color: theme.primary, fontWeight: '600', marginTop: 1 },
-  chatLastMessage: { fontSize: 14, marginTop: 3 },
-  unreadBadge: { width: 22, height: 22, borderRadius: 11, backgroundColor: theme.primary, alignItems: 'center', justifyContent: 'center', marginLeft: 8 },
+  chatSpecialty: { fontSize: 12, color: '#4CAF50', fontWeight: '600', marginTop: 2 },
+  chatLastMessage: { fontSize: 14, marginTop: 4 },
+  unreadBadge: { width: 24, height: 24, borderRadius: 12, backgroundColor: '#4CAF50', alignItems: 'center', justifyContent: 'center', marginLeft: 8 },
   unreadText: { fontSize: 11, fontWeight: '700', color: '#FFFFFF' },
   emptyState: { alignItems: 'center', justifyContent: 'center', paddingTop: 80, gap: 12 },
   emptyTitle: { fontSize: 20, fontWeight: '700' },

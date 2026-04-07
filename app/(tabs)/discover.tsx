@@ -34,6 +34,7 @@ import { WeecoLabBanner } from '../../components/ui/WeecoLabBanner';
 import { GradientBackground } from '../../components/layout/GradientBackground';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { NeuCard } from '../../components/ui/NeuCard';
 
 const SWIPE_THRESHOLD = 120;
 
@@ -233,7 +234,7 @@ export default function DiscoverScreen() {
       <View style={styles.filterContainer}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.filterScroll, { paddingHorizontal: responsive.horizontalPadding }]}>
           {config.categories.map((cat) => (
-            <Pressable key={cat} style={[styles.filterChip, { backgroundColor: colors.surface }, selectedCategory === cat && styles.filterChipActive]} onPress={() => setSelectedCategory(cat)}>
+            <Pressable key={cat} style={[styles.filterChip, { backgroundColor: colors.surface, borderColor: isDark ? colors.border : 'rgba(255,255,255,0.5)', borderWidth: 1, borderTopColor: isDark ? colors.border : 'rgba(255,255,255,0.6)', borderLeftColor: isDark ? colors.border : 'rgba(255,255,255,0.5)' }, selectedCategory === cat && styles.filterChipActive]} onPress={() => setSelectedCategory(cat)}>
               <Text style={[styles.filterChipText, { color: colors.textSecondary }, selectedCategory === cat && styles.filterChipTextActive]}>{cat}</Text>
             </Pressable>
           ))}
@@ -265,10 +266,10 @@ export default function DiscoverScreen() {
         <View style={[styles.actions, { paddingBottom: insets.bottom > 0 ? 4 : 12 }]}>
           {/* Pass button - glossy grey */}
           <Pressable
-            style={({ pressed }) => [styles.actionButton, styles.passButton, { backgroundColor: isDark ? '#2A2D2B' : '#E8EBE9' }, pressed && { opacity: 0.8, transform: [{ scale: 0.95 }] }]}
+            style={({ pressed }) => [styles.actionButton, styles.passButton, pressed && { opacity: 0.8, transform: [{ scale: 0.95 }] }]}
             onPress={() => { if (visibleTrainers.length > 0) swipeLeft(visibleTrainers[0].id); }}
           >
-            <LinearGradient colors={isDark ? ['#3A3D3B', '#2A2D2B', '#222524'] : ['#F8FAF8', '#E0E4E1', '#C8D0CA']} style={styles.actionGradient}>
+            <LinearGradient colors={isDark ? ['#3A3D3B', '#2A2D2B', '#222524'] : ['#EEF1F5', '#DDE3EB', '#CCD4DE']} style={styles.actionGradient}>
               <Ionicons name="close" size={28} color={isDark ? '#888' : '#777'} />
             </LinearGradient>
           </Pressable>
@@ -278,17 +279,17 @@ export default function DiscoverScreen() {
             style={({ pressed }) => [styles.actionButton, styles.likeButton, pressed && { opacity: 0.85, transform: [{ scale: 0.95 }] }]}
             onPress={() => { if (visibleTrainers.length > 0) swipeRight(visibleTrainers[0]); }}
           >
-            <LinearGradient colors={['#5BC660', '#2E9D3E', '#1B8A2F']} style={styles.actionGradient}>
+            <LinearGradient colors={['#66D16A', '#4CAF50', '#2E9D3E']} style={styles.actionGradient}>
               <Ionicons name="heart" size={26} color="#FFFFFF" />
             </LinearGradient>
           </Pressable>
 
           {/* Super like button - glossy grey/green star */}
           <Pressable
-            style={({ pressed }) => [styles.actionButton, styles.superButton, { backgroundColor: isDark ? '#2A2D2B' : '#E8EBE9' }, pressed && { opacity: 0.8, transform: [{ scale: 0.95 }] }]}
+            style={({ pressed }) => [styles.actionButton, styles.superButton, pressed && { opacity: 0.8, transform: [{ scale: 0.95 }] }]}
             onPress={() => { if (visibleTrainers.length > 0) superLike(visibleTrainers[0]); }}
           >
-            <LinearGradient colors={isDark ? ['#3A3D3B', '#2A2D2B', '#222524'] : ['#F8FAF8', '#E0E4E1', '#C8D0CA']} style={styles.actionGradient}>
+            <LinearGradient colors={isDark ? ['#3A3D3B', '#2A2D2B', '#222524'] : ['#EEF1F5', '#DDE3EB', '#CCD4DE']} style={styles.actionGradient}>
               <FontAwesome name="star" size={22} color={theme.primary} />
             </LinearGradient>
           </Pressable>
@@ -305,8 +306,8 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   filterContainer: { height: 44 },
   filterScroll: { paddingHorizontal: 16, gap: 8, alignItems: 'center' },
-  filterChip: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20 },
-  filterChipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
+  filterChip: { paddingHorizontal: 18, paddingVertical: 10, borderRadius: 22 },
+  filterChipActive: { backgroundColor: '#4CAF50', borderColor: '#4CAF50', borderTopColor: '#4CAF50', borderLeftColor: '#4CAF50' },
   filterChipText: { fontSize: 13, fontWeight: '600' },
   filterChipTextActive: { color: '#FFFFFF' },
   mainContent: { flex: 1 },
@@ -318,9 +319,9 @@ const styles = StyleSheet.create({
   // Glossy action buttons
   actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 20, paddingTop: 10 },
   actionButton: {
-    width: 62,
-    height: 62,
-    borderRadius: 31,
+    width: 66,
+    height: 66,
+    borderRadius: 33,
     overflow: 'hidden',
     ...Platform.select({
       ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.18, shadowRadius: 12 },
@@ -333,7 +334,7 @@ const styles = StyleSheet.create({
     height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 31,
+    borderRadius: 33,
   },
   passButton: {},
   likeButton: {},

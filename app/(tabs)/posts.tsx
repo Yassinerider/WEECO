@@ -23,12 +23,14 @@ import { WeecoLabBanner } from '../../components/ui/WeecoLabBanner';
 import { GradientBackground } from '../../components/layout/GradientBackground';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { NeuCard } from '../../components/ui/NeuCard';
 
 const ARTICLE_CATEGORIES = ['Tous', 'Leadership', 'Communication', 'Marketing digital', 'RH strategique', 'Agilite', 'Finance', 'Developpement personnel'];
 
 function ArticleCard({ article, onLike, onPress, colors, shadows }: { article: Article; onLike: () => void; onPress: () => void; colors: any; shadows: any }) {
   return (
-    <Pressable style={[styles.articleCard, { backgroundColor: colors.surface, ...shadows.neumorphic }]} onPress={onPress}>
+    <Pressable onPress={onPress}>
+    <NeuCard style={styles.articleCard}>
       <Image source={{ uri: article.coverImage }} style={styles.articleCover} contentFit="cover" transition={200} />
       <View style={styles.articleContent}>
         <View style={styles.articleMeta}>
@@ -57,6 +59,7 @@ function ArticleCard({ article, onLike, onPress, colors, shadows }: { article: A
           </View>
         </View>
       </View>
+    </NeuCard>
     </Pressable>
   );
 }
@@ -125,11 +128,11 @@ const styles = StyleSheet.create({
   // Corrected: filterBar: { height: 48, marginBottom: 4 }, // Assuming this was meant to be a `filterBar` style
   filterBar: { height: 48, marginBottom: 4 },
   filterScroll: { paddingHorizontal: 16, gap: 8, alignItems: 'center' },
-  filterChip: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20 },
-  filterChipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
+  filterChip: { paddingHorizontal: 18, paddingVertical: 10, borderRadius: 22 },
+  filterChipActive: { backgroundColor: '#4CAF50', borderColor: '#4CAF50' },
   filterChipText: { fontSize: 13, fontWeight: '600' },
   filterChipTextActive: { color: '#FFFFFF' },
-  articleCard: { borderRadius: 22, overflow: 'hidden' },
+  articleCard: { borderRadius: 26 },
   articleCover: { width: '100%', height: 180 },
   articleContent: { padding: 16 },
   articleMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },

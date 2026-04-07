@@ -2,7 +2,6 @@ import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Platform } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { theme } from '../../constants/theme';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 
@@ -17,35 +16,36 @@ export default function TabLayout() {
         headerShown: false,
         tabBarStyle: {
           height: Platform.select({
-            ios: insets.bottom + 62,
-            android: insets.bottom + 62,
-            default: 70,
+            ios: insets.bottom + 64,
+            android: insets.bottom + 64,
+            default: 72,
           }),
-          paddingTop: 8,
+          paddingTop: 10,
           paddingBottom: Platform.select({
-            ios: insets.bottom + 8,
-            android: insets.bottom + 8,
-            default: 8,
+            ios: insets.bottom + 10,
+            android: insets.bottom + 10,
+            default: 10,
           }),
-          backgroundColor: isDark ? '#0D1117' : '#D6DCE2',
-          borderTopWidth: 0,
+          backgroundColor: isDark ? '#0D1117' : '#D0D8E2',
+          borderTopWidth: isDark ? 1 : 0,
+          borderTopColor: isDark ? '#161B22' : 'transparent',
           ...Platform.select({
             ios: {
-              shadowColor: isDark ? '#000' : '#8A94A2',
-              shadowOffset: { width: 0, height: -4 },
-              shadowOpacity: isDark ? 0.5 : 0.12,
-              shadowRadius: 16,
+              shadowColor: isDark ? '#000' : '#7A86A0',
+              shadowOffset: { width: 0, height: -6 },
+              shadowOpacity: isDark ? 0.55 : 0.18,
+              shadowRadius: 18,
             },
-            android: { elevation: 12 },
+            android: { elevation: 14 },
             default: {
-              shadowColor: isDark ? '#000' : '#8A94A2',
-              shadowOffset: { width: 0, height: -4 },
-              shadowOpacity: isDark ? 0.5 : 0.12,
-              shadowRadius: 16,
+              shadowColor: isDark ? '#000' : '#7A86A0',
+              shadowOffset: { width: 0, height: -6 },
+              shadowOpacity: isDark ? 0.55 : 0.18,
+              shadowRadius: 18,
             },
           }),
         },
-        tabBarActiveTintColor: theme.primary,
+        tabBarActiveTintColor: '#4CAF50',
         tabBarInactiveTintColor: colors.textTertiary,
         tabBarLabelStyle: {
           fontSize: 10,

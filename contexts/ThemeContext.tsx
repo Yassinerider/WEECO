@@ -3,30 +3,32 @@ import { Platform } from 'react-native';
 
 export type ThemeMode = 'light' | 'dark';
 
-// Light theme - Frosty neumorphic (from reference photo)
+// Light theme - Soft frosted glass neumorphic
 const lightColors = {
-  background: '#D6DCE2',
-  backgroundSecondary: '#D0D6DC',
-  backgroundTertiary: '#CAD0D8',
-  surface: '#FFFFFF',
-  surfaceElevated: '#FFFFFF',
-  surfaceTinted: '#EEF1F4',
-  textPrimary: '#1A2030',
-  textSecondary: '#5A6678',
-  textTertiary: '#8892A0',
+  background: '#D8DFE8',
+  backgroundSecondary: '#D2D9E2',
+  backgroundTertiary: '#CCD4DE',
+  surface: '#E8EDF3',
+  surfaceElevated: '#EEF2F7',
+  surfaceTinted: '#E0E5EC',
+  textPrimary: '#1B2438',
+  textSecondary: '#546178',
+  textTertiary: '#8494AA',
   textInverse: '#FFFFFF',
-  border: '#D8DEE4',
-  borderLight: '#E8ECF0',
-  card: '#FFFFFF',
-  cardElevated: '#FFFFFF',
-  tabBar: '#D6DCE2',
-  tabBarBorder: '#C8CED6',
-  inputBg: '#F0F2F5',
-  shadowLight: '#FFFFFF',
-  shadowDark: '#A8B0BC',
+  border: '#C8D0DA',
+  borderLight: '#D8DFE8',
+  card: '#E8EDF3',
+  cardElevated: '#EEF2F7',
+  tabBar: '#D8DFE8',
+  tabBarBorder: '#C8D0DA',
+  inputBg: '#DDE3EB',
+  // Neumorphic light/dark colors
+  neuShadowDark: '#A0AAB8',
+  neuShadowLight: '#FFFFFF',
+  neuHighlight: 'rgba(255,255,255,0.75)',
 };
 
-// Dark theme - Deep space charcoal (from reference photo)
+// Dark theme - Deep space charcoal
 const darkColors = {
   background: '#0D1117',
   backgroundSecondary: '#0F1319',
@@ -45,8 +47,9 @@ const darkColors = {
   tabBar: '#0D1117',
   tabBarBorder: '#161B22',
   inputBg: '#1A1F26',
-  shadowLight: '#1A1F26',
-  shadowDark: '#000000',
+  neuShadowDark: '#000000',
+  neuShadowLight: '#1E2530',
+  neuHighlight: 'rgba(255,255,255,0.04)',
 };
 
 export type ThemeColors = typeof lightColors;
@@ -77,77 +80,77 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const shadows = useMemo(() => ({
     card: Platform.select({
       ios: {
-        shadowColor: isDark ? '#000' : '#8A94A2',
+        shadowColor: isDark ? '#000' : '#8A94A6',
         shadowOffset: { width: 0, height: 6 },
-        shadowOpacity: isDark ? 0.5 : 0.18,
-        shadowRadius: 16,
+        shadowOpacity: isDark ? 0.55 : 0.22,
+        shadowRadius: 14,
       },
-      android: { elevation: isDark ? 8 : 5 },
+      android: { elevation: isDark ? 8 : 6 },
       default: {
-        shadowColor: isDark ? '#000' : '#8A94A2',
+        shadowColor: isDark ? '#000' : '#8A94A6',
         shadowOffset: { width: 0, height: 6 },
-        shadowOpacity: isDark ? 0.5 : 0.18,
-        shadowRadius: 16,
+        shadowOpacity: isDark ? 0.55 : 0.22,
+        shadowRadius: 14,
       },
     }),
     cardElevated: Platform.select({
       ios: {
-        shadowColor: isDark ? '#000' : '#7A8492',
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: isDark ? 0.6 : 0.22,
-        shadowRadius: 24,
+        shadowColor: isDark ? '#000' : '#7A8896',
+        shadowOffset: { width: 0, height: 10 },
+        shadowOpacity: isDark ? 0.65 : 0.28,
+        shadowRadius: 22,
       },
-      android: { elevation: isDark ? 12 : 8 },
+      android: { elevation: isDark ? 14 : 10 },
       default: {
-        shadowColor: isDark ? '#000' : '#7A8492',
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: isDark ? 0.6 : 0.22,
-        shadowRadius: 24,
+        shadowColor: isDark ? '#000' : '#7A8896',
+        shadowOffset: { width: 0, height: 10 },
+        shadowOpacity: isDark ? 0.65 : 0.28,
+        shadowRadius: 22,
       },
     }),
     modal: Platform.select({
       ios: {
         shadowColor: '#000',
-        shadowOffset: { width: 0, height: 12 },
-        shadowOpacity: isDark ? 0.7 : 0.35,
-        shadowRadius: 30,
+        shadowOffset: { width: 0, height: 14 },
+        shadowOpacity: isDark ? 0.75 : 0.4,
+        shadowRadius: 32,
       },
-      android: { elevation: 24 },
+      android: { elevation: 26 },
       default: {
         shadowColor: '#000',
-        shadowOffset: { width: 0, height: 12 },
-        shadowOpacity: isDark ? 0.7 : 0.35,
-        shadowRadius: 30,
+        shadowOffset: { width: 0, height: 14 },
+        shadowOpacity: isDark ? 0.75 : 0.4,
+        shadowRadius: 32,
       },
     }),
-    // Neumorphic soft raised shadow (matching reference)
+    // True neumorphic: dark shadow bottom-right
     neumorphic: Platform.select({
       ios: {
-        shadowColor: isDark ? '#000' : '#9AA4B0',
-        shadowOffset: { width: 3, height: 5 },
-        shadowOpacity: isDark ? 0.5 : 0.2,
-        shadowRadius: 14,
+        shadowColor: isDark ? '#000' : '#97A1B0',
+        shadowOffset: { width: 4, height: 6 },
+        shadowOpacity: isDark ? 0.55 : 0.35,
+        shadowRadius: 12,
       },
-      android: { elevation: isDark ? 8 : 6 },
+      android: { elevation: isDark ? 10 : 8 },
       default: {
-        shadowColor: isDark ? '#000' : '#9AA4B0',
-        shadowOffset: { width: 3, height: 5 },
-        shadowOpacity: isDark ? 0.5 : 0.2,
-        shadowRadius: 14,
+        shadowColor: isDark ? '#000' : '#97A1B0',
+        shadowOffset: { width: 4, height: 6 },
+        shadowOpacity: isDark ? 0.55 : 0.35,
+        shadowRadius: 12,
       },
     }),
     neumorphicInset: Platform.select({
       ios: {
-        shadowColor: isDark ? '#000' : '#A0A8B4',
+        shadowColor: isDark ? '#000' : '#A0A8B6',
         shadowOffset: { width: 2, height: 2 },
-        shadowOpacity: isDark ? 0.3 : 0.12,
+        shadowOpacity: isDark ? 0.35 : 0.15,
         shadowRadius: 6,
       },
       android: { elevation: 2 },
       default: {
-        shadowColor: isDark ? '#000' : '#A0A8B4',
+        shadowColor: isDark ? '#000' : '#A0A8B6',
         shadowOffset: { width: 2, height: 2 },
-        shadowOpacity: isDark ? 0.3 : 0.12,
+        shadowOpacity: isDark ? 0.35 : 0.15,
         shadowRadius: 6,
       },
     }),

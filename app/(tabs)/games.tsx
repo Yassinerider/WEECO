@@ -20,6 +20,7 @@ import { WeecoLabBanner } from '../../components/ui/WeecoLabBanner';
 import { GradientBackground } from '../../components/layout/GradientBackground';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { NeuCard } from '../../components/ui/NeuCard';
 
 type GameType = 'menu' | 'scramble' | 'sudoku' | 'crossword' | 'quiz' | 'tetris';
 
@@ -357,7 +358,7 @@ export default function GamesScreen() {
     <SafeAreaView edges={['top']} style={menuStyles.container}>
       <WeecoLabBanner />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + 16 }} showsVerticalScrollIndicator={false}>
-        <View style={[menuStyles.headerCard, { backgroundColor: colors.surface, ...shadows.card }]}>
+        <NeuCard style={menuStyles.headerCard} elevated>
           <View style={[menuStyles.brainIcon, { backgroundColor: colors.surfaceTinted, borderColor: theme.primary + '25' }]}>
             <MaterialCommunityIcons name="brain" size={40} color={theme.primaryLime} />
           </View>
@@ -367,11 +368,12 @@ export default function GamesScreen() {
             <Ionicons name="star" size={18} color={theme.gold} />
             <Text style={menuStyles.pointsBannerText}>{points} {t('games.pointsAccumulated')}</Text>
           </View>
-        </View>
+        </NeuCard>
 
         <View style={menuStyles.gamesGrid}>
           {gamesList.map((game) => (
-            <Pressable key={game.id} style={[menuStyles.gameCard, { backgroundColor: colors.surface, borderColor: colors.border, ...shadows.card }, game.locked && { opacity: 0.5 }]} onPress={() => handleSelectGame(game)}>
+            <Pressable key={game.id} onPress={() => handleSelectGame(game)} style={[game.locked && { opacity: 0.5 }]}>
+            <NeuCard style={menuStyles.gameCard}>
               {game.locked ? (
                 <View style={[menuStyles.gameIconCircle, { backgroundColor: colors.border }]}><Ionicons name="lock-closed" size={28} color={colors.textTertiary} /></View>
               ) : (
@@ -380,16 +382,17 @@ export default function GamesScreen() {
               <Text style={[menuStyles.gameCardName, { color: game.locked ? colors.textTertiary : colors.textPrimary }]}>{game.name}</Text>
               <Text style={[menuStyles.gameCardDesc, { color: colors.textSecondary }]}>{game.locked ? t('games.locked') : game.description}</Text>
               {!game.locked ? (
-                <LinearGradient colors={[theme.primary, theme.primaryLime]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={menuStyles.playBadge}>
+                <LinearGradient colors={['#4CAF50', theme.primaryLime]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={menuStyles.playBadge}>
                   <Ionicons name="play" size={12} color="#0D1B0F" />
                   <Text style={menuStyles.playBadgeText}>{t('games.play')}</Text>
                 </LinearGradient>
               ) : null}
+            </NeuCard>
             </Pressable>
           ))}
         </View>
 
-        <View style={[menuStyles.pointsInfoCard, { backgroundColor: colors.surface, borderColor: colors.border, ...shadows.card }]}>
+        <NeuCard style={menuStyles.pointsInfoCard}>
           <Text style={[menuStyles.pointsInfoTitle, { color: colors.textPrimary }]}>{t('games.howToEarn')}</Text>
           {[
             { icon: 'trophy' as const, color: theme.gold, text: t('games.winGame') },
@@ -402,7 +405,7 @@ export default function GamesScreen() {
               <Text style={[menuStyles.pointsInfoText, { color: colors.textSecondary }]}>{item.text}</Text>
             </View>
           ))}
-        </View>
+        </NeuCard>
       </ScrollView>
     </SafeAreaView>
     </GradientBackground>
@@ -433,20 +436,20 @@ const gs = StyleSheet.create({
 // Menu styles
 const menuStyles = StyleSheet.create({
   container: { flex: 1 },
-  headerCard: { alignItems: 'center', paddingTop: 24, paddingBottom: 28, marginHorizontal: 16, marginTop: 12, borderRadius: 24 },
+  headerCard: { alignItems: 'center', paddingTop: 28, paddingBottom: 32, marginHorizontal: 16, marginTop: 14, borderRadius: 28 },
   brainIcon: { width: 76, height: 76, borderRadius: 38, alignItems: 'center', justifyContent: 'center', marginBottom: 12, borderWidth: 2 },
   title: { fontSize: 28, fontWeight: '800' },
   subtitle: { fontSize: 14, marginTop: 4 },
   pointsBanner: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.gold + '12', borderRadius: 20, paddingHorizontal: 16, paddingVertical: 8, marginTop: 12, gap: 6 },
   pointsBannerText: { fontSize: 14, fontWeight: '700', color: theme.gold },
-  gamesGrid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 12, gap: 12, marginTop: 20 },
-  gameCard: { width: '46%' as any, flexGrow: 1, borderRadius: 22, padding: 20, alignItems: 'center' },
+  gamesGrid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 12, gap: 14, marginTop: 22 },
+  gameCard: { width: '46%' as any, flexGrow: 1, borderRadius: 26, padding: 22, alignItems: 'center' },
   gameIconCircle: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
   gameCardName: { fontSize: 16, fontWeight: '700', marginBottom: 4 },
   gameCardDesc: { fontSize: 12, textAlign: 'center' },
   playBadge: { flexDirection: 'row', alignItems: 'center', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 6, marginTop: 12, gap: 4 },
   playBadgeText: { fontSize: 12, fontWeight: '700', color: '#0D1B0F' },
-  pointsInfoCard: { margin: 16, borderRadius: 22, padding: 20 },
+  pointsInfoCard: { marginHorizontal: 16, marginBottom: 16, borderRadius: 26, padding: 22 },
   pointsInfoTitle: { fontSize: 16, fontWeight: '700', marginBottom: 14 },
   pointsInfoItem: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 },
   pointsInfoIconBg: { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
