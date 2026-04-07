@@ -1,7 +1,7 @@
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Platform } from 'react-native';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 
@@ -10,35 +10,35 @@ export default function TabLayout() {
   const { colors, isDark, isGlass } = useTheme();
   const { t } = useLanguage();
 
-  // Glass mode: floating pill tab bar
+  // Glass mode: floating pill tab bar with breathing room
   const glassTabBar: any = isGlass
     ? {
         position: 'absolute',
         bottom: Math.max(insets.bottom, 12) + 8,
         left: 16,
         right: 16,
-        height: 72,
-        paddingTop: 10,
-        paddingBottom: 10,
-        borderRadius: 40,
-        backgroundColor: 'rgba(255,255,255,0.42)',
-        borderWidth: 1.5,
+        height: 68,
+        paddingTop: 8,
+        paddingBottom: 8,
+        borderRadius: 35,
+        backgroundColor: 'rgba(255,255,255,0.70)',
+        borderWidth: 1,
         borderColor: 'rgba(255,255,255,0.50)',
-        borderTopWidth: 1.5,
+        borderTopWidth: 1,
         borderTopColor: 'rgba(255,255,255,0.55)',
         ...Platform.select({
           ios: {
             shadowColor: '#4A5568',
-            shadowOffset: { width: 0, height: 20 },
+            shadowOffset: { width: 0, height: 16 },
             shadowOpacity: 0.12,
-            shadowRadius: 50,
+            shadowRadius: 40,
           },
           android: { elevation: 16 },
           default: {
             shadowColor: '#4A5568',
-            shadowOffset: { width: 0, height: 20 },
+            shadowOffset: { width: 0, height: 16 },
             shadowOpacity: 0.12,
-            shadowRadius: 50,
+            shadowRadius: 40,
           },
         }),
       }
@@ -46,9 +46,9 @@ export default function TabLayout() {
 
   const defaultTabBar: any = {
     height: Platform.select({
-      ios: insets.bottom + 62,
-      android: insets.bottom + 62,
-      default: 70,
+      ios: insets.bottom + 60,
+      android: insets.bottom + 60,
+      default: 68,
     }),
     paddingTop: 8,
     paddingBottom: Platform.select({
@@ -82,11 +82,10 @@ export default function TabLayout() {
         headerShown: false,
         tabBarStyle: isGlass ? glassTabBar : defaultTabBar,
         tabBarActiveTintColor: '#4CAF50',
-        tabBarInactiveTintColor: isGlass ? 'rgba(120,135,155,0.55)' : colors.textTertiary,
+        tabBarInactiveTintColor: isGlass ? 'rgba(130,140,155,0.55)' : colors.textTertiary,
         tabBarLabelStyle: {
           fontSize: 10,
           fontWeight: '700',
-          ...(isGlass ? { letterSpacing: -0.2 } : {}),
         },
       }}
     >
@@ -135,10 +134,11 @@ export default function TabLayout() {
           ),
         }}
       />
+      {/* Hidden tabs - accessible via navigation but not in tab bar */}
       <Tabs.Screen
         name="posts"
         options={{
-          title: t('tab.posts'),
+          href: null,
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="document-text" size={size} color={color} />
           ),
@@ -147,9 +147,9 @@ export default function TabLayout() {
       <Tabs.Screen
         name="games"
         options={{
-          title: t('tab.brainGym'),
+          href: null,
           tabBarIcon: ({ color, size }) => (
-            <MaterialCommunityIcons name="brain" size={size} color={color} />
+            <Ionicons name="game-controller" size={size} color={color} />
           ),
         }}
       />

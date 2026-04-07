@@ -15,7 +15,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
-import { theme } from '../constants/theme';
 import { useAuth, useAlert } from '../template';
 import { useUserProfile } from '../hooks/useUserProfile';
 import { Avatar } from '../components/ui/Avatar';
@@ -38,9 +37,9 @@ export default function EditProfileScreen() {
   const [phone, setPhone] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const glR = isGlass ? 45 : 24;
-  const glRMed = isGlass ? 35 : 24;
-  const glRInput = isGlass ? 18 : 14;
+  const cardR = isGlass ? 40 : 24;
+  const cardRMed = isGlass ? 30 : 24;
+  const inputR = isGlass ? 16 : 14;
 
   useEffect(() => {
     if (profile) {
@@ -92,15 +91,13 @@ export default function EditProfileScreen() {
   const displayName = profile?.full_name || profile?.company_name || user?.email?.split('@')[0] || '';
   const displayInitials = displayName.substring(0, 1).toUpperCase();
 
-  // Input field styles adapt per visual mode
   const inputStyle = [
     s.fieldInput,
     {
       backgroundColor: isDark ? '#1A1F26' : isGlass ? 'rgba(255,255,255,0.35)' : '#F4F6FA',
       color: colors.textPrimary,
       borderColor: isDark ? '#21262D' : isGlass ? 'rgba(200,212,228,0.35)' : '#D8DEE6',
-      borderRadius: glRInput,
-      // Glass mode: subtle inset look with white bottom/right highlight
+      borderRadius: inputR,
       ...(isGlass ? {
         borderTopColor: 'rgba(180,192,210,0.28)',
         borderLeftColor: 'rgba(185,196,214,0.25)',
@@ -115,7 +112,7 @@ export default function EditProfileScreen() {
       <SafeAreaView edges={['top']} style={s.container}>
         {/* Header */}
         <View style={s.header}>
-          <Pressable style={s.backButton} onPress={() => router.back()}>
+          <Pressable style={s.backBtn} onPress={() => router.back()}>
             <Ionicons name="chevron-back" size={24} color={colors.textPrimary} />
           </Pressable>
           <Text style={[s.headerTitle, { color: colors.textPrimary }]}>{t('editProfile.title')}</Text>
@@ -128,34 +125,30 @@ export default function EditProfileScreen() {
         >
           <ScrollView
             style={{ flex: 1 }}
-            contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 110 }}
+            contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 100 }}
             showsVerticalScrollIndicator={false}
           >
             {/* Avatar Section */}
-            <NeuCard style={[s.avatarSection, { borderRadius: glR }]} elevated>
+            <NeuCard style={[s.avatarSection, { borderRadius: cardR }]} elevated>
               {isGlass ? (
                 <View style={s.glassAvatarWrapper}>
                   <View style={s.glassAvatarRing}>
-                    <Avatar initial={displayInitials} color="#4CAF50" size={100} fontSize={38} name={displayName} />
+                    <Avatar initial={displayInitials} color="#4CAF50" size={90} fontSize={34} name={displayName} />
                   </View>
                   <View style={s.onlineDot} />
                 </View>
               ) : (
-                <View style={[s.avatarOuterRing, {
+                <View style={[s.neuAvatarRing, {
                   borderColor: isDark ? '#4CAF5060' : '#4CAF5030',
                   backgroundColor: isDark ? '#4CAF5015' : '#4CAF5008',
                 }]}>
-                  <View style={[s.avatarInnerGlow, {
-                    backgroundColor: isDark ? '#4CAF5020' : '#4CAF500C',
-                  }]}>
-                    <Avatar initial={displayInitials} color="#4CAF50" size={88} fontSize={34} name={displayName} />
-                  </View>
+                  <Avatar initial={displayInitials} color="#4CAF50" size={82} fontSize={32} name={displayName} />
                 </View>
               )}
-              <Text style={[s.emailText, { color: colors.textSecondary }]}>{user?.email}</Text>
+              <Text style={[s.emailText, { color: colors.textSecondary }]} numberOfLines={1}>{user?.email}</Text>
               <View style={[s.roleBadge, {
                 backgroundColor: isDark ? '#1A2A1A' : isGlass ? 'rgba(76,175,80,0.08)' : '#DCF3DD',
-                borderRadius: isGlass ? 20 : 16,
+                borderRadius: isGlass ? 18 : 14,
               }]}>
                 <Text style={s.roleText}>
                   {profile?.role === 'trainer' ? t('profile.trainer') : profile?.role === 'admin' ? 'Admin' : t('profile.company')}
@@ -164,7 +157,7 @@ export default function EditProfileScreen() {
             </NeuCard>
 
             {/* Form Section */}
-            <NeuCard style={[s.formSection, { borderRadius: glRMed }]}>
+            <NeuCard style={[s.formSection, { borderRadius: cardRMed }]}>
               <Text style={[s.sectionLabel, { color: isDark ? '#5A6270' : '#7A8A9C' }]}>{t('editProfile.personalInfo')}</Text>
 
               <View style={s.fieldGroup}>
@@ -209,7 +202,7 @@ export default function EditProfileScreen() {
         {/* Save Button */}
         <View style={[s.saveContainer, { paddingBottom: insets.bottom + 16 }]}>
           <Pressable
-            style={[s.saveButton, { borderRadius: isGlass ? 28 : 22 }, saving && { opacity: 0.6 }]}
+            style={[s.saveBtn, { borderRadius: isGlass ? 24 : 20 }, saving && { opacity: 0.6 }]}
             onPress={handleSave}
             disabled={saving}
           >
@@ -217,13 +210,13 @@ export default function EditProfileScreen() {
               colors={['#4CAF50', '#2E9D3E', '#1B8A2F']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
-              style={[s.saveGradient, { borderRadius: isGlass ? 28 : 22 }]}
+              style={[s.saveGradient, { borderRadius: isGlass ? 24 : 20 }]}
             >
               {saving ? (
                 <ActivityIndicator color="#FFF" size="small" />
               ) : (
                 <>
-                  <Ionicons name="checkmark-circle" size={22} color="#FFF" />
+                  <Ionicons name="checkmark-circle" size={20} color="#FFF" />
                   <Text style={s.saveText}>{t('editProfile.save')}</Text>
                 </>
               )}
@@ -243,60 +236,49 @@ const s = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 12,
   },
-  backButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  backBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   headerTitle: { flex: 1, fontSize: 20, fontWeight: '700', textAlign: 'center' },
   avatarSection: {
     alignItems: 'center',
-    paddingVertical: 28,
+    paddingVertical: 24,
     marginTop: 8,
     marginBottom: 16,
   },
-  avatarOuterRing: {
-    borderWidth: 3.5,
-    borderRadius: 58,
-    padding: 5,
-    marginBottom: 14,
+  neuAvatarRing: {
+    borderWidth: 3,
+    borderRadius: 52,
+    padding: 4,
+    marginBottom: 12,
   },
-  avatarInnerGlow: {
-    borderRadius: 50,
-    padding: 3,
-  },
-  // Glass avatar with white ring + online dot
   glassAvatarWrapper: {
     position: 'relative',
-    marginBottom: 14,
+    marginBottom: 12,
   },
   glassAvatarRing: {
-    borderWidth: 6,
+    borderWidth: 5,
     borderColor: 'rgba(255,255,255,0.60)',
-    borderRadius: 62,
-    padding: 0,
+    borderRadius: 55,
     ...Platform.select({
-      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.15, shadowRadius: 18 },
-      android: { elevation: 8 },
+      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.12, shadowRadius: 14 },
+      android: { elevation: 6 },
       default: {},
     }),
   },
   onlineDot: {
     position: 'absolute',
-    bottom: 4,
-    right: 4,
-    width: 22,
-    height: 22,
-    borderRadius: 11,
+    bottom: 2,
+    right: 2,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
     backgroundColor: '#4ADE80',
     borderWidth: 3,
-    borderColor: '#FFFFFF',
-    ...Platform.select({
-      ios: { shadowColor: '#4ADE80', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.5, shadowRadius: 6 },
-      android: { elevation: 4 },
-      default: {},
-    }),
+    borderColor: '#FFF',
   },
-  emailText: { fontSize: 14, marginBottom: 10 },
+  emailText: { fontSize: 14, marginBottom: 8 },
   roleBadge: {
-    paddingHorizontal: 20,
-    paddingVertical: 7,
+    paddingHorizontal: 18,
+    paddingVertical: 6,
   },
   roleText: { fontSize: 13, fontWeight: '700', color: '#4CAF50' },
   formSection: {
@@ -310,33 +292,33 @@ const s = StyleSheet.create({
     textTransform: 'uppercase',
     marginBottom: 2,
   },
-  fieldGroup: { gap: 7 },
+  fieldGroup: { gap: 6 },
   fieldLabel: { fontSize: 14, fontWeight: '600' },
   fieldInput: {
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 13,
     fontSize: 15,
     borderWidth: 1,
     ...(Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}),
   },
   saveContainer: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
+    paddingHorizontal: 20,
+    paddingTop: 10,
   },
-  saveButton: {
+  saveBtn: {
     overflow: 'hidden',
     ...Platform.select({
-      ios: { shadowColor: '#1B8A2F', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.35, shadowRadius: 18 },
+      ios: { shadowColor: '#1B8A2F', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.3, shadowRadius: 14 },
       android: { elevation: 8 },
-      default: { shadowColor: '#1B8A2F', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.35, shadowRadius: 18 },
+      default: { shadowColor: '#1B8A2F', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.3, shadowRadius: 14 },
     }),
   },
   saveGradient: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 16,
+    paddingVertical: 15,
     gap: 8,
   },
-  saveText: { fontSize: 16, fontWeight: '700', color: '#FFF' },
+  saveText: { fontSize: 15, fontWeight: '700', color: '#FFF' },
 });
