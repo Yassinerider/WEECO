@@ -10,18 +10,17 @@ interface GradientBackgroundProps {
 export function GradientBackground({ children }: GradientBackgroundProps) {
   const { isDark } = useTheme();
 
-  // Light mode: Premium metallic grey gradient (135deg diagonal)
-  // Dark mode: Very dark charcoal
-  const gradientColors: [string, string, string, string] = isDark
-    ? ['#1a1a1a', '#1e1e1e', '#1a1a1a', '#161616']
-    : ['#e0e0e0', '#fcfcfc', '#b0b0b0', '#8a8a8a'];
+  // Light mode: Soft frosty neumorphic gradient
+  // Dark mode: Deep charcoal with subtle variation
+  const gradientColors: [string, string, string] = isDark
+    ? ['#121212', '#141414', '#101010']
+    : ['#E8ECF0', '#E4E8EC', '#DEE2E8'];
 
   return (
     <LinearGradient
       colors={gradientColors}
-      locations={[0, 0.25, 0.5, 1]}
       start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
+      end={{ x: 0.3, y: 1 }}
       style={styles.gradient}
     >
       {children}

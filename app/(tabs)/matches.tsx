@@ -58,12 +58,12 @@ export default function MatchesScreen() {
         </ScrollView>
       </View>
 
-      <View style={[styles.divider, { marginHorizontal: responsive.horizontalPadding, backgroundColor: colors.border }]} />
+      <View style={[styles.divider, { marginHorizontal: responsive.horizontalPadding, backgroundColor: colors.borderLight }]} />
 
       <Text style={[styles.sectionLabel2, { paddingHorizontal: responsive.horizontalPadding, color: colors.textTertiary }]}>{t('matches.conversations')}</Text>
       <ScrollView style={styles.chatList} contentContainerStyle={{ paddingBottom: insets.bottom + 16, paddingHorizontal: responsive.horizontalPadding }} showsVerticalScrollIndicator={false}>
         {matches.map((match) => (
-          <Pressable key={match.id} style={[styles.chatItem, { borderBottomColor: colors.borderLight }]} onPress={() => handleOpenChat(match.id)}>
+          <Pressable key={match.id} style={[styles.chatItem, { borderBottomColor: colors.borderLight, backgroundColor: colors.surface, ...shadows.neumorphic, marginBottom: 10, borderRadius: 18, paddingHorizontal: 14, borderBottomWidth: 0 }]} onPress={() => handleOpenChat(match.id)}>
             <Avatar initial={match.trainerInitial} color={match.trainerAvatarColor} size={52} fontSize={20} name={match.trainerName} photoUrl={match.trainerPhotoUrl} localAvatar={match.trainerLocalAvatar} />
             <View style={styles.chatInfo}>
               <View style={styles.chatInfoTop}>
@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
   newMatchName: { fontSize: 12, fontWeight: '600', marginTop: 6, textAlign: 'center' },
   divider: { height: 1, marginHorizontal: 20, marginTop: 16 },
   chatList: { flex: 1 },
-  chatItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, borderBottomWidth: 1, gap: 14 },
+  chatItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, gap: 14 },
   chatInfo: { flex: 1 },
   chatInfoTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   chatName: { fontSize: 16, fontWeight: '600' },

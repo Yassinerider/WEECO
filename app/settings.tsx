@@ -24,7 +24,7 @@ export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { showAlert } = useAlert();
-  const { isDark, toggleTheme, colors } = useTheme();
+  const { isDark, toggleTheme, colors, shadows } = useTheme();
   const { t, language, setLanguage, allLanguages, languageLabel } = useLanguage();
 
   const [langModalVisible, setLangModalVisible] = useState(false);
@@ -44,20 +44,21 @@ export default function SettingsScreen() {
     <GradientBackground>
     <SafeAreaView edges={['top']} style={styles.container}>
       <WeecoLabBanner />
-      <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
+      {/* Header */}
+      <View style={[styles.header, { backgroundColor: 'transparent' }]}>
         <Pressable style={styles.backButton} onPress={() => router.back()}>
           <Ionicons name="chevron-back" size={24} color={colors.textPrimary} />
         </Pressable>
         <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>{t('settings.title')}</Text>
-        <View style={{ width: 40 }} />
+        <View style={{ width: 44 }} />
       </View>
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + 24 }} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + 24, paddingHorizontal: 16 }} showsVerticalScrollIndicator={false}>
         {/* Account Section */}
         <Text style={[styles.sectionTitle, { color: colors.textTertiary }]}>{t('settings.account')}</Text>
-        <View style={[styles.section, { backgroundColor: colors.surface, ...shadows }]}>
+        <View style={[styles.section, { backgroundColor: colors.surface, ...shadows.neumorphic }]}>
           <Pressable style={[styles.settingItem, { borderBottomColor: colors.borderLight }]} onPress={() => showAlert(t('settings.email'), 'Coming soon.')}>
-            <View style={[styles.iconBg, { backgroundColor: colors.backgroundTertiary }]}>
+            <View style={[styles.iconBg, { backgroundColor: isDark ? '#1A2A1A' : '#E8F5E9' }]}>
               <Ionicons name="mail" size={20} color={theme.primary} />
             </View>
             <View style={styles.settingInfo}>
@@ -66,7 +67,7 @@ export default function SettingsScreen() {
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.textTertiary} />
           </Pressable>
-          <Pressable style={[styles.settingItem, { borderBottomColor: colors.borderLight }]} onPress={() => showAlert(t('settings.password'), 'Coming soon.')}>
+          <Pressable style={styles.settingItem} onPress={() => showAlert(t('settings.password'), 'Coming soon.')}>
             <View style={[styles.iconBg, { backgroundColor: isDark ? '#2A1F00' : '#FFF7ED' }]}>
               <Ionicons name="lock-closed" size={20} color={theme.accent} />
             </View>
@@ -80,9 +81,9 @@ export default function SettingsScreen() {
 
         {/* Appearance Section */}
         <Text style={[styles.sectionTitle, { color: colors.textTertiary }]}>{t('settings.appearance')}</Text>
-        <View style={[styles.section, { backgroundColor: colors.surface, ...shadows }]}>
+        <View style={[styles.section, { backgroundColor: colors.surface, ...shadows.neumorphic }]}>
           <View style={[styles.settingItem, { borderBottomColor: colors.borderLight }]}>
-            <View style={[styles.iconBg, { backgroundColor: isDark ? '#1A1030' : '#F5F3FF' }]}>
+            <View style={[styles.iconBg, { backgroundColor: isDark ? '#1A1030' : '#F0ECF8' }]}>
               <Ionicons name="moon" size={20} color="#7C3AED" />
             </View>
             <View style={styles.settingInfo}>
@@ -97,8 +98,8 @@ export default function SettingsScreen() {
               ios_backgroundColor={colors.border}
             />
           </View>
-          <Pressable style={[styles.settingItem, { borderBottomColor: colors.borderLight }]} onPress={() => setLangModalVisible(true)}>
-            <View style={[styles.iconBg, { backgroundColor: isDark ? '#0A1A2A' : '#EFF6FF' }]}>
+          <Pressable style={styles.settingItem} onPress={() => setLangModalVisible(true)}>
+            <View style={[styles.iconBg, { backgroundColor: isDark ? '#0A1A2A' : '#EBF2FF' }]}>
               <Ionicons name="language" size={20} color={theme.secondary} />
             </View>
             <View style={styles.settingInfo}>
@@ -111,9 +112,9 @@ export default function SettingsScreen() {
 
         {/* About Section */}
         <Text style={[styles.sectionTitle, { color: colors.textTertiary }]}>{t('settings.about')}</Text>
-        <View style={[styles.section, { backgroundColor: colors.surface, ...shadows }]}>
+        <View style={[styles.section, { backgroundColor: colors.surface, ...shadows.neumorphic }]}>
           <View style={[styles.settingItem, { borderBottomColor: colors.borderLight }]}>
-            <View style={[styles.iconBg, { backgroundColor: colors.backgroundTertiary }]}>
+            <View style={[styles.iconBg, { backgroundColor: isDark ? '#1A2A1A' : '#E8F5E9' }]}>
               <Ionicons name="information-circle" size={20} color={theme.primary} />
             </View>
             <View style={styles.settingInfo}>
@@ -121,7 +122,7 @@ export default function SettingsScreen() {
               <Text style={[styles.settingValue, { color: colors.textTertiary }]}>WEECO LAB v1.0.0</Text>
             </View>
           </View>
-          <Pressable style={[styles.settingItem, { borderBottomColor: colors.borderLight }]} onPress={() => showAlert(t('settings.licenses'), 'Coming soon.')}>
+          <Pressable style={styles.settingItem} onPress={() => showAlert(t('settings.licenses'), 'Coming soon.')}>
             <View style={[styles.iconBg, { backgroundColor: isDark ? '#2A2200' : '#FFFBEB' }]}>
               <Ionicons name="document-text" size={20} color={theme.gold} />
             </View>
@@ -137,10 +138,10 @@ export default function SettingsScreen() {
       {/* Language Selection Modal */}
       <Modal visible={langModalVisible} animationType="slide" transparent>
         <View style={modalStyles.overlay}>
-          <View style={[modalStyles.container, { backgroundColor: colors.surface }]}>
+          <View style={[modalStyles.container, { backgroundColor: colors.surface, ...shadows.modal }]}>
             <View style={[modalStyles.header, { borderBottomColor: colors.borderLight }]}>
               <Text style={[modalStyles.title, { color: colors.textPrimary }]}>{t('settings.selectLanguage')}</Text>
-              <Pressable onPress={() => setLangModalVisible(false)} style={[modalStyles.closeBtn, { backgroundColor: colors.backgroundTertiary }]}>
+              <Pressable onPress={() => setLangModalVisible(false)} style={[modalStyles.closeBtn, { backgroundColor: colors.surfaceTinted }]}>
                 <Ionicons name="close" size={24} color={colors.textPrimary} />
               </Pressable>
             </View>
@@ -150,7 +151,7 @@ export default function SettingsScreen() {
                   key={lang.code}
                   style={[
                     modalStyles.langOption,
-                    { backgroundColor: colors.backgroundTertiary, borderColor: language === lang.code ? theme.primary : colors.border },
+                    { backgroundColor: colors.surfaceTinted, borderColor: language === lang.code ? theme.primary : colors.border },
                     language === lang.code && { borderWidth: 2 },
                   ]}
                   onPress={() => handleSelectLanguage(lang.code)}
@@ -170,21 +171,25 @@ export default function SettingsScreen() {
   );
 }
 
-const shadows = Platform.select({
-  ios: { shadowColor: '#1A3320', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 8 },
-  android: { elevation: 3 },
-  default: {},
-}) || {};
-
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingVertical: 10, borderBottomWidth: 1 },
+  header: {
+    flexDirection: 'row', alignItems: 'center',
+    paddingHorizontal: 8, paddingVertical: 10,
+  },
   backButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { flex: 1, fontSize: 17, fontWeight: '600', textAlign: 'center' },
-  sectionTitle: { fontSize: 12, fontWeight: '700', letterSpacing: 1, paddingHorizontal: 20, marginTop: 24, marginBottom: 8 },
-  section: { marginHorizontal: 16, borderRadius: 16, overflow: 'hidden' },
-  settingItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 16, borderBottomWidth: 1, gap: 12 },
-  iconBg: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { flex: 1, fontSize: 18, fontWeight: '700', textAlign: 'center' },
+  sectionTitle: {
+    fontSize: 12, fontWeight: '700', letterSpacing: 1,
+    paddingHorizontal: 4, marginTop: 24, marginBottom: 10,
+  },
+  section: { borderRadius: 20, overflow: 'hidden' },
+  settingItem: {
+    flexDirection: 'row', alignItems: 'center',
+    paddingVertical: 14, paddingHorizontal: 16, borderBottomWidth: 1,
+    borderBottomColor: 'transparent', gap: 12,
+  },
+  iconBg: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   settingInfo: { flex: 1 },
   settingLabel: { fontSize: 15, fontWeight: '600' },
   settingValue: { fontSize: 12, marginTop: 1 },
@@ -192,10 +197,16 @@ const styles = StyleSheet.create({
 
 const modalStyles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
-  container: { borderTopLeftRadius: 24, borderTopRightRadius: 24 },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 20, paddingBottom: 12, borderBottomWidth: 1 },
+  container: { borderTopLeftRadius: 28, borderTopRightRadius: 28 },
+  header: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingHorizontal: 20, paddingTop: 20, paddingBottom: 12, borderBottomWidth: 1,
+  },
   title: { fontSize: 18, fontWeight: '700' },
   closeBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  langOption: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 16, paddingHorizontal: 20, borderRadius: 14, borderWidth: 1.5 },
+  langOption: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingVertical: 16, paddingHorizontal: 20, borderRadius: 16, borderWidth: 1.5,
+  },
   langText: { fontSize: 16, fontWeight: '600' },
 });

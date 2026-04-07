@@ -28,7 +28,7 @@ const ARTICLE_CATEGORIES = ['Tous', 'Leadership', 'Communication', 'Marketing di
 
 function ArticleCard({ article, onLike, onPress, colors, shadows }: { article: Article; onLike: () => void; onPress: () => void; colors: any; shadows: any }) {
   return (
-    <Pressable style={[styles.articleCard, { backgroundColor: colors.surface, borderColor: colors.border, ...shadows.card }]} onPress={onPress}>
+    <Pressable style={[styles.articleCard, { backgroundColor: colors.surface, ...shadows.neumorphic }]} onPress={onPress}>
       <Image source={{ uri: article.coverImage }} style={styles.articleCover} contentFit="cover" transition={200} />
       <View style={styles.articleContent}>
         <View style={styles.articleMeta}>
@@ -89,7 +89,7 @@ export default function PostsScreen() {
       <View style={styles.filterBar}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterScroll}>
           {ARTICLE_CATEGORIES.map((cat) => (
-            <Pressable key={cat} style={[styles.filterChip, { backgroundColor: colors.surface, borderColor: colors.border }, selectedCategory === cat && styles.filterChipActive]} onPress={() => setSelectedCategory(cat)}>
+            <Pressable key={cat} style={[styles.filterChip, { backgroundColor: colors.surface }, selectedCategory === cat && styles.filterChipActive]} onPress={() => setSelectedCategory(cat)}>
               <Text style={[styles.filterChipText, { color: colors.textSecondary }, selectedCategory === cat && styles.filterChipTextActive]}>{cat}</Text>
             </Pressable>
           ))}
@@ -125,11 +125,11 @@ const styles = StyleSheet.create({
   // Corrected: filterBar: { height: 48, marginBottom: 4 }, // Assuming this was meant to be a `filterBar` style
   filterBar: { height: 48, marginBottom: 4 },
   filterScroll: { paddingHorizontal: 16, gap: 8, alignItems: 'center' },
-  filterChip: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, borderWidth: 1 },
+  filterChip: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20 },
   filterChipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
   filterChipText: { fontSize: 13, fontWeight: '600' },
   filterChipTextActive: { color: '#FFFFFF' },
-  articleCard: { borderRadius: 16, overflow: 'hidden', borderWidth: 1 },
+  articleCard: { borderRadius: 22, overflow: 'hidden' },
   articleCover: { width: '100%', height: 180 },
   articleContent: { padding: 16 },
   articleMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },

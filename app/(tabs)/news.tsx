@@ -52,17 +52,17 @@ export default function NewsScreen() {
           </View>
 
           <View style={[styles.statsRow, { paddingHorizontal: responsive.horizontalPadding }]}>
-            <View style={[styles.statCard, { backgroundColor: colors.surface, borderColor: colors.border, ...shadows.card }]}>
+            <View style={[styles.statCard, { backgroundColor: colors.surface, ...shadows.neumorphic }]}>
               <MaterialIcons name="school" size={22} color={theme.primary} />
               <Text style={[styles.statValue, { color: theme.primary }]}>{dashboardStats.formations}</Text>
               <Text style={[styles.statLabel, { color: colors.textSecondary }]}>{t('profile.formations')}</Text>
             </View>
-            <View style={[styles.statCard, { backgroundColor: colors.surface, borderColor: colors.border, ...shadows.card }]}>
+            <View style={[styles.statCard, { backgroundColor: colors.surface, ...shadows.neumorphic }]}>
               <Ionicons name="heart" size={22} color={theme.accent} />
               <Text style={[styles.statValue, { color: theme.accent }]}>{matches.length}</Text>
               <Text style={[styles.statLabel, { color: colors.textSecondary }]}>{t('profile.matches')}</Text>
             </View>
-            <View style={[styles.statCard, { backgroundColor: colors.surface, borderColor: colors.border, ...shadows.card }]}>
+            <View style={[styles.statCard, { backgroundColor: colors.surface, ...shadows.neumorphic }]}>
               <Ionicons name="star" size={22} color={theme.gold} />
               <Text style={[styles.statValue, { color: theme.gold }]}>{points}</Text>
               <Text style={[styles.statLabel, { color: colors.textSecondary }]}>{t('profile.points')}</Text>
@@ -85,7 +85,7 @@ export default function NewsScreen() {
             {recentTrainings.slice(0, 3).map((training) => {
               const statusConfig = config.trainingStatuses[training.status];
               return (
-                <View key={training.id} style={[styles.trainingCard, { backgroundColor: colors.surface, borderColor: colors.border, ...shadows.card }]}>
+                <View key={training.id} style={[styles.trainingCard, { backgroundColor: colors.surface, ...shadows.neumorphic }]}>
                   <Avatar initial={training.trainerInitial} color={training.trainerAvatarColor} size={44} fontSize={18} name={training.trainerName} />
                   <View style={styles.trainingInfo}>
                     <Text style={[styles.trainingTitle, { color: colors.textPrimary }]} numberOfLines={1}>{training.title}</Text>
@@ -102,7 +102,7 @@ export default function NewsScreen() {
           <View style={[styles.section, { paddingHorizontal: responsive.horizontalPadding }]}>
             <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>{t('news.latestNews')}</Text>
             {NEWS_ITEMS.map((item) => (
-              <Pressable key={item.id} style={[styles.newsCard, { backgroundColor: colors.surface, borderColor: colors.border, ...shadows.card }]}>
+              <Pressable key={item.id} style={[styles.newsCard, { backgroundColor: colors.surface, ...shadows.neumorphic }]}>
                 <View style={[styles.newsIconBg, { backgroundColor: item.color + '15' }]}>
                   <Ionicons name={item.icon} size={22} color={item.color} />
                 </View>
@@ -125,10 +125,10 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingTop: 8, paddingBottom: 12 },
   headerTitle: { fontSize: 28, fontWeight: '700' },
-  notifButton: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 1, position: 'relative' },
+  notifButton: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', position: 'relative' },
   notifDot: { position: 'absolute', top: 10, right: 12, width: 8, height: 8, borderRadius: 4, backgroundColor: theme.error, borderWidth: 1.5 },
   statsRow: { flexDirection: 'row', gap: 10, marginBottom: 16 },
-  statCard: { flex: 1, borderRadius: 14, padding: 14, alignItems: 'center', gap: 6, borderWidth: 1 },
+  statCard: { flex: 1, borderRadius: 20, padding: 14, alignItems: 'center', gap: 6 },
   statValue: { fontSize: 22, fontWeight: '700' },
   statLabel: { fontSize: 11, fontWeight: '500' },
   matchesBanner: { marginBottom: 20, borderRadius: 16, overflow: 'hidden' },
@@ -137,13 +137,13 @@ const styles = StyleSheet.create({
   matchesBannerSub: { fontSize: 12, color: 'rgba(255,255,255,0.7)', marginTop: 2 },
   section: { marginBottom: 20 },
   sectionTitle: { fontSize: 18, fontWeight: '700', marginBottom: 12 },
-  trainingCard: { flexDirection: 'row', alignItems: 'center', borderRadius: 14, padding: 14, marginBottom: 10, gap: 12, borderWidth: 1 },
+  trainingCard: { flexDirection: 'row', alignItems: 'center', borderRadius: 20, padding: 14, marginBottom: 10, gap: 12 },
   trainingInfo: { flex: 1 },
   trainingTitle: { fontSize: 14, fontWeight: '600' },
   trainingTrainer: { fontSize: 12, marginTop: 2 },
   statusBadge: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 },
   statusText: { fontSize: 11, fontWeight: '700' },
-  newsCard: { flexDirection: 'row', borderRadius: 14, padding: 16, marginBottom: 10, gap: 14, borderWidth: 1 },
+  newsCard: { flexDirection: 'row', borderRadius: 20, padding: 16, marginBottom: 10, gap: 14 },
   newsIconBg: { width: 48, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   newsContent: { flex: 1 },
   newsTitle: { fontSize: 15, fontWeight: '700', marginBottom: 4 },

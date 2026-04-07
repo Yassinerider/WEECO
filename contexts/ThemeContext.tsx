@@ -3,49 +3,51 @@ import { Platform } from 'react-native';
 
 export type ThemeMode = 'light' | 'dark';
 
-// Light theme palette - Metallic Grey premium style
+// Light theme palette - Neumorphic / Glassmorphism - Soft frosty white
 const lightColors = {
-  background: '#C0C0C0',
-  backgroundSecondary: '#B8B8B8',
-  backgroundTertiary: '#ABABAB',
-  surface: '#D8D8D8',
-  surfaceElevated: '#E8E8E8',
-  surfaceTinted: '#CDCDCD',
-  textPrimary: '#1A1A1A',
-  textSecondary: '#4A4A4A',
-  textTertiary: '#7A7A7A',
+  background: '#E8ECF0',
+  backgroundSecondary: '#E0E5EA',
+  backgroundTertiary: '#D8DDE2',
+  surface: '#F0F4F8',
+  surfaceElevated: '#FFFFFF',
+  surfaceTinted: '#E4E9EE',
+  textPrimary: '#1A2332',
+  textSecondary: '#5A6A7A',
+  textTertiary: '#8A96A4',
   textInverse: '#FFFFFF',
-  border: '#A0A0A0',
-  borderLight: '#C0C0C0',
-  card: '#D8D8D8',
-  cardElevated: '#E0E0E0',
-  tabBar: '#D0D0D0',
-  tabBarBorder: '#A0A0A0',
-  inputBg: '#C8C8C8',
-  // Metallic gradient for cards/containers
-  metallicGradient: ['#e0e0e0', '#fcfcfc', '#b0b0b0', '#8a8a8a'] as string[],
+  border: '#D0D8E0',
+  borderLight: '#E0E6EC',
+  card: '#F0F4F8',
+  cardElevated: '#FFFFFF',
+  tabBar: '#E8ECF0',
+  tabBarBorder: '#D0D8E0',
+  inputBg: '#E4E9EE',
+  // Neumorphic shadow colors
+  shadowLight: '#FFFFFF',
+  shadowDark: '#B8C0CC',
 };
 
-// Dark theme palette - Charcoal with medium-dark cards
+// Dark theme palette - Deep charcoal with lifted cards
 const darkColors = {
-  background: '#1a1a1a',
-  backgroundSecondary: '#222222',
-  backgroundTertiary: '#2a2a2a',
-  surface: '#333333',
-  surfaceElevated: '#3a3a3a',
-  surfaceTinted: '#383838',
-  textPrimary: '#F0F0F0',
-  textSecondary: '#A8A8A8',
-  textTertiary: '#707070',
-  textInverse: '#1a1a1a',
-  border: '#444444',
-  borderLight: '#3a3a3a',
-  card: '#333333',
-  cardElevated: '#3a3a3a',
-  tabBar: '#1e1e1e',
-  tabBarBorder: '#333333',
-  inputBg: '#3a3a3a',
-  metallicGradient: ['#1a1a1a', '#222222', '#1a1a1a', '#161616'] as string[],
+  background: '#121212',
+  backgroundSecondary: '#161616',
+  backgroundTertiary: '#1A1A1A',
+  surface: '#1E1E1E',
+  surfaceElevated: '#262626',
+  surfaceTinted: '#222222',
+  textPrimary: '#F0F2F5',
+  textSecondary: '#A0A8B4',
+  textTertiary: '#606870',
+  textInverse: '#121212',
+  border: '#2A2E32',
+  borderLight: '#252830',
+  card: '#1E1E1E',
+  cardElevated: '#262626',
+  tabBar: '#141414',
+  tabBarBorder: '#1E1E1E',
+  inputBg: '#262626',
+  shadowLight: '#262626',
+  shadowDark: '#000000',
 };
 
 export type ThemeColors = typeof lightColors;
@@ -60,6 +62,8 @@ interface ThemeContextType {
     card: any;
     cardElevated: any;
     modal: any;
+    neumorphic: any;
+    neumorphicInset: any;
   };
 }
 
@@ -73,19 +77,81 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const shadows = useMemo(() => ({
     card: Platform.select({
-      ios: { shadowColor: isDark ? '#000' : '#1A3320', shadowOffset: { width: 0, height: 2 }, shadowOpacity: isDark ? 0.3 : 0.08, shadowRadius: 8 },
-      android: { elevation: isDark ? 4 : 3 },
-      default: { shadowColor: isDark ? '#000' : '#1A3320', shadowOffset: { width: 0, height: 2 }, shadowOpacity: isDark ? 0.3 : 0.08, shadowRadius: 8 },
+      ios: {
+        shadowColor: isDark ? '#000' : '#B8C0CC',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: isDark ? 0.4 : 0.25,
+        shadowRadius: 12,
+      },
+      android: { elevation: isDark ? 6 : 4 },
+      default: {
+        shadowColor: isDark ? '#000' : '#B8C0CC',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: isDark ? 0.4 : 0.25,
+        shadowRadius: 12,
+      },
     }),
     cardElevated: Platform.select({
-      ios: { shadowColor: isDark ? '#000' : '#1A3320', shadowOffset: { width: 0, height: 4 }, shadowOpacity: isDark ? 0.4 : 0.12, shadowRadius: 16 },
-      android: { elevation: isDark ? 8 : 6 },
-      default: { shadowColor: isDark ? '#000' : '#1A3320', shadowOffset: { width: 0, height: 4 }, shadowOpacity: isDark ? 0.4 : 0.12, shadowRadius: 16 },
+      ios: {
+        shadowColor: isDark ? '#000' : '#A0A8B8',
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: isDark ? 0.5 : 0.3,
+        shadowRadius: 20,
+      },
+      android: { elevation: isDark ? 10 : 8 },
+      default: {
+        shadowColor: isDark ? '#000' : '#A0A8B8',
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: isDark ? 0.5 : 0.3,
+        shadowRadius: 20,
+      },
     }),
     modal: Platform.select({
-      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: isDark ? 0.5 : 0.25, shadowRadius: 24 },
-      android: { elevation: 16 },
-      default: { shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: isDark ? 0.5 : 0.25, shadowRadius: 24 },
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 10 },
+        shadowOpacity: isDark ? 0.6 : 0.3,
+        shadowRadius: 30,
+      },
+      android: { elevation: 20 },
+      default: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 10 },
+        shadowOpacity: isDark ? 0.6 : 0.3,
+        shadowRadius: 30,
+      },
+    }),
+    // Neumorphic raised shadow (convex look)
+    neumorphic: Platform.select({
+      ios: {
+        shadowColor: isDark ? '#000' : '#B0B8C4',
+        shadowOffset: { width: 4, height: 4 },
+        shadowOpacity: isDark ? 0.5 : 0.35,
+        shadowRadius: 10,
+      },
+      android: { elevation: isDark ? 8 : 6 },
+      default: {
+        shadowColor: isDark ? '#000' : '#B0B8C4',
+        shadowOffset: { width: 4, height: 4 },
+        shadowOpacity: isDark ? 0.5 : 0.35,
+        shadowRadius: 10,
+      },
+    }),
+    // Neumorphic inset shadow (for inputs)
+    neumorphicInset: Platform.select({
+      ios: {
+        shadowColor: isDark ? '#000' : '#B8C0CC',
+        shadowOffset: { width: 2, height: 2 },
+        shadowOpacity: isDark ? 0.3 : 0.15,
+        shadowRadius: 4,
+      },
+      android: { elevation: 1 },
+      default: {
+        shadowColor: isDark ? '#000' : '#B8C0CC',
+        shadowOffset: { width: 2, height: 2 },
+        shadowOpacity: isDark ? 0.3 : 0.15,
+        shadowRadius: 4,
+      },
     }),
   }), [isDark]);
 

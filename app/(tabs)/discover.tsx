@@ -233,7 +233,7 @@ export default function DiscoverScreen() {
       <View style={styles.filterContainer}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.filterScroll, { paddingHorizontal: responsive.horizontalPadding }]}>
           {config.categories.map((cat) => (
-            <Pressable key={cat} style={[styles.filterChip, { backgroundColor: colors.surface, borderColor: colors.border }, selectedCategory === cat && styles.filterChipActive]} onPress={() => setSelectedCategory(cat)}>
+            <Pressable key={cat} style={[styles.filterChip, { backgroundColor: colors.surface }, selectedCategory === cat && styles.filterChipActive]} onPress={() => setSelectedCategory(cat)}>
               <Text style={[styles.filterChipText, { color: colors.textSecondary }, selectedCategory === cat && styles.filterChipTextActive]}>{cat}</Text>
             </Pressable>
           ))}
@@ -305,7 +305,7 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   filterContainer: { height: 44 },
   filterScroll: { paddingHorizontal: 16, gap: 8, alignItems: 'center' },
-  filterChip: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, borderWidth: 1.5 },
+  filterChip: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20 },
   filterChipActive: { backgroundColor: theme.primary, borderColor: theme.primary },
   filterChipText: { fontSize: 13, fontWeight: '600' },
   filterChipTextActive: { color: '#FFFFFF' },
@@ -343,13 +343,13 @@ const styles = StyleSheet.create({
 const cardStyles = StyleSheet.create({
   card: {
     position: 'absolute',
-    borderRadius: 22,
+    borderRadius: 24,
     overflow: 'hidden',
     backgroundColor: '#1A1D1B',
     ...Platform.select({
-      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.2, shadowRadius: 16 },
-      android: { elevation: 8 },
-      default: { shadowColor: '#000', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.2, shadowRadius: 16 },
+      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.3, shadowRadius: 20 },
+      android: { elevation: 10 },
+      default: { shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.3, shadowRadius: 20 },
     }),
   },
   cardFullImage: {

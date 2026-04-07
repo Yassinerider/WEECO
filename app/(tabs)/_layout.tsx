@@ -8,7 +8,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
-  const { colors, isDark, shadows } = useTheme();
+  const { colors, isDark } = useTheme();
   const { t } = useLanguage();
 
   return (
@@ -27,13 +27,22 @@ export default function TabLayout() {
             android: insets.bottom + 8,
             default: 8,
           }),
-          backgroundColor: colors.tabBar,
-          borderTopWidth: 1,
-          borderTopColor: colors.tabBarBorder,
+          backgroundColor: isDark ? '#141414' : '#E8ECF0',
+          borderTopWidth: 0,
           ...Platform.select({
-            ios: { shadowColor: isDark ? '#000' : '#1A3320', shadowOffset: { width: 0, height: -2 }, shadowOpacity: isDark ? 0.3 : 0.08, shadowRadius: 8 },
-            android: { elevation: 8 },
-            default: { shadowColor: isDark ? '#000' : '#1A3320', shadowOffset: { width: 0, height: -2 }, shadowOpacity: isDark ? 0.3 : 0.08, shadowRadius: 8 },
+            ios: {
+              shadowColor: isDark ? '#000' : '#B0B8C4',
+              shadowOffset: { width: 0, height: -4 },
+              shadowOpacity: isDark ? 0.4 : 0.15,
+              shadowRadius: 12,
+            },
+            android: { elevation: 12 },
+            default: {
+              shadowColor: isDark ? '#000' : '#B0B8C4',
+              shadowOffset: { width: 0, height: -4 },
+              shadowOpacity: isDark ? 0.4 : 0.15,
+              shadowRadius: 12,
+            },
           }),
         },
         tabBarActiveTintColor: theme.primary,
