@@ -10,7 +10,7 @@ import {
   Modal,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { theme } from '../constants/theme';
@@ -24,7 +24,7 @@ export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { showAlert } = useAlert();
-  const { isDark, toggleTheme, colors, isGlass, visualStyle, toggleVisualStyle } = useTheme();
+  const { isDark, toggleTheme, colors } = useTheme();
   const { t, language, setLanguage, allLanguages, languageLabel } = useLanguage();
 
   const [langModalVisible, setLangModalVisible] = useState(false);
@@ -32,11 +32,6 @@ export default function SettingsScreen() {
   const handleToggleDark = () => {
     if (Platform.OS !== 'web') Haptics.selectionAsync();
     toggleTheme();
-  };
-
-  const handleToggleStyle = () => {
-    if (Platform.OS !== 'web') Haptics.selectionAsync();
-    toggleVisualStyle();
   };
 
   const handleSelectLanguage = (lang: Language) => {
@@ -69,7 +64,7 @@ export default function SettingsScreen() {
             ]}
             onPress={() => showAlert(t('settings.email'), 'Coming soon.')}
           >
-            <View style={[s.iconBg, { backgroundColor: isDark ? '#122212' : isGlass ? 'rgba(76,175,80,0.12)' : '#DCF3DD' }]}>
+            <View style={[s.iconBg, { backgroundColor: isDark ? '#122212' : '#DCF3DD' }]}>
               <Ionicons name="mail" size={19} color="#4CAF50" />
             </View>
             <View style={s.settingInfo}>
@@ -86,7 +81,7 @@ export default function SettingsScreen() {
             ]}
             onPress={() => showAlert(t('settings.password'), 'Coming soon.')}
           >
-            <View style={[s.iconBg, { backgroundColor: isDark ? '#2A1A00' : isGlass ? 'rgba(245,166,35,0.12)' : '#FFE8BE' }]}>
+            <View style={[s.iconBg, { backgroundColor: isDark ? '#2A1A00' : '#FFE8BE' }]}>
               <Ionicons name="lock-closed" size={19} color="#F5A623" />
             </View>
             <View style={s.settingInfo}>
@@ -100,9 +95,8 @@ export default function SettingsScreen() {
         {/* Appearance Section */}
         <Text style={[s.sectionTitle, { color: isDark ? '#5A6270' : '#7A8A9C' }]}>{t('settings.appearance')}</Text>
         <NeuCard style={s.section}>
-          {/* Dark Mode Toggle */}
           <View style={[s.settingItem, { borderBottomColor: isDark ? colors.borderLight : 'rgba(190,200,215,0.25)' }]}>
-            <View style={[s.iconBg, { backgroundColor: isDark ? '#18102C' : isGlass ? 'rgba(124,58,237,0.10)' : '#E4DCF6' }]}>
+            <View style={[s.iconBg, { backgroundColor: isDark ? '#18102C' : '#E4DCF6' }]}>
               <Ionicons name="moon" size={19} color="#7C3AED" />
             </View>
             <View style={s.settingInfo}>
@@ -117,29 +111,6 @@ export default function SettingsScreen() {
               ios_backgroundColor="#B8C2CC"
             />
           </View>
-
-          {/* Visual Style Toggle */}
-          <View style={[s.settingItem, { borderBottomColor: isDark ? colors.borderLight : 'rgba(190,200,215,0.25)' }]}>
-            <View style={[s.iconBg, { backgroundColor: isDark ? '#0C1828' : isGlass ? 'rgba(59,130,246,0.10)' : '#D6E6FA' }]}>
-              <MaterialCommunityIcons name="blur" size={19} color="#3B82F6" />
-            </View>
-            <View style={s.settingInfo}>
-              <Text style={[s.settingLabel, { color: colors.textPrimary }]}>{t('settings.visualStyle')}</Text>
-              <Text style={[s.settingValue, { color: colors.textTertiary }]}>
-                {isGlass ? t('settings.glass') : t('settings.neumorphic')}
-              </Text>
-            </View>
-            <Switch
-              value={isGlass}
-              onValueChange={handleToggleStyle}
-              trackColor={{ false: '#B8C2CC', true: '#3B82F6' }}
-              thumbColor="#FFFFFF"
-              ios_backgroundColor="#B8C2CC"
-              disabled={isDark}
-            />
-          </View>
-
-          {/* Language */}
           <Pressable
             style={({ pressed }) => [
               s.settingItem,
@@ -148,7 +119,7 @@ export default function SettingsScreen() {
             ]}
             onPress={() => setLangModalVisible(true)}
           >
-            <View style={[s.iconBg, { backgroundColor: isDark ? '#0C1828' : isGlass ? 'rgba(59,130,246,0.10)' : '#D6E6FA' }]}>
+            <View style={[s.iconBg, { backgroundColor: isDark ? '#0C1828' : '#D6E6FA' }]}>
               <Ionicons name="language" size={19} color={theme.secondary} />
             </View>
             <View style={s.settingInfo}>
@@ -159,18 +130,11 @@ export default function SettingsScreen() {
           </Pressable>
         </NeuCard>
 
-        {isDark ? (
-          <View style={s.styleNote}>
-            <Ionicons name="information-circle-outline" size={15} color={colors.textTertiary} />
-            <Text style={[s.styleNoteText, { color: colors.textTertiary }]}>{t('settings.glassDarkNote')}</Text>
-          </View>
-        ) : null}
-
         {/* About Section */}
         <Text style={[s.sectionTitle, { color: isDark ? '#5A6270' : '#7A8A9C' }]}>{t('settings.about')}</Text>
         <NeuCard style={s.section}>
           <View style={[s.settingItem, { borderBottomColor: isDark ? colors.borderLight : 'rgba(190,200,215,0.25)' }]}>
-            <View style={[s.iconBg, { backgroundColor: isDark ? '#122212' : isGlass ? 'rgba(76,175,80,0.12)' : '#DCF3DD' }]}>
+            <View style={[s.iconBg, { backgroundColor: isDark ? '#122212' : '#DCF3DD' }]}>
               <Ionicons name="information-circle" size={19} color="#4CAF50" />
             </View>
             <View style={s.settingInfo}>
@@ -186,7 +150,7 @@ export default function SettingsScreen() {
             ]}
             onPress={() => showAlert(t('settings.licenses'), 'Coming soon.')}
           >
-            <View style={[s.iconBg, { backgroundColor: isDark ? '#2A1A00' : isGlass ? 'rgba(245,166,35,0.12)' : '#FFE8BE' }]}>
+            <View style={[s.iconBg, { backgroundColor: isDark ? '#2A1A00' : '#FFE8BE' }]}>
               <Ionicons name="document-text" size={19} color="#F5A623" />
             </View>
             <View style={s.settingInfo}>
@@ -204,7 +168,7 @@ export default function SettingsScreen() {
           <NeuCard style={[m.container, { borderRadius: 0, borderTopLeftRadius: 26, borderTopRightRadius: 26 }]} elevated>
             <View style={[m.header, { borderBottomColor: isDark ? colors.borderLight : 'rgba(190,200,215,0.25)' }]}>
               <Text style={[m.title, { color: colors.textPrimary }]}>{t('settings.selectLanguage')}</Text>
-              <Pressable onPress={() => setLangModalVisible(false)} style={[m.closeBtn, { backgroundColor: isDark ? colors.surfaceTinted : isGlass ? 'rgba(220,228,238,0.6)' : '#DDE3EB' }]}>
+              <Pressable onPress={() => setLangModalVisible(false)} style={[m.closeBtn, { backgroundColor: isDark ? colors.surfaceTinted : '#DDE3EB' }]}>
                 <Ionicons name="close" size={22} color={colors.textPrimary} />
               </Pressable>
             </View>
@@ -215,8 +179,8 @@ export default function SettingsScreen() {
                   style={[
                     m.langOption,
                     {
-                      backgroundColor: isDark ? '#1A1F26' : isGlass ? 'rgba(255,255,255,0.45)' : '#E8EDF3',
-                      borderColor: language === lang.code ? '#4CAF50' : isDark ? colors.border : isGlass ? 'rgba(200,210,222,0.3)' : 'rgba(200,210,222,0.35)',
+                      backgroundColor: isDark ? '#1A1F26' : '#E8EDF3',
+                      borderColor: language === lang.code ? '#4CAF50' : isDark ? colors.border : 'rgba(200,210,222,0.35)',
                       borderTopColor: language === lang.code ? '#4CAF50' : isDark ? colors.border : 'rgba(255,255,255,0.5)',
                       borderLeftColor: language === lang.code ? '#4CAF50' : isDark ? colors.border : 'rgba(255,255,255,0.4)',
                     },
@@ -261,11 +225,6 @@ const s = StyleSheet.create({
   settingInfo: { flex: 1 },
   settingLabel: { fontSize: 15, fontWeight: '600' },
   settingValue: { fontSize: 11, marginTop: 2 },
-  styleNote: {
-    flexDirection: 'row', alignItems: 'center', gap: 6,
-    paddingHorizontal: 8, marginTop: 8,
-  },
-  styleNoteText: { fontSize: 11, flex: 1 },
 });
 
 const m = StyleSheet.create({

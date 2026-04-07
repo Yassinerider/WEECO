@@ -7,14 +7,8 @@ import { useLanguage } from '../../contexts/LanguageContext';
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
-  const { colors, isDark, isGlass } = useTheme();
+  const { colors, isDark } = useTheme();
   const { t } = useLanguage();
-
-  const tabBarBg = isDark
-    ? '#0D1117'
-    : isGlass
-      ? 'rgba(230,236,245,0.78)'
-      : '#DAE1EB';
 
   return (
     <Tabs
@@ -32,22 +26,22 @@ export default function TabLayout() {
             android: insets.bottom + 8,
             default: 8,
           }),
-          backgroundColor: tabBarBg,
-          borderTopWidth: isDark ? 1 : isGlass ? 0.5 : 0,
-          borderTopColor: isDark ? '#161B22' : isGlass ? 'rgba(255,255,255,0.5)' : 'transparent',
+          backgroundColor: isDark ? '#0D1117' : '#DAE1EB',
+          borderTopWidth: isDark ? 1 : 0,
+          borderTopColor: isDark ? '#161B22' : 'transparent',
           ...Platform.select({
             ios: {
               shadowColor: isDark ? '#000' : '#8A96A8',
               shadowOffset: { width: 0, height: -4 },
-              shadowOpacity: isDark ? 0.5 : isGlass ? 0.10 : 0.14,
-              shadowRadius: isGlass ? 20 : 16,
+              shadowOpacity: isDark ? 0.5 : 0.14,
+              shadowRadius: 16,
             },
             android: { elevation: 12 },
             default: {
               shadowColor: isDark ? '#000' : '#8A96A8',
               shadowOffset: { width: 0, height: -4 },
-              shadowOpacity: isDark ? 0.5 : isGlass ? 0.10 : 0.14,
-              shadowRadius: isGlass ? 20 : 16,
+              shadowOpacity: isDark ? 0.5 : 0.14,
+              shadowRadius: 16,
             },
           }),
         },

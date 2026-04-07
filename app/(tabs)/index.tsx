@@ -43,7 +43,7 @@ export default function ProfilScreen() {
   const { logout, user } = useAuth();
   const { profile, profileLoading } = useUserProfile();
   const responsive = useResponsive();
-  const { colors, isDark, isGlass } = useTheme();
+  const { colors, isDark } = useTheme();
   const { t } = useLanguage();
   const { unreadCount } = useNotifications();
 
@@ -92,8 +92,6 @@ export default function ProfilScreen() {
     );
   }
 
-  const iconBgColor = isDark ? '#1A2A1A' : isGlass ? 'rgba(76,175,80,0.10)' : '#DCF3DD';
-
   return (
     <GradientBackground>
     <SafeAreaView edges={['top']} style={s.container}>
@@ -105,11 +103,11 @@ export default function ProfilScreen() {
           <NeuCard style={s.profileHeader} elevated>
             <View style={s.avatarGlow}>
               <View style={[s.avatarOuterRing, {
-                borderColor: isDark ? '#4CAF5060' : isGlass ? 'rgba(76,175,80,0.18)' : '#4CAF5030',
-                backgroundColor: isDark ? '#4CAF5015' : isGlass ? 'rgba(76,175,80,0.06)' : '#4CAF5008',
+                borderColor: isDark ? '#4CAF5060' : '#4CAF5030',
+                backgroundColor: isDark ? '#4CAF5015' : '#4CAF5008',
               }]}>
                 <View style={[s.avatarInnerGlow, {
-                  backgroundColor: isDark ? '#4CAF5020' : isGlass ? 'rgba(76,175,80,0.08)' : '#4CAF500C',
+                  backgroundColor: isDark ? '#4CAF5020' : '#4CAF500C',
                 }]}>
                   <Avatar initial={displayInitials} color="#4CAF50" size={88} fontSize={34} name={displayName} />
                 </View>
@@ -122,7 +120,7 @@ export default function ProfilScreen() {
             <Pressable
               style={[s.tierBadge, {
                 borderColor: tierInfo.color + '40',
-                backgroundColor: isDark ? tierInfo.color + '15' : isGlass ? tierInfo.color + '0A' : tierInfo.color + '0C',
+                backgroundColor: isDark ? tierInfo.color + '15' : tierInfo.color + '0C',
               }]}
               onPress={() => router.push('/subscription')}
             >
@@ -134,8 +132,8 @@ export default function ProfilScreen() {
             {/* Edit profile button */}
             <Pressable
               style={[s.editProfileButton, {
-                backgroundColor: isDark ? '#21262D' : isGlass ? 'rgba(210,218,230,0.5)' : '#DDE3EB',
-                borderColor: isDark ? '#2D333B' : isGlass ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.5)',
+                backgroundColor: isDark ? '#21262D' : '#DDE3EB',
+                borderColor: isDark ? '#2D333B' : 'rgba(255,255,255,0.5)',
                 borderTopColor: isDark ? '#2D333B' : 'rgba(255,255,255,0.65)',
                 borderLeftColor: isDark ? '#2D333B' : 'rgba(255,255,255,0.55)',
               }]}
@@ -147,11 +145,9 @@ export default function ProfilScreen() {
 
           {/* Points Card */}
           <NeuCard style={[s.pointsCard, {
-            backgroundColor: isDark ? '#1C1A10' : isGlass ? 'rgba(255,249,236,0.65)' : '#FFF9EC',
+            backgroundColor: isDark ? '#1C1A10' : '#FFF9EC',
           }]}>
-            <View style={[s.pointsIconBg, {
-              backgroundColor: isDark ? '#3D350D' : isGlass ? 'rgba(255,237,181,0.6)' : '#FFEDB5',
-            }]}>
+            <View style={[s.pointsIconBg, { backgroundColor: isDark ? '#3D350D' : '#FFEDB5' }]}>
               <Ionicons name="star" size={24} color="#F5A623" />
             </View>
             <View style={{ flex: 1 }}>
@@ -191,16 +187,16 @@ export default function ProfilScreen() {
                 key={index}
                 style={({ pressed }) => [
                   s.menuItem,
-                  { borderBottomColor: isDark ? colors.borderLight : isGlass ? 'rgba(190,200,215,0.18)' : 'rgba(190,200,215,0.25)' },
+                  { borderBottomColor: isDark ? colors.borderLight : 'rgba(190,200,215,0.25)' },
                   index === menuItems.length - 1 && { borderBottomWidth: 0 },
-                  pressed && { backgroundColor: isDark ? '#1A1F26' : isGlass ? 'rgba(200,210,225,0.25)' : 'rgba(210,218,228,0.4)' },
+                  pressed && { backgroundColor: isDark ? '#1A1F26' : 'rgba(210,218,228,0.4)' },
                 ]}
                 onPress={() => {
                   if (Platform.OS !== 'web') Haptics.selectionAsync();
                   router.push(item.route as any);
                 }}
               >
-                <View style={[s.menuIconBg, { backgroundColor: iconBgColor }]}>
+                <View style={[s.menuIconBg, { backgroundColor: isDark ? '#1A2A1A' : '#DCF3DD' }]}>
                   <MaterialIcons name={item.icon as any} size={20} color="#4CAF50" />
                 </View>
                 <View style={s.menuTextContainer}>
@@ -249,7 +245,9 @@ const s = StyleSheet.create({
     marginTop: 12,
     borderRadius: 24,
   },
-  avatarGlow: { marginBottom: 4 },
+  avatarGlow: {
+    marginBottom: 4,
+  },
   avatarOuterRing: {
     borderWidth: 3.5,
     borderRadius: 58,
@@ -313,9 +311,13 @@ const s = StyleSheet.create({
   adminButtonText: { fontSize: 14, fontWeight: '600', color: '#4CAF50' },
   menuBadge: {
     backgroundColor: '#EF4444',
-    minWidth: 22, height: 22, borderRadius: 11,
-    alignItems: 'center' as const, justifyContent: 'center' as const,
-    paddingHorizontal: 6, marginRight: 4,
+    minWidth: 22,
+    height: 22,
+    borderRadius: 11,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    paddingHorizontal: 6,
+    marginRight: 4,
   },
   menuBadgeText: { fontSize: 11, fontWeight: '700' as const, color: '#FFFFFF' },
   versionText: { textAlign: 'center' as const, fontSize: 12, marginTop: 20, marginBottom: 8 },
