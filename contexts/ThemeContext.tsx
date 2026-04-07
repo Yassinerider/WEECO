@@ -1,7 +1,10 @@
-import React, { createContext, useContext, useState, useCallback, ReactNode, useMemo } from 'react';
+import React, { createContext, useContext, useState, useCallback, ReactNode, useMemo, useEffect } from 'react';
 import { Platform } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export type ThemeMode = 'light' | 'dark';
+
+const THEME_STORAGE_KEY = '@weeco_theme_mode';
 
 // Light theme - Soft frosted glass neumorphic
 const lightColors = {
@@ -22,7 +25,6 @@ const lightColors = {
   tabBar: '#D8DFE8',
   tabBarBorder: '#C8D0DA',
   inputBg: '#DDE3EB',
-  // Neumorphic light/dark colors
   neuShadowDark: '#A0AAB8',
   neuShadowLight: '#FFFFFF',
   neuHighlight: 'rgba(255,255,255,0.75)',
@@ -73,6 +75,24 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<ThemeMode>('light');
+  const [loaded, setLoaded] = useState(false);
+
+  // Load saved theme on mount
+  useEffect(() => {
+    AsyncStorage.getItem(THEME_STORAGE_KEY).then((saved) => {
+      if (saved === 'dark' || saved === 'light') {
+        setMode(saved);
+      }
+      setLoaded(true);
+    }).catch(() => setLoaded(true));
+  }, []);
+
+  // Persist theme changes
+  useEffect(() => {
+    if (loaded) {
+      AsyncStorage.setItem(THEME_STORAGE_KEY, mode).catch(() => {});
+    }
+  }, [mode, loaded]);
 
   const isDark = mode === 'dark';
   const colors = isDark ? darkColors : lightColors;
@@ -123,7 +143,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         shadowRadius: 32,
       },
     }),
-    // True neumorphic: dark shadow bottom-right
     neumorphic: Platform.select({
       ios: {
         shadowColor: isDark ? '#000' : '#97A1B0',

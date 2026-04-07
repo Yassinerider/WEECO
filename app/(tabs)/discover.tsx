@@ -345,7 +345,7 @@ const cardStyles = StyleSheet.create({
   card: {
     position: 'absolute',
     borderRadius: 24,
-    overflow: 'hidden',
+    overflow: 'hidden' as const,
     backgroundColor: '#1A1D1B',
     ...Platform.select({
       ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.3, shadowRadius: 20 },

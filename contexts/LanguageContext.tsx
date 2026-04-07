@@ -1,11 +1,12 @@
-import React, { createContext, useContext, useState, useCallback, ReactNode, useMemo } from 'react';
-import { I18nManager } from 'react-native';
+import React, { createContext, useContext, useState, useCallback, ReactNode, useMemo, useEffect } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export type Language = 'fr' | 'en' | 'ar';
 
+const LANGUAGE_STORAGE_KEY = '@weeco_language';
+
 const translations: Record<Language, Record<string, string>> = {
   fr: {
-    // Tabs
     'tab.profile': 'Profil',
     'tab.discover': 'Decouvrir',
     'tab.matches': 'Matches',
@@ -13,8 +14,6 @@ const translations: Record<Language, Record<string, string>> = {
     'tab.news': 'News',
     'tab.posts': 'Posts',
     'tab.brainGym': 'Brain Gym',
-
-    // Profile
     'profile.editProfile': 'Modifier le profil',
     'profile.points': 'points',
     'profile.usableForSubscription': 'Utilisables pour votre abonnement',
@@ -30,8 +29,6 @@ const translations: Record<Language, Record<string, string>> = {
     'profile.disconnect': 'Deconnexion',
     'profile.adminPanel': 'Panneau Admin',
     'profile.version': 'WEECO LAB v1.0.0',
-
-    // Menu items
     'menu.bookings': 'Reservations',
     'menu.bookingsSub': 'Trouver et reserver un lieu',
     'menu.settings': 'Parametres',
@@ -42,8 +39,6 @@ const translations: Record<Language, Record<string, string>> = {
     'menu.privacySub': 'Donnees et securite',
     'menu.help': 'Aide & Support',
     'menu.helpSub': 'FAQ, contact',
-
-    // Discover
     'discover.like': 'LIKE',
     'discover.pass': 'PASSER',
     'discover.viewProfile': 'Voir profil',
@@ -52,15 +47,11 @@ const translations: Record<Language, Record<string, string>> = {
     'discover.yearsExp': "ans d'experience",
     'discover.perDay': '/jour',
     'discover.all': 'Tous',
-
-    // Matches
     'matches.connections': 'connexions',
     'matches.newMatches': 'NOUVEAUX MATCHS',
     'matches.conversations': 'CONVERSATIONS',
     'matches.noMatches': 'Pas encore de matches',
     'matches.exploreLike': 'Explorez les profils et likez les formateurs',
-
-    // Settings
     'settings.title': 'Parametres',
     'settings.account': 'COMPTE',
     'settings.email': 'Email',
@@ -77,8 +68,6 @@ const translations: Record<Language, Record<string, string>> = {
     'settings.licenses': 'Licences',
     'settings.licensesSub': 'Licences open source',
     'settings.selectLanguage': 'Choisir la langue',
-
-    // Games
     'games.title': 'Brain Gymnastics',
     'games.subtitle': 'Jouez, gagnez des points et amusez-vous !',
     'games.pointsAccumulated': 'points accumules',
@@ -89,18 +78,12 @@ const translations: Record<Language, Record<string, string>> = {
     'games.publishPost': 'Publier un post: +1 point',
     'games.receiveLike': 'Recevoir un like: +5 points',
     'games.shareApp': 'Partager WEECO LAB a 5 contacts: +100 points',
-
-    // News
     'news.title': 'Actualites',
     'news.recentTrainings': 'Formations recentes',
     'news.latestNews': 'Dernieres actualites',
     'news.activeConversations': 'conversations actives',
     'news.checkMatches': 'Consultez vos matches et echangez',
-
-    // Posts
     'posts.noPost': 'Aucun post',
-
-    // Booking
     'booking.title': 'Reservations',
     'booking.findAndBook': 'Trouvez et reservez un lieu de formation',
     'booking.explore': 'Explorer',
@@ -124,8 +107,6 @@ const translations: Record<Language, Record<string, string>> = {
     'booking.places': 'places',
     'booking.notes': 'Notes (optionnel)',
     'booking.confirmed': 'Reservation confirmee',
-
-    // Edit Profile
     'editProfile.title': 'Modifier le profil',
     'editProfile.personalInfo': 'INFORMATIONS PERSONNELLES',
     'editProfile.fullName': 'Nom complet',
@@ -139,8 +120,6 @@ const translations: Record<Language, Record<string, string>> = {
     'editProfile.successSub': 'Vos modifications ont ete enregistrees.',
     'editProfile.noChanges': 'Aucune modification',
     'editProfile.noChangesSub': 'Aucun champ na ete modifie.',
-
-    // Common
     'common.error': 'Erreur',
     'common.cancel': 'Annuler',
     'common.save': 'Enregistrer',
@@ -155,15 +134,22 @@ const translations: Record<Language, Record<string, string>> = {
     'common.completed': 'Termine',
     'common.participant': 'participant',
     'common.participants': 'participants',
-
-    // Availability
     'availability.available': 'Disponible',
     'availability.busy': 'Occupe',
     'availability.unavailable': 'Indisponible',
+    // Password reset
+    'login.forgotPassword': 'Mot de passe oublie ?',
+    'login.resetPassword': 'Reinitialiser le mot de passe',
+    'login.resetSub': 'Entrez votre email pour recevoir un code de verification',
+    'login.sendCode': 'Envoyer le code',
+    'login.newPassword': 'Nouveau mot de passe',
+    'login.newPasswordPlaceholder': 'Min. 6 caracteres',
+    'login.confirmNewPassword': 'Confirmer le nouveau mot de passe',
+    'login.resetSuccess': 'Mot de passe reinitialise',
+    'login.resetSuccessSub': 'Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.',
+    'login.verifyAndReset': 'Reinitialiser',
   },
-
   en: {
-    // Tabs
     'tab.profile': 'Profile',
     'tab.discover': 'Discover',
     'tab.matches': 'Matches',
@@ -171,8 +157,6 @@ const translations: Record<Language, Record<string, string>> = {
     'tab.news': 'News',
     'tab.posts': 'Posts',
     'tab.brainGym': 'Brain Gym',
-
-    // Profile
     'profile.editProfile': 'Edit profile',
     'profile.points': 'points',
     'profile.usableForSubscription': 'Usable for your subscription',
@@ -188,8 +172,6 @@ const translations: Record<Language, Record<string, string>> = {
     'profile.disconnect': 'Log out',
     'profile.adminPanel': 'Admin Panel',
     'profile.version': 'WEECO LAB v1.0.0',
-
-    // Menu items
     'menu.bookings': 'Bookings',
     'menu.bookingsSub': 'Find and book a venue',
     'menu.settings': 'Settings',
@@ -200,8 +182,6 @@ const translations: Record<Language, Record<string, string>> = {
     'menu.privacySub': 'Data and security',
     'menu.help': 'Help & Support',
     'menu.helpSub': 'FAQ, contact',
-
-    // Discover
     'discover.like': 'LIKE',
     'discover.pass': 'PASS',
     'discover.viewProfile': 'View profile',
@@ -210,15 +190,11 @@ const translations: Record<Language, Record<string, string>> = {
     'discover.yearsExp': 'years experience',
     'discover.perDay': '/day',
     'discover.all': 'All',
-
-    // Matches
     'matches.connections': 'connections',
     'matches.newMatches': 'NEW MATCHES',
     'matches.conversations': 'CONVERSATIONS',
     'matches.noMatches': 'No matches yet',
     'matches.exploreLike': 'Explore profiles and like trainers',
-
-    // Settings
     'settings.title': 'Settings',
     'settings.account': 'ACCOUNT',
     'settings.email': 'Email',
@@ -235,8 +211,6 @@ const translations: Record<Language, Record<string, string>> = {
     'settings.licenses': 'Licenses',
     'settings.licensesSub': 'Open source licenses',
     'settings.selectLanguage': 'Select language',
-
-    // Games
     'games.title': 'Brain Gymnastics',
     'games.subtitle': 'Play, earn points and have fun!',
     'games.pointsAccumulated': 'points accumulated',
@@ -247,18 +221,12 @@ const translations: Record<Language, Record<string, string>> = {
     'games.publishPost': 'Publish a post: +1 point',
     'games.receiveLike': 'Receive a like: +5 points',
     'games.shareApp': 'Share WEECO LAB with 5 contacts: +100 points',
-
-    // News
     'news.title': 'News',
     'news.recentTrainings': 'Recent trainings',
     'news.latestNews': 'Latest news',
     'news.activeConversations': 'active conversations',
     'news.checkMatches': 'Check your matches and exchange',
-
-    // Posts
     'posts.noPost': 'No posts',
-
-    // Booking
     'booking.title': 'Bookings',
     'booking.findAndBook': 'Find and book a training venue',
     'booking.explore': 'Browse',
@@ -282,8 +250,6 @@ const translations: Record<Language, Record<string, string>> = {
     'booking.places': 'seats',
     'booking.notes': 'Notes (optional)',
     'booking.confirmed': 'Booking confirmed',
-
-    // Edit Profile
     'editProfile.title': 'Edit profile',
     'editProfile.personalInfo': 'PERSONAL INFORMATION',
     'editProfile.fullName': 'Full name',
@@ -297,8 +263,6 @@ const translations: Record<Language, Record<string, string>> = {
     'editProfile.successSub': 'Your changes have been saved.',
     'editProfile.noChanges': 'No changes',
     'editProfile.noChangesSub': 'No fields were modified.',
-
-    // Common
     'common.error': 'Error',
     'common.cancel': 'Cancel',
     'common.save': 'Save',
@@ -313,15 +277,21 @@ const translations: Record<Language, Record<string, string>> = {
     'common.completed': 'Completed',
     'common.participant': 'participant',
     'common.participants': 'participants',
-
-    // Availability
     'availability.available': 'Available',
     'availability.busy': 'Busy',
     'availability.unavailable': 'Unavailable',
+    'login.forgotPassword': 'Forgot password?',
+    'login.resetPassword': 'Reset password',
+    'login.resetSub': 'Enter your email to receive a verification code',
+    'login.sendCode': 'Send code',
+    'login.newPassword': 'New password',
+    'login.newPasswordPlaceholder': 'Min. 6 characters',
+    'login.confirmNewPassword': 'Confirm new password',
+    'login.resetSuccess': 'Password reset',
+    'login.resetSuccessSub': 'You can now log in with your new password.',
+    'login.verifyAndReset': 'Reset',
   },
-
   ar: {
-    // Tabs
     'tab.profile': 'الملف الشخصي',
     'tab.discover': 'اكتشف',
     'tab.matches': 'التطابقات',
@@ -329,8 +299,6 @@ const translations: Record<Language, Record<string, string>> = {
     'tab.news': 'الأخبار',
     'tab.posts': 'المنشورات',
     'tab.brainGym': 'تمارين ذهنية',
-
-    // Profile
     'profile.editProfile': 'تعديل الملف الشخصي',
     'profile.points': 'نقاط',
     'profile.usableForSubscription': 'قابلة للاستخدام في اشتراكك',
@@ -346,8 +314,6 @@ const translations: Record<Language, Record<string, string>> = {
     'profile.disconnect': 'خروج',
     'profile.adminPanel': 'لوحة الإدارة',
     'profile.version': 'WEECO LAB v1.0.0',
-
-    // Menu items
     'menu.bookings': 'الحجوزات',
     'menu.bookingsSub': 'ابحث واحجز مكاناً',
     'menu.settings': 'الإعدادات',
@@ -358,8 +324,6 @@ const translations: Record<Language, Record<string, string>> = {
     'menu.privacySub': 'البيانات والأمان',
     'menu.help': 'المساعدة والدعم',
     'menu.helpSub': 'الأسئلة الشائعة',
-
-    // Discover
     'discover.like': 'إعجاب',
     'discover.pass': 'تجاوز',
     'discover.viewProfile': 'عرض الملف',
@@ -368,15 +332,11 @@ const translations: Record<Language, Record<string, string>> = {
     'discover.yearsExp': 'سنوات خبرة',
     'discover.perDay': '/يوم',
     'discover.all': 'الكل',
-
-    // Matches
     'matches.connections': 'اتصالات',
     'matches.newMatches': 'تطابقات جديدة',
     'matches.conversations': 'المحادثات',
     'matches.noMatches': 'لا توجد تطابقات بعد',
     'matches.exploreLike': 'استكشف الملفات وأعجب بالمكوّنين',
-
-    // Settings
     'settings.title': 'الإعدادات',
     'settings.account': 'الحساب',
     'settings.email': 'البريد الإلكتروني',
@@ -393,8 +353,6 @@ const translations: Record<Language, Record<string, string>> = {
     'settings.licenses': 'التراخيص',
     'settings.licensesSub': 'تراخيص مفتوحة المصدر',
     'settings.selectLanguage': 'اختر اللغة',
-
-    // Games
     'games.title': 'تمارين ذهنية',
     'games.subtitle': 'العب واكسب نقاط واستمتع!',
     'games.pointsAccumulated': 'نقاط مجمّعة',
@@ -405,18 +363,12 @@ const translations: Record<Language, Record<string, string>> = {
     'games.publishPost': 'نشر منشور: +1 نقطة',
     'games.receiveLike': 'تلقي إعجاب: +5 نقاط',
     'games.shareApp': 'مشاركة WEECO LAB مع 5 جهات: +100 نقطة',
-
-    // News
     'news.title': 'الأخبار',
     'news.recentTrainings': 'التكوينات الأخيرة',
     'news.latestNews': 'آخر الأخبار',
     'news.activeConversations': 'محادثات نشطة',
     'news.checkMatches': 'تفقد تطابقاتك وتبادل',
-
-    // Posts
     'posts.noPost': 'لا توجد منشورات',
-
-    // Booking
     'booking.title': 'الحجوزات',
     'booking.findAndBook': 'ابحث واحجز مكان تكوين',
     'booking.explore': 'استكشف',
@@ -440,8 +392,6 @@ const translations: Record<Language, Record<string, string>> = {
     'booking.places': 'مقاعد',
     'booking.notes': 'ملاحظات (اختياري)',
     'booking.confirmed': 'تم تأكيد الحجز',
-
-    // Edit Profile
     'editProfile.title': 'تعديل الملف الشخصي',
     'editProfile.personalInfo': 'المعلومات الشخصية',
     'editProfile.fullName': 'الاسم الكامل',
@@ -455,8 +405,6 @@ const translations: Record<Language, Record<string, string>> = {
     'editProfile.successSub': 'تم حفظ تعديلاتك.',
     'editProfile.noChanges': 'لا توجد تعديلات',
     'editProfile.noChangesSub': 'لم يتم تعديل أي حقل.',
-
-    // Common
     'common.error': 'خطأ',
     'common.cancel': 'إلغاء',
     'common.save': 'حفظ',
@@ -471,11 +419,19 @@ const translations: Record<Language, Record<string, string>> = {
     'common.completed': 'مكتمل',
     'common.participant': 'مشارك',
     'common.participants': 'مشاركين',
-
-    // Availability
     'availability.available': 'متاح',
     'availability.busy': 'مشغول',
     'availability.unavailable': 'غير متاح',
+    'login.forgotPassword': 'نسيت كلمة المرور؟',
+    'login.resetPassword': 'إعادة تعيين كلمة المرور',
+    'login.resetSub': 'أدخل بريدك الإلكتروني لتلقي رمز التحقق',
+    'login.sendCode': 'إرسال الرمز',
+    'login.newPassword': 'كلمة المرور الجديدة',
+    'login.newPasswordPlaceholder': 'الحد الأدنى 6 أحرف',
+    'login.confirmNewPassword': 'تأكيد كلمة المرور الجديدة',
+    'login.resetSuccess': 'تم إعادة تعيين كلمة المرور',
+    'login.resetSuccessSub': 'يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.',
+    'login.verifyAndReset': 'إعادة تعيين',
   },
 };
 
@@ -501,10 +457,18 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   const isRTL = language === 'ar';
 
+  // Load saved language on mount
+  useEffect(() => {
+    AsyncStorage.getItem(LANGUAGE_STORAGE_KEY).then((saved) => {
+      if (saved === 'fr' || saved === 'en' || saved === 'ar') {
+        setLang(saved);
+      }
+    }).catch(() => {});
+  }, []);
+
   const setLanguage = useCallback((lang: Language) => {
     setLang(lang);
-    // Note: Full RTL support requires app restart for I18nManager
-    // I18nManager.forceRTL(lang === 'ar');
+    AsyncStorage.setItem(LANGUAGE_STORAGE_KEY, lang).catch(() => {});
   }, []);
 
   const t = useCallback((key: string): string => {

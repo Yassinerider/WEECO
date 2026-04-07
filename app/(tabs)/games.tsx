@@ -68,24 +68,26 @@ function ScrambleGame({ onWin, onBack }: { onWin: () => void; onBack: () => void
 
   return (
     <GradientBackground>
-    <SafeAreaView edges={['top']} style={gs.gameContainer}>
-      <View style={[gs.gameHeader, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
-        <Pressable onPress={onBack} style={gs.gameBackBtn}><Ionicons name="arrow-back" size={24} color={colors.textPrimary} /></Pressable>
-        <Text style={[gs.gameTitle, { color: colors.textPrimary }]}>Scramble</Text>
-        <Text style={gs.gameScore}>Score: {score}/{SCRAMBLE_WORDS.length}</Text>
-      </View>
-      <View style={[gs.card, { margin: 16, backgroundColor: colors.surface, borderColor: colors.border }]}>
-        <Text style={[gs.hint, { color: colors.textSecondary }]}>Indice: {SCRAMBLE_WORDS[wordIndex].hint}</Text>
-        <View style={gs.scrambleLetters}>
-          {scrambled.split('').map((l, i) => <View key={i} style={gs.scrambleLetter}><Text style={gs.scrambleLetterText}>{l}</Text></View>)}
+      <SafeAreaView edges={['top']} style={gs.gameContainer}>
+        <View style={[gs.gameHeader, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
+          <Pressable onPress={onBack} style={gs.gameBackBtn}><Ionicons name="arrow-back" size={24} color={colors.textPrimary} /></Pressable>
+          <Text style={[gs.gameTitle, { color: colors.textPrimary }]}>Scramble</Text>
+          <Text style={gs.gameScore}>Score: {score}/{SCRAMBLE_WORDS.length}</Text>
         </View>
-        <TextInput style={[gs.input, { backgroundColor: colors.inputBg, color: colors.textPrimary }]} value={guess} onChangeText={setGuess} placeholder="Votre reponse..." placeholderTextColor={colors.textTertiary} autoCapitalize="characters" returnKeyType="done" onSubmitEditing={handleCheck} />
-        {feedback ? <Text style={[gs.feedback, feedback === 'Correct !' ? gs.feedbackSuccess : gs.feedbackError]}>{feedback}</Text> : null}
-        <Pressable style={gs.checkButton} onPress={handleCheck}>
-          <LinearGradient colors={[theme.primary, theme.primaryLime]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={gs.checkButtonGradient}><Text style={gs.checkButtonText}>Verifier</Text></LinearGradient>
-        </Pressable>
-      </View>
-    </SafeAreaView>
+        <ScrollView contentContainerStyle={{ padding: 16 }} showsVerticalScrollIndicator={false}>
+          <NeuCard style={gs.card}>
+            <Text style={[gs.hint, { color: colors.textSecondary }]}>Indice: {SCRAMBLE_WORDS[wordIndex].hint}</Text>
+            <View style={gs.scrambleLetters}>
+              {scrambled.split('').map((l, i) => <View key={i} style={gs.scrambleLetter}><Text style={gs.scrambleLetterText}>{l}</Text></View>)}
+            </View>
+            <TextInput style={[gs.input, { backgroundColor: colors.inputBg, color: colors.textPrimary }]} value={guess} onChangeText={setGuess} placeholder="Votre reponse..." placeholderTextColor={colors.textTertiary} autoCapitalize="characters" returnKeyType="done" onSubmitEditing={handleCheck} />
+            {feedback ? <Text style={[gs.feedback, feedback === 'Correct !' ? gs.feedbackSuccess : gs.feedbackError]}>{feedback}</Text> : null}
+            <Pressable style={gs.checkButton} onPress={handleCheck}>
+              <LinearGradient colors={[theme.primary, theme.primaryLime]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={gs.checkButtonGradient}><Text style={gs.checkButtonText}>Verifier</Text></LinearGradient>
+            </Pressable>
+          </NeuCard>
+        </ScrollView>
+      </SafeAreaView>
     </GradientBackground>
   );
 }
@@ -108,22 +110,42 @@ function SudokuGame({ onWin, onBack }: { onWin: () => void; onBack: () => void }
 
   return (
     <GradientBackground>
-    <SafeAreaView edges={['top']} style={gs.gameContainer}>
-      <View style={[gs.gameHeader, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
-        <Pressable onPress={onBack} style={gs.gameBackBtn}><Ionicons name="arrow-back" size={24} color={colors.textPrimary} /></Pressable>
-        <Text style={[gs.gameTitle, { color: colors.textPrimary }]}>Sudoku 4x4</Text>
-        <Text style={gs.gameScore}>1-4</Text>
-      </View>
-      <View style={[gs.card, { margin: 16, backgroundColor: colors.surface, borderColor: colors.border, alignItems: 'center' }]}>
-        <Text style={[gs.hint, { color: colors.textSecondary }]}>Chaque ligne et colonne: 1, 2, 3, 4</Text>
-        <View style={{ borderWidth: 2, borderColor: theme.primaryLime, borderRadius: 4 }}>
-          {grid.map((row, r) => <View key={r} style={{ flexDirection: 'row' }}>{row.map((cell, c) => <TextInput key={`${r}-${c}`} style={[{ width: 56, height: 56, borderWidth: 1, borderColor: colors.border, textAlign: 'center', fontSize: 22, fontWeight: '700', color: colors.textPrimary, backgroundColor: colors.inputBg }, !isEditable(r, c) && { backgroundColor: theme.primary + '25', color: theme.primaryLime }, Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}]} value={cell} onChangeText={(val) => handleCellChange(r, c, val)} editable={isEditable(r, c)} keyboardType="number-pad" maxLength={1} />)}</View>)}
+      <SafeAreaView edges={['top']} style={gs.gameContainer}>
+        <View style={[gs.gameHeader, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
+          <Pressable onPress={onBack} style={gs.gameBackBtn}><Ionicons name="arrow-back" size={24} color={colors.textPrimary} /></Pressable>
+          <Text style={[gs.gameTitle, { color: colors.textPrimary }]}>Sudoku 4x4</Text>
+          <Text style={gs.gameScore}>1-4</Text>
         </View>
-        <Pressable style={gs.checkButton} onPress={handleCheck}>
-          <LinearGradient colors={[theme.primary, theme.primaryLime]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={gs.checkButtonGradient}><Text style={gs.checkButtonText}>Verifier</Text></LinearGradient>
-        </Pressable>
-      </View>
-    </SafeAreaView>
+        <ScrollView contentContainerStyle={{ padding: 16, alignItems: 'center' }} showsVerticalScrollIndicator={false}>
+          <NeuCard style={[gs.card, { alignItems: 'center' }]}>
+            <Text style={[gs.hint, { color: colors.textSecondary }]}>Chaque ligne et colonne: 1, 2, 3, 4</Text>
+            <View style={{ borderWidth: 2, borderColor: theme.primaryLime, borderRadius: 4 }}>
+              {grid.map((row, r) => (
+                <View key={r} style={{ flexDirection: 'row' }}>
+                  {row.map((cell, c) => (
+                    <TextInput
+                      key={`${r}-${c}`}
+                      style={[
+                        { width: 56, height: 56, borderWidth: 1, borderColor: colors.border, textAlign: 'center', fontSize: 22, fontWeight: '700', color: colors.textPrimary, backgroundColor: colors.inputBg },
+                        !isEditable(r, c) && { backgroundColor: theme.primary + '25', color: theme.primaryLime },
+                        Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {},
+                      ]}
+                      value={cell}
+                      onChangeText={(val) => handleCellChange(r, c, val)}
+                      editable={isEditable(r, c)}
+                      keyboardType="number-pad"
+                      maxLength={1}
+                    />
+                  ))}
+                </View>
+              ))}
+            </View>
+            <Pressable style={gs.checkButton} onPress={handleCheck}>
+              <LinearGradient colors={[theme.primary, theme.primaryLime]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={gs.checkButtonGradient}><Text style={gs.checkButtonText}>Verifier</Text></LinearGradient>
+            </Pressable>
+          </NeuCard>
+        </ScrollView>
+      </SafeAreaView>
     </GradientBackground>
   );
 }
@@ -143,38 +165,40 @@ function CrosswordGame({ onWin, onBack }: { onWin: () => void; onBack: () => voi
 
   return (
     <GradientBackground>
-    <SafeAreaView edges={['top']} style={gs.gameContainer}>
-      <View style={[gs.gameHeader, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
-        <Pressable onPress={onBack} style={gs.gameBackBtn}><Ionicons name="arrow-back" size={24} color={colors.textPrimary} /></Pressable>
-        <Text style={[gs.gameTitle, { color: colors.textPrimary }]}>Mots Croises</Text>
-        <View style={{ width: 60 }} />
-      </View>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16 }} showsVerticalScrollIndicator={false}>
-        <View style={[gs.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textTertiary, letterSpacing: 1, marginBottom: 12 }}>HORIZONTAL</Text>
-          {CROSSWORD_DATA.across.map((item) => (
-            <View key={item.number} style={{ flexDirection: 'row', gap: 12, marginBottom: 16 }}>
-              <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: theme.primary, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 14, fontWeight: '700', color: '#FFF' }}>{item.number}</Text></View>
-              <View style={{ flex: 1 }}><Text style={{ fontSize: 14, color: colors.textPrimary, fontWeight: '500', marginBottom: 6 }}>{item.clue}</Text>
-                <TextInput style={[gs.input, { backgroundColor: colors.inputBg, color: colors.textPrimary }]} value={answers[`across_${item.number}`]} onChangeText={(val) => setAnswers(prev => ({ ...prev, [`across_${item.number}`]: val }))} placeholder={`${item.answer.length} lettres`} placeholderTextColor={colors.textTertiary} autoCapitalize="characters" />
-              </View>
-            </View>
-          ))}
-          <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textTertiary, letterSpacing: 1, marginTop: 20, marginBottom: 12 }}>VERTICAL</Text>
-          {CROSSWORD_DATA.down.map((item) => (
-            <View key={item.number} style={{ flexDirection: 'row', gap: 12, marginBottom: 16 }}>
-              <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: theme.primary, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 14, fontWeight: '700', color: '#FFF' }}>{item.number}</Text></View>
-              <View style={{ flex: 1 }}><Text style={{ fontSize: 14, color: colors.textPrimary, fontWeight: '500', marginBottom: 6 }}>{item.clue}</Text>
-                <TextInput style={[gs.input, { backgroundColor: colors.inputBg, color: colors.textPrimary }]} value={answers[`down_${item.number}`]} onChangeText={(val) => setAnswers(prev => ({ ...prev, [`down_${item.number}`]: val }))} placeholder={`${item.answer.length} lettres`} placeholderTextColor={colors.textTertiary} autoCapitalize="characters" />
-              </View>
-            </View>
-          ))}
-          <Pressable style={gs.checkButton} onPress={handleCheck}>
-            <LinearGradient colors={[theme.primary, theme.primaryLime]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={gs.checkButtonGradient}><Text style={gs.checkButtonText}>Verifier</Text></LinearGradient>
-          </Pressable>
+      <SafeAreaView edges={['top']} style={gs.gameContainer}>
+        <View style={[gs.gameHeader, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
+          <Pressable onPress={onBack} style={gs.gameBackBtn}><Ionicons name="arrow-back" size={24} color={colors.textPrimary} /></Pressable>
+          <Text style={[gs.gameTitle, { color: colors.textPrimary }]}>Mots Croises</Text>
+          <View style={{ width: 60 }} />
         </View>
-      </ScrollView>
-    </SafeAreaView>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16 }} showsVerticalScrollIndicator={false}>
+          <NeuCard style={gs.card}>
+            <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textTertiary, letterSpacing: 1, marginBottom: 12 }}>HORIZONTAL</Text>
+            {CROSSWORD_DATA.across.map((item) => (
+              <View key={item.number} style={{ flexDirection: 'row', gap: 12, marginBottom: 16 }}>
+                <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: theme.primary, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 14, fontWeight: '700', color: '#FFF' }}>{item.number}</Text></View>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 14, color: colors.textPrimary, fontWeight: '500', marginBottom: 6 }}>{item.clue}</Text>
+                  <TextInput style={[gs.input, { backgroundColor: colors.inputBg, color: colors.textPrimary, textAlign: 'left', letterSpacing: 1 }]} value={answers[`across_${item.number}`]} onChangeText={(val) => setAnswers(prev => ({ ...prev, [`across_${item.number}`]: val }))} placeholder={`${item.answer.length} lettres`} placeholderTextColor={colors.textTertiary} autoCapitalize="characters" />
+                </View>
+              </View>
+            ))}
+            <Text style={{ fontSize: 12, fontWeight: '700', color: colors.textTertiary, letterSpacing: 1, marginTop: 20, marginBottom: 12 }}>VERTICAL</Text>
+            {CROSSWORD_DATA.down.map((item) => (
+              <View key={item.number} style={{ flexDirection: 'row', gap: 12, marginBottom: 16 }}>
+                <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: theme.primary, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 14, fontWeight: '700', color: '#FFF' }}>{item.number}</Text></View>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 14, color: colors.textPrimary, fontWeight: '500', marginBottom: 6 }}>{item.clue}</Text>
+                  <TextInput style={[gs.input, { backgroundColor: colors.inputBg, color: colors.textPrimary, textAlign: 'left', letterSpacing: 1 }]} value={answers[`down_${item.number}`]} onChangeText={(val) => setAnswers(prev => ({ ...prev, [`down_${item.number}`]: val }))} placeholder={`${item.answer.length} lettres`} placeholderTextColor={colors.textTertiary} autoCapitalize="characters" />
+                </View>
+              </View>
+            ))}
+            <Pressable style={gs.checkButton} onPress={handleCheck}>
+              <LinearGradient colors={[theme.primary, theme.primaryLime]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={gs.checkButtonGradient}><Text style={gs.checkButtonText}>Verifier</Text></LinearGradient>
+            </Pressable>
+          </NeuCard>
+        </ScrollView>
+      </SafeAreaView>
     </GradientBackground>
   );
 }
@@ -204,24 +228,26 @@ function QuizGame({ onWin, onBack }: { onWin: () => void; onBack: () => void }) 
 
   return (
     <GradientBackground>
-    <SafeAreaView edges={['top']} style={gs.gameContainer}>
-      <View style={[gs.gameHeader, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
-        <Pressable onPress={onBack} style={gs.gameBackBtn}><Ionicons name="arrow-back" size={24} color={colors.textPrimary} /></Pressable>
-        <Text style={[gs.gameTitle, { color: colors.textPrimary }]}>Quiz WEECO LAB</Text>
-        <Text style={gs.gameScore}>{qIndex + 1}/{QUIZ_QUESTIONS.length}</Text>
-      </View>
-      <View style={[gs.card, { margin: 16, backgroundColor: colors.surface, borderColor: colors.border }]}>
-        <Text style={{ fontSize: 18, fontWeight: '700', color: colors.textPrimary, marginBottom: 24, lineHeight: 26 }}>{q.q}</Text>
-        {q.options.map((opt, i) => (
-          <Pressable key={i} style={[{ borderWidth: 2, borderColor: colors.border, borderRadius: 14, paddingVertical: 16, paddingHorizontal: 20, marginBottom: 12 }, showResult && i === q.correct && { borderColor: theme.primaryLime, backgroundColor: theme.primary }, showResult && i === selected && i !== q.correct && { borderColor: theme.error, backgroundColor: theme.error }]} onPress={() => !showResult ? handleAnswer(i) : null} disabled={showResult}>
-            <Text style={[{ fontSize: 15, fontWeight: '600', color: colors.textPrimary }, showResult && i === q.correct && { color: '#FFF' }, showResult && i === selected && i !== q.correct && { color: '#FFF' }]}>{opt}</Text>
-          </Pressable>
-        ))}
-        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: 16 }}>
-          {QUIZ_QUESTIONS.map((_, i) => <View key={i} style={[{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.border }, i <= qIndex && { backgroundColor: theme.primaryLime }]} />)}
+      <SafeAreaView edges={['top']} style={gs.gameContainer}>
+        <View style={[gs.gameHeader, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
+          <Pressable onPress={onBack} style={gs.gameBackBtn}><Ionicons name="arrow-back" size={24} color={colors.textPrimary} /></Pressable>
+          <Text style={[gs.gameTitle, { color: colors.textPrimary }]}>Quiz WEECO LAB</Text>
+          <Text style={gs.gameScore}>{qIndex + 1}/{QUIZ_QUESTIONS.length}</Text>
         </View>
-      </View>
-    </SafeAreaView>
+        <ScrollView contentContainerStyle={{ padding: 16 }} showsVerticalScrollIndicator={false}>
+          <NeuCard style={gs.card}>
+            <Text style={{ fontSize: 18, fontWeight: '700', color: colors.textPrimary, marginBottom: 24, lineHeight: 26 }}>{q.q}</Text>
+            {q.options.map((opt, i) => (
+              <Pressable key={i} style={[{ borderWidth: 2, borderColor: colors.border, borderRadius: 14, paddingVertical: 16, paddingHorizontal: 20, marginBottom: 12 }, showResult && i === q.correct && { borderColor: theme.primaryLime, backgroundColor: theme.primary }, showResult && i === selected && i !== q.correct && { borderColor: theme.error, backgroundColor: theme.error }]} onPress={() => !showResult ? handleAnswer(i) : null} disabled={showResult}>
+                <Text style={[{ fontSize: 15, fontWeight: '600', color: colors.textPrimary }, showResult && i === q.correct && { color: '#FFF' }, showResult && i === selected && i !== q.correct && { color: '#FFF' }]}>{opt}</Text>
+              </Pressable>
+            ))}
+            <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: 16 }}>
+              {QUIZ_QUESTIONS.map((_, i) => <View key={i} style={[{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.border }, i <= qIndex && { backgroundColor: theme.primaryLime }]} />)}
+            </View>
+          </NeuCard>
+        </ScrollView>
+      </SafeAreaView>
     </GradientBackground>
   );
 }
@@ -282,41 +308,45 @@ function TetrisGame({ onWin, onBack }: { onWin: () => void; onBack: () => void }
 
   const displayBoard = useMemo(() => { const b = board.map(r => [...r]); const p = piece; for (let r = 0; r < p.shape.length; r++) for (let c = 0; c < p.shape[r].length; c++) if (p.shape[r][c]) { const br = p.row + r; const bc = p.col + c; if (br >= 0 && br < TETRIS_ROWS && bc >= 0 && bc < TETRIS_COLS) b[br][bc] = p.color; } return b; }, [board, piece]);
 
-  const screenW = Dimensions.get('window').width;
-  const cellSz = Math.floor(Math.min(22, (screenW - 64) / TETRIS_COLS));
+  const [screenDims, setScreenDims] = useState(() => Dimensions.get('window'));
+  useEffect(() => {
+    const sub = Dimensions.addEventListener('change', ({ window }) => setScreenDims(window));
+    return () => sub?.remove();
+  }, []);
+  const cellSz = Math.floor(Math.min(22, (screenDims.width - 64) / TETRIS_COLS));
 
   return (
     <GradientBackground>
-    <SafeAreaView edges={['top']} style={gs.gameContainer}>
-      <View style={[gs.gameHeader, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
-        <Pressable onPress={onBack} style={gs.gameBackBtn}><Ionicons name="arrow-back" size={24} color={colors.textPrimary} /></Pressable>
-        <Text style={[gs.gameTitle, { color: colors.textPrimary }]}>Tetris</Text>
-        <Pressable onPress={() => setIsPaused(p => !p)} style={gs.gameBackBtn}><Ionicons name={isPaused ? 'play' : 'pause'} size={20} color={theme.primaryLime} /></Pressable>
-      </View>
-      <ScrollView contentContainerStyle={{ alignItems: 'center' as const, padding: 16 }} showsVerticalScrollIndicator={false}>
-        <View style={[{ flexDirection: 'row', justifyContent: 'space-around', width: '100%', borderRadius: 14, padding: 12, marginBottom: 16, borderWidth: 1 }, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <View style={{ alignItems: 'center', gap: 2 }}><Text style={{ fontSize: 11, fontWeight: '600', color: colors.textTertiary, textTransform: 'uppercase' }}>Score</Text><Text style={{ fontSize: 20, fontWeight: '800', color: theme.primaryLime }}>{tScore.toLocaleString()}</Text></View>
-          <View style={{ alignItems: 'center', gap: 2 }}><Text style={{ fontSize: 11, fontWeight: '600', color: colors.textTertiary, textTransform: 'uppercase' }}>Lignes</Text><Text style={{ fontSize: 20, fontWeight: '800', color: theme.primaryLime }}>{tLines}</Text></View>
-          <View style={{ alignItems: 'center', gap: 2 }}><Text style={{ fontSize: 11, fontWeight: '600', color: colors.textTertiary, textTransform: 'uppercase' }}>Niveau</Text><Text style={{ fontSize: 20, fontWeight: '800', color: theme.primaryLime }}>{Math.floor(tLines / 5) + 1}</Text></View>
+      <SafeAreaView edges={['top']} style={gs.gameContainer}>
+        <View style={[gs.gameHeader, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
+          <Pressable onPress={onBack} style={gs.gameBackBtn}><Ionicons name="arrow-back" size={24} color={colors.textPrimary} /></Pressable>
+          <Text style={[gs.gameTitle, { color: colors.textPrimary }]}>Tetris</Text>
+          <Pressable onPress={() => setIsPaused(p => !p)} style={gs.gameBackBtn}><Ionicons name={isPaused ? 'play' : 'pause'} size={20} color={theme.primaryLime} /></Pressable>
         </View>
-        <View style={{ backgroundColor: '#0A140B', borderRadius: 8, padding: 2, borderWidth: 2, borderColor: theme.primaryLime + '30', overflow: 'hidden', position: 'relative', width: cellSz * TETRIS_COLS + 4 }}>
-          {displayBoard.map((row, r) => <View key={r} style={{ flexDirection: 'row' }}>{row.map((cell, c) => <View key={c} style={[{ width: cellSz, height: cellSz, backgroundColor: '#111D13', borderWidth: 0.5, borderColor: '#1A2E1C' }, cell ? { backgroundColor: cell, borderColor: cell + '80', borderWidth: 1 } : {}]} />)}</View>)}
-          {gameOver ? <View style={{ ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.75)', alignItems: 'center', justifyContent: 'center', borderRadius: 6, gap: 14 }}><Text style={{ fontSize: 28, fontWeight: '800', color: '#FFF', letterSpacing: 3 }}>GAME OVER</Text><Pressable style={{ backgroundColor: theme.primaryLime, paddingHorizontal: 24, paddingVertical: 10, borderRadius: 12 }} onPress={restart}><Text style={{ fontSize: 15, fontWeight: '700', color: '#0D1B0F' }}>Rejouer</Text></Pressable></View> : null}
-          {isPaused && !gameOver ? <View style={{ ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.75)', alignItems: 'center', justifyContent: 'center', borderRadius: 6 }}><Text style={{ fontSize: 28, fontWeight: '800', color: '#FFF', letterSpacing: 3 }}>PAUSE</Text></View> : null}
-        </View>
-        <View style={{ width: '100%', marginTop: 20, gap: 10 }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 12 }}>
-            <Pressable style={[{ width: 72, height: 56, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 1 }, { backgroundColor: colors.surface, borderColor: colors.border }]} onPress={moveLeft}><Ionicons name="arrow-back" size={28} color={colors.textPrimary} /></Pressable>
-            <Pressable style={{ width: 72, height: 56, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.primaryLime }} onPress={hardDrop}><Ionicons name="arrow-down" size={28} color="#0D1B0F" /></Pressable>
-            <Pressable style={[{ width: 72, height: 56, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 1 }, { backgroundColor: colors.surface, borderColor: colors.border }]} onPress={moveRight}><Ionicons name="arrow-forward" size={28} color={colors.textPrimary} /></Pressable>
+        <ScrollView contentContainerStyle={{ alignItems: 'center', padding: 16 }} showsVerticalScrollIndicator={false}>
+          <View style={[{ flexDirection: 'row', justifyContent: 'space-around', width: '100%', borderRadius: 14, padding: 12, marginBottom: 16, borderWidth: 1 }, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <View style={{ alignItems: 'center', gap: 2 }}><Text style={{ fontSize: 11, fontWeight: '600', color: colors.textTertiary, textTransform: 'uppercase' }}>Score</Text><Text style={{ fontSize: 20, fontWeight: '800', color: theme.primaryLime }}>{tScore.toLocaleString()}</Text></View>
+            <View style={{ alignItems: 'center', gap: 2 }}><Text style={{ fontSize: 11, fontWeight: '600', color: colors.textTertiary, textTransform: 'uppercase' }}>Lignes</Text><Text style={{ fontSize: 20, fontWeight: '800', color: theme.primaryLime }}>{tLines}</Text></View>
+            <View style={{ alignItems: 'center', gap: 2 }}><Text style={{ fontSize: 11, fontWeight: '600', color: colors.textTertiary, textTransform: 'uppercase' }}>Niveau</Text><Text style={{ fontSize: 20, fontWeight: '800', color: theme.primaryLime }}>{Math.floor(tLines / 5) + 1}</Text></View>
           </View>
-          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 12 }}>
-            <Pressable style={[{ flex: 1, height: 56, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 1 }, { backgroundColor: colors.surface, borderColor: colors.border }]} onPress={rotateCurrent}><Ionicons name="refresh" size={24} color={theme.primaryLime} /><Text style={{ fontSize: 10, fontWeight: '600', color: theme.primaryLime, marginTop: 2 }}>Rotation</Text></Pressable>
-            <Pressable style={[{ flex: 1, height: 56, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 1 }, { backgroundColor: colors.surface, borderColor: colors.border }]} onPress={moveDown}><Ionicons name="chevron-down" size={24} color={theme.primaryLime} /><Text style={{ fontSize: 10, fontWeight: '600', color: theme.primaryLime, marginTop: 2 }}>Descendre</Text></Pressable>
+          <View style={{ backgroundColor: '#0A140B', borderRadius: 8, padding: 2, borderWidth: 2, borderColor: theme.primaryLime + '30', width: cellSz * TETRIS_COLS + 4, position: 'relative' }}>
+            {displayBoard.map((row, r) => <View key={r} style={{ flexDirection: 'row' }}>{row.map((cell, c) => <View key={c} style={[{ width: cellSz, height: cellSz, backgroundColor: '#111D13', borderWidth: 0.5, borderColor: '#1A2E1C' }, cell ? { backgroundColor: cell, borderColor: cell + '80', borderWidth: 1 } : {}]} />)}</View>)}
+            {gameOver ? <View style={{ ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.75)', alignItems: 'center', justifyContent: 'center', borderRadius: 6, gap: 14 }}><Text style={{ fontSize: 28, fontWeight: '800', color: '#FFF', letterSpacing: 3 }}>GAME OVER</Text><Pressable style={{ backgroundColor: theme.primaryLime, paddingHorizontal: 24, paddingVertical: 10, borderRadius: 12 }} onPress={restart}><Text style={{ fontSize: 15, fontWeight: '700', color: '#0D1B0F' }}>Rejouer</Text></Pressable></View> : null}
+            {isPaused && !gameOver ? <View style={{ ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.75)', alignItems: 'center', justifyContent: 'center', borderRadius: 6 }}><Text style={{ fontSize: 28, fontWeight: '800', color: '#FFF', letterSpacing: 3 }}>PAUSE</Text></View> : null}
           </View>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+          <View style={{ width: '100%', marginTop: 20, gap: 10 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 12 }}>
+              <Pressable style={[{ width: 72, height: 56, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 1 }, { backgroundColor: colors.surface, borderColor: colors.border }]} onPress={moveLeft}><Ionicons name="arrow-back" size={28} color={colors.textPrimary} /></Pressable>
+              <Pressable style={{ width: 72, height: 56, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.primaryLime }} onPress={hardDrop}><Ionicons name="arrow-down" size={28} color="#0D1B0F" /></Pressable>
+              <Pressable style={[{ width: 72, height: 56, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 1 }, { backgroundColor: colors.surface, borderColor: colors.border }]} onPress={moveRight}><Ionicons name="arrow-forward" size={28} color={colors.textPrimary} /></Pressable>
+            </View>
+            <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 12 }}>
+              <Pressable style={[{ flex: 1, height: 56, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 1 }, { backgroundColor: colors.surface, borderColor: colors.border }]} onPress={rotateCurrent}><Ionicons name="refresh" size={24} color={theme.primaryLime} /><Text style={{ fontSize: 10, fontWeight: '600', color: theme.primaryLime, marginTop: 2 }}>Rotation</Text></Pressable>
+              <Pressable style={[{ flex: 1, height: 56, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 1 }, { backgroundColor: colors.surface, borderColor: colors.border }]} onPress={moveDown}><Ionicons name="chevron-down" size={24} color={theme.primaryLime} /><Text style={{ fontSize: 10, fontWeight: '600', color: theme.primaryLime, marginTop: 2 }}>Descendre</Text></Pressable>
+            </View>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
     </GradientBackground>
   );
 }
@@ -327,8 +357,14 @@ export default function GamesScreen() {
   const [activeGame, setActiveGame] = useState<GameType>('menu');
   const { addPoints, points, subscriptionTier } = useApp();
   const { showAlert } = useAlert();
-  const { colors, shadows } = useTheme();
+  const { colors } = useTheme();
   const { t } = useLanguage();
+
+  const [screenDims, setScreenDims] = useState(() => Dimensions.get('window'));
+  useEffect(() => {
+    const sub = Dimensions.addEventListener('change', ({ window }) => setScreenDims(window));
+    return () => sub?.remove();
+  }, []);
 
   const gamesAccess = (subscriptionTier === 'elite' || subscriptionTier === 'expert') ? 5 : (subscriptionTier === 'premium' || subscriptionTier === 'pro') ? 3 : subscriptionTier === 'starter' ? 1 : 2;
 
@@ -353,61 +389,67 @@ export default function GamesScreen() {
   if (activeGame === 'quiz') return <QuizGame onWin={handleWin} onBack={() => setActiveGame('menu')} />;
   if (activeGame === 'tetris') return <TetrisGame onWin={handleWin} onBack={() => setActiveGame('menu')} />;
 
+  // Calculate card width for 2-column grid
+  const gridPadding = 16;
+  const gridGap = 14;
+  const cardWidth = Math.floor((screenDims.width - gridPadding * 2 - gridGap) / 2);
+
   return (
     <GradientBackground>
-    <SafeAreaView edges={['top']} style={menuStyles.container}>
-      <WeecoLabBanner />
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + 16 }} showsVerticalScrollIndicator={false}>
-        <NeuCard style={menuStyles.headerCard} elevated>
-          <View style={[menuStyles.brainIcon, { backgroundColor: colors.surfaceTinted, borderColor: theme.primary + '25' }]}>
-            <MaterialCommunityIcons name="brain" size={40} color={theme.primaryLime} />
-          </View>
-          <Text style={[menuStyles.title, { color: colors.textPrimary }]}>{t('games.title')}</Text>
-          <Text style={[menuStyles.subtitle, { color: colors.textSecondary }]}>{t('games.subtitle')}</Text>
-          <View style={menuStyles.pointsBanner}>
-            <Ionicons name="star" size={18} color={theme.gold} />
-            <Text style={menuStyles.pointsBannerText}>{points} {t('games.pointsAccumulated')}</Text>
-          </View>
-        </NeuCard>
-
-        <View style={menuStyles.gamesGrid}>
-          {gamesList.map((game) => (
-            <Pressable key={game.id} onPress={() => handleSelectGame(game)} style={[game.locked && { opacity: 0.5 }]}>
-            <NeuCard style={menuStyles.gameCard}>
-              {game.locked ? (
-                <View style={[menuStyles.gameIconCircle, { backgroundColor: colors.border }]}><Ionicons name="lock-closed" size={28} color={colors.textTertiary} /></View>
-              ) : (
-                <View style={[menuStyles.gameIconCircle, { backgroundColor: game.color + '20' }]}><Ionicons name={game.icon} size={28} color={game.color} /></View>
-              )}
-              <Text style={[menuStyles.gameCardName, { color: game.locked ? colors.textTertiary : colors.textPrimary }]}>{game.name}</Text>
-              <Text style={[menuStyles.gameCardDesc, { color: colors.textSecondary }]}>{game.locked ? t('games.locked') : game.description}</Text>
-              {!game.locked ? (
-                <LinearGradient colors={['#4CAF50', theme.primaryLime]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={menuStyles.playBadge}>
-                  <Ionicons name="play" size={12} color="#0D1B0F" />
-                  <Text style={menuStyles.playBadgeText}>{t('games.play')}</Text>
-                </LinearGradient>
-              ) : null}
-            </NeuCard>
-            </Pressable>
-          ))}
-        </View>
-
-        <NeuCard style={menuStyles.pointsInfoCard}>
-          <Text style={[menuStyles.pointsInfoTitle, { color: colors.textPrimary }]}>{t('games.howToEarn')}</Text>
-          {[
-            { icon: 'trophy' as const, color: theme.gold, text: t('games.winGame') },
-            { icon: 'create' as const, color: theme.primaryLime, text: t('games.publishPost') },
-            { icon: 'heart' as const, color: theme.heartRed, text: t('games.receiveLike') },
-            { icon: 'share-social' as const, color: theme.secondary, text: t('games.shareApp') },
-          ].map((item, i) => (
-            <View key={i} style={menuStyles.pointsInfoItem}>
-              <View style={[menuStyles.pointsInfoIconBg, { backgroundColor: item.color + '20' }]}><Ionicons name={item.icon} size={16} color={item.color} /></View>
-              <Text style={[menuStyles.pointsInfoText, { color: colors.textSecondary }]}>{item.text}</Text>
+      <SafeAreaView edges={['top']} style={menuStyles.container}>
+        <WeecoLabBanner />
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + 16 }} showsVerticalScrollIndicator={false}>
+          <NeuCard style={menuStyles.headerCard} elevated>
+            <View style={[menuStyles.brainIcon, { backgroundColor: colors.surfaceTinted, borderColor: theme.primary + '25' }]}>
+              <MaterialCommunityIcons name="brain" size={40} color={theme.primaryLime} />
             </View>
-          ))}
-        </NeuCard>
-      </ScrollView>
-    </SafeAreaView>
+            <Text style={[menuStyles.title, { color: colors.textPrimary }]}>{t('games.title')}</Text>
+            <Text style={[menuStyles.subtitle, { color: colors.textSecondary }]}>{t('games.subtitle')}</Text>
+            <View style={menuStyles.pointsBanner}>
+              <Ionicons name="star" size={18} color={theme.gold} />
+              <Text style={menuStyles.pointsBannerText}>{points} {t('games.pointsAccumulated')}</Text>
+            </View>
+          </NeuCard>
+
+          {/* Fixed 2-column grid layout */}
+          <View style={[menuStyles.gamesGrid, { paddingHorizontal: gridPadding }]}>
+            {gamesList.map((game) => (
+              <Pressable key={game.id} onPress={() => handleSelectGame(game)} style={[{ width: cardWidth }, game.locked && { opacity: 0.5 }]}>
+                <NeuCard style={menuStyles.gameCard}>
+                  {game.locked ? (
+                    <View style={[menuStyles.gameIconCircle, { backgroundColor: colors.border }]}><Ionicons name="lock-closed" size={28} color={colors.textTertiary} /></View>
+                  ) : (
+                    <View style={[menuStyles.gameIconCircle, { backgroundColor: game.color + '20' }]}><Ionicons name={game.icon} size={28} color={game.color} /></View>
+                  )}
+                  <Text style={[menuStyles.gameCardName, { color: game.locked ? colors.textTertiary : colors.textPrimary }]}>{game.name}</Text>
+                  <Text style={[menuStyles.gameCardDesc, { color: colors.textSecondary }]} numberOfLines={2}>{game.locked ? t('games.locked') : game.description}</Text>
+                  {!game.locked ? (
+                    <LinearGradient colors={['#4CAF50', theme.primaryLime]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={menuStyles.playBadge}>
+                      <Ionicons name="play" size={12} color="#0D1B0F" />
+                      <Text style={menuStyles.playBadgeText}>{t('games.play')}</Text>
+                    </LinearGradient>
+                  ) : null}
+                </NeuCard>
+              </Pressable>
+            ))}
+          </View>
+
+          <NeuCard style={menuStyles.pointsInfoCard}>
+            <Text style={[menuStyles.pointsInfoTitle, { color: colors.textPrimary }]}>{t('games.howToEarn')}</Text>
+            {[
+              { icon: 'trophy' as const, color: theme.gold, text: t('games.winGame') },
+              { icon: 'create' as const, color: theme.primaryLime, text: t('games.publishPost') },
+              { icon: 'heart' as const, color: theme.heartRed, text: t('games.receiveLike') },
+              { icon: 'share-social' as const, color: theme.secondary, text: t('games.shareApp') },
+            ].map((item, i) => (
+              <View key={i} style={menuStyles.pointsInfoItem}>
+                <View style={[menuStyles.pointsInfoIconBg, { backgroundColor: item.color + '20' }]}><Ionicons name={item.icon} size={16} color={item.color} /></View>
+                <Text style={[menuStyles.pointsInfoText, { color: colors.textSecondary }]}>{item.text}</Text>
+              </View>
+            ))}
+          </NeuCard>
+        </ScrollView>
+      </SafeAreaView>
     </GradientBackground>
   );
 }
@@ -442,14 +484,14 @@ const menuStyles = StyleSheet.create({
   subtitle: { fontSize: 14, marginTop: 4 },
   pointsBanner: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.gold + '12', borderRadius: 20, paddingHorizontal: 16, paddingVertical: 8, marginTop: 12, gap: 6 },
   pointsBannerText: { fontSize: 14, fontWeight: '700', color: theme.gold },
-  gamesGrid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 12, gap: 14, marginTop: 22 },
-  gameCard: { width: '46%' as any, flexGrow: 1, borderRadius: 26, padding: 22, alignItems: 'center' },
-  gameIconCircle: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
-  gameCardName: { fontSize: 16, fontWeight: '700', marginBottom: 4 },
-  gameCardDesc: { fontSize: 12, textAlign: 'center' },
-  playBadge: { flexDirection: 'row', alignItems: 'center', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 6, marginTop: 12, gap: 4 },
+  gamesGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 22 },
+  gameCard: { borderRadius: 26, padding: 20, alignItems: 'center' },
+  gameIconCircle: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
+  gameCardName: { fontSize: 15, fontWeight: '700', marginBottom: 4, textAlign: 'center' },
+  gameCardDesc: { fontSize: 12, textAlign: 'center', minHeight: 32 },
+  playBadge: { flexDirection: 'row', alignItems: 'center', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 6, marginTop: 10, gap: 4 },
   playBadgeText: { fontSize: 12, fontWeight: '700', color: '#0D1B0F' },
-  pointsInfoCard: { marginHorizontal: 16, marginBottom: 16, borderRadius: 26, padding: 22 },
+  pointsInfoCard: { marginHorizontal: 16, marginTop: 22, marginBottom: 16, borderRadius: 26, padding: 22 },
   pointsInfoTitle: { fontSize: 16, fontWeight: '700', marginBottom: 14 },
   pointsInfoItem: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 },
   pointsInfoIconBg: { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },

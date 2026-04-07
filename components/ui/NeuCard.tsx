@@ -9,10 +9,9 @@ interface NeuCardProps {
 }
 
 /**
- * True Neumorphic card with dual shadow illusion:
- * - Dark shadow on bottom-right (actual shadow)
- * - Light highlight on top-left (border trick)
- * Creates the premium "3D popped" effect from the reference design
+ * Neumorphic card with soft dual-shadow effect.
+ * Does NOT use overflow:hidden so child layout is never clipped/distorted.
+ * Shadow only applies to the container wrapper, not inner content sizing.
  */
 export function NeuCard({ children, style, elevated = false }: NeuCardProps) {
   const { isDark, colors } = useTheme();
@@ -20,16 +19,16 @@ export function NeuCard({ children, style, elevated = false }: NeuCardProps) {
   const darkShadow = Platform.select({
     ios: {
       shadowColor: isDark ? '#000000' : '#8A95A6',
-      shadowOffset: { width: elevated ? 6 : 4, height: elevated ? 8 : 6 },
-      shadowOpacity: isDark ? 0.6 : 0.35,
-      shadowRadius: elevated ? 18 : 12,
+      shadowOffset: { width: elevated ? 5 : 3, height: elevated ? 7 : 5 },
+      shadowOpacity: isDark ? 0.55 : 0.3,
+      shadowRadius: elevated ? 16 : 10,
     },
-    android: { elevation: isDark ? (elevated ? 14 : 10) : (elevated ? 10 : 7) },
+    android: { elevation: isDark ? (elevated ? 12 : 8) : (elevated ? 8 : 5) },
     default: {
       shadowColor: isDark ? '#000000' : '#8A95A6',
-      shadowOffset: { width: elevated ? 6 : 4, height: elevated ? 8 : 6 },
-      shadowOpacity: isDark ? 0.6 : 0.35,
-      shadowRadius: elevated ? 18 : 12,
+      shadowOffset: { width: elevated ? 5 : 3, height: elevated ? 7 : 5 },
+      shadowOpacity: isDark ? 0.55 : 0.3,
+      shadowRadius: elevated ? 16 : 10,
     },
   });
 
@@ -39,7 +38,6 @@ export function NeuCard({ children, style, elevated = false }: NeuCardProps) {
         styles.card,
         {
           backgroundColor: colors.surface,
-          // Top-left highlight border for light mode
           borderTopColor: isDark ? colors.border : 'rgba(255,255,255,0.65)',
           borderLeftColor: isDark ? colors.border : 'rgba(255,255,255,0.55)',
           borderRightColor: isDark ? colors.border : 'rgba(180,190,204,0.25)',
@@ -61,6 +59,6 @@ export function NeuCard({ children, style, elevated = false }: NeuCardProps) {
 const styles = StyleSheet.create({
   card: {
     borderRadius: 26,
-    overflow: 'hidden',
+    // No overflow:hidden — prevents layout distortion of child elements
   },
 });

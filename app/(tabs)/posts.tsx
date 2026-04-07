@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
   filterChipActive: { backgroundColor: '#4CAF50', borderColor: '#4CAF50' },
   filterChipText: { fontSize: 13, fontWeight: '600' },
   filterChipTextActive: { color: '#FFFFFF' },
-  articleCard: { borderRadius: 26 },
+  articleCard: { borderRadius: 26, overflow: 'hidden' },
   articleCover: { width: '100%', height: 180 },
   articleContent: { padding: 16 },
   articleMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
