@@ -106,19 +106,19 @@ export default function EditProfileScreen() {
         >
           <ScrollView
             style={{ flex: 1 }}
-            contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: insets.bottom + 110 }}
+            contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 110 }}
             showsVerticalScrollIndicator={false}
           >
             {/* Avatar Section */}
             <NeuCard style={s.avatarSection} elevated>
               <View style={[s.avatarOuterRing, {
-                borderColor: isDark ? '#4CAF5080' : '#4CAF5035',
-                backgroundColor: isDark ? '#4CAF5018' : '#4CAF500A',
+                borderColor: isDark ? '#4CAF5060' : '#4CAF5030',
+                backgroundColor: isDark ? '#4CAF5015' : '#4CAF5008',
               }]}>
                 <View style={[s.avatarInnerGlow, {
-                  backgroundColor: isDark ? '#4CAF5025' : '#4CAF5010',
+                  backgroundColor: isDark ? '#4CAF5020' : '#4CAF500C',
                 }]}>
-                  <Avatar initial={displayInitials} color="#4CAF50" size={92} fontSize={36} name={displayName} />
+                  <Avatar initial={displayInitials} color="#4CAF50" size={88} fontSize={34} name={displayName} />
                 </View>
               </View>
               <Text style={[s.emailText, { color: colors.textSecondary }]}>{user?.email}</Text>
@@ -131,17 +131,15 @@ export default function EditProfileScreen() {
 
             {/* Form Section */}
             <NeuCard style={s.formSection}>
-              <Text style={[s.sectionLabel, { color: isDark ? '#5A6270' : '#7A8898' }]}>{t('editProfile.personalInfo')}</Text>
+              <Text style={[s.sectionLabel, { color: isDark ? '#5A6270' : '#7A8A9C' }]}>{t('editProfile.personalInfo')}</Text>
 
               <View style={s.fieldGroup}>
                 <Text style={[s.fieldLabel, { color: colors.textPrimary }]}>{t('editProfile.fullName')}</Text>
                 <TextInput
                   style={[s.fieldInput, {
-                    backgroundColor: isDark ? '#1A1F26' : '#D8DEE6',
+                    backgroundColor: isDark ? '#1A1F26' : '#F4F6FA',
                     color: colors.textPrimary,
-                    borderColor: isDark ? '#21262D' : 'rgba(180,190,204,0.3)',
-                    borderTopColor: isDark ? '#21262D' : 'rgba(255,255,255,0.5)',
-                    borderLeftColor: isDark ? '#21262D' : 'rgba(255,255,255,0.4)',
+                    borderColor: isDark ? '#21262D' : '#D8DEE6',
                   }]}
                   value={fullName}
                   onChangeText={setFullName}
@@ -155,11 +153,9 @@ export default function EditProfileScreen() {
                 <Text style={[s.fieldLabel, { color: colors.textPrimary }]}>{t('editProfile.companyName')}</Text>
                 <TextInput
                   style={[s.fieldInput, {
-                    backgroundColor: isDark ? '#1A1F26' : '#D8DEE6',
+                    backgroundColor: isDark ? '#1A1F26' : '#F4F6FA',
                     color: colors.textPrimary,
-                    borderColor: isDark ? '#21262D' : 'rgba(180,190,204,0.3)',
-                    borderTopColor: isDark ? '#21262D' : 'rgba(255,255,255,0.5)',
-                    borderLeftColor: isDark ? '#21262D' : 'rgba(255,255,255,0.4)',
+                    borderColor: isDark ? '#21262D' : '#D8DEE6',
                   }]}
                   value={companyName}
                   onChangeText={setCompanyName}
@@ -173,11 +169,9 @@ export default function EditProfileScreen() {
                 <Text style={[s.fieldLabel, { color: colors.textPrimary }]}>{t('editProfile.phone')}</Text>
                 <TextInput
                   style={[s.fieldInput, {
-                    backgroundColor: isDark ? '#1A1F26' : '#D8DEE6',
+                    backgroundColor: isDark ? '#1A1F26' : '#F4F6FA',
                     color: colors.textPrimary,
-                    borderColor: isDark ? '#21262D' : 'rgba(180,190,204,0.3)',
-                    borderTopColor: isDark ? '#21262D' : 'rgba(255,255,255,0.5)',
-                    borderLeftColor: isDark ? '#21262D' : 'rgba(255,255,255,0.4)',
+                    borderColor: isDark ? '#21262D' : '#D8DEE6',
                   }]}
                   value={phone}
                   onChangeText={setPhone}
@@ -190,8 +184,8 @@ export default function EditProfileScreen() {
           </ScrollView>
         </KeyboardAvoidingView>
 
-        {/* Save Button - vibrant green gradient */}
-        <View style={[s.saveContainer, { paddingBottom: insets.bottom + 18 }]}>
+        {/* Save Button */}
+        <View style={[s.saveContainer, { paddingBottom: insets.bottom + 16 }]}>
           <Pressable
             style={[s.saveButton, saving && { opacity: 0.6 }]}
             onPress={handleSave}
@@ -207,7 +201,7 @@ export default function EditProfileScreen() {
                 <ActivityIndicator color="#FFF" size="small" />
               ) : (
                 <>
-                  <Ionicons name="checkmark-circle" size={24} color="#FFF" />
+                  <Ionicons name="checkmark-circle" size={22} color="#FFF" />
                   <Text style={s.saveText}>{t('editProfile.save')}</Text>
                 </>
               )}
@@ -228,77 +222,75 @@ const s = StyleSheet.create({
     paddingVertical: 12,
   },
   backButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { flex: 1, fontSize: 22, fontWeight: '700', textAlign: 'center' },
+  headerTitle: { flex: 1, fontSize: 20, fontWeight: '700', textAlign: 'center' },
 
   avatarSection: {
     alignItems: 'center',
-    paddingVertical: 32,
-    borderRadius: 28,
-    marginTop: 10,
-    marginBottom: 18,
-  },
-  avatarOuterRing: {
-    borderWidth: 4,
-    borderRadius: 62,
-    padding: 6,
+    paddingVertical: 28,
+    borderRadius: 24,
+    marginTop: 8,
     marginBottom: 16,
   },
+  avatarOuterRing: {
+    borderWidth: 3.5,
+    borderRadius: 58,
+    padding: 5,
+    marginBottom: 14,
+  },
   avatarInnerGlow: {
-    borderRadius: 54,
-    padding: 4,
+    borderRadius: 50,
+    padding: 3,
   },
-  emailText: { fontSize: 15, marginBottom: 12 },
+  emailText: { fontSize: 14, marginBottom: 10 },
   roleBadge: {
-    paddingHorizontal: 22,
-    paddingVertical: 8,
-    borderRadius: 18,
+    paddingHorizontal: 20,
+    paddingVertical: 7,
+    borderRadius: 16,
   },
-  roleText: { fontSize: 14, fontWeight: '700', color: '#4CAF50' },
+  roleText: { fontSize: 13, fontWeight: '700', color: '#4CAF50' },
 
   formSection: {
-    borderRadius: 28,
-    padding: 22,
-    gap: 20,
+    borderRadius: 24,
+    padding: 20,
+    gap: 18,
   },
   sectionLabel: {
     fontSize: 12,
     fontWeight: '700',
-    letterSpacing: 1.3,
+    letterSpacing: 1.2,
     textTransform: 'uppercase',
-    marginBottom: 4,
+    marginBottom: 2,
   },
-  fieldGroup: { gap: 8 },
-  fieldLabel: { fontSize: 15, fontWeight: '600' },
+  fieldGroup: { gap: 7 },
+  fieldLabel: { fontSize: 14, fontWeight: '600' },
   fieldInput: {
-    borderRadius: 16,
-    paddingHorizontal: 18,
-    paddingVertical: 16,
-    fontSize: 16,
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    fontSize: 15,
     borderWidth: 1,
-    borderTopWidth: 1.5,
-    borderLeftWidth: 1.5,
     ...(Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}),
   },
 
   saveContainer: {
-    paddingHorizontal: 18,
-    paddingTop: 14,
+    paddingHorizontal: 16,
+    paddingTop: 12,
   },
   saveButton: {
-    borderRadius: 24,
+    borderRadius: 22,
     overflow: 'hidden',
     ...Platform.select({
-      ios: { shadowColor: '#1B8A2F', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.4, shadowRadius: 14 },
-      android: { elevation: 10 },
-      default: { shadowColor: '#1B8A2F', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.4, shadowRadius: 14 },
+      ios: { shadowColor: '#1B8A2F', shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.35, shadowRadius: 12 },
+      android: { elevation: 8 },
+      default: { shadowColor: '#1B8A2F', shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.35, shadowRadius: 12 },
     }),
   },
   saveGradient: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 18,
-    gap: 10,
+    paddingVertical: 16,
+    gap: 8,
   },
-  saveText: { fontSize: 17, fontWeight: '700', color: '#FFF' },
+  saveText: { fontSize: 16, fontWeight: '700', color: '#FFF' },
 });

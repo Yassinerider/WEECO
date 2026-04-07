@@ -10,11 +10,9 @@ interface GradientBackgroundProps {
 export function GradientBackground({ children }: GradientBackgroundProps) {
   const { isDark } = useTheme();
 
-  // Light: Soft frosted bluish-white with inner glow feel
-  // Dark: Deep space charcoal
   const gradientColors: [string, string, string, string] = isDark
     ? ['#0D1117', '#0F1319', '#10141C', '#0D1117']
-    : ['#E2E8F0', '#DAE1EA', '#D2DAE4', '#C8D2DE'];
+    : ['#E8EDF4', '#E0E6EE', '#D8DFE8', '#D0D8E2'];
 
   return (
     <View style={styles.root}>
@@ -24,22 +22,26 @@ export function GradientBackground({ children }: GradientBackgroundProps) {
         end={{ x: 0.9, y: 1 }}
         style={styles.gradient}
       >
-        {/* Subtle inner glow overlay for frosted effect (light mode) */}
         {!isDark ? (
           <>
+            {/* Soft frosted glow spots */}
             <View style={styles.glowTopLeft} />
             <View style={styles.glowBottomRight} />
-            {/* Sparkle dots */}
-            <View style={[styles.sparkle, { top: '8%', left: '12%', width: 3, height: 3 }]} />
-            <View style={[styles.sparkle, { top: '15%', right: '18%', width: 4, height: 4 }]} />
-            <View style={[styles.sparkle, { top: '35%', left: '85%', width: 3, height: 3 }]} />
-            <View style={[styles.sparkle, { top: '55%', left: '8%', width: 2.5, height: 2.5 }]} />
-            <View style={[styles.sparkle, { top: '72%', right: '15%', width: 3.5, height: 3.5 }]} />
-            <View style={[styles.sparkle, { top: '88%', left: '45%', width: 2, height: 2 }]} />
+            <View style={styles.glowCenter} />
+            {/* Sparkle dots scattered */}
+            <View style={[styles.sparkle, { top: '5%', left: '15%', width: 3, height: 3 }]} />
+            <View style={[styles.sparkle, { top: '10%', right: '20%', width: 4, height: 4 }]} />
+            <View style={[styles.sparkle, { top: '22%', right: '8%', width: 3, height: 3 }]} />
+            <View style={[styles.sparkle, { top: '30%', left: '6%', width: 2.5, height: 2.5 }]} />
+            <View style={[styles.sparkle, { top: '42%', left: '88%', width: 3, height: 3 }]} />
+            <View style={[styles.sparkle, { top: '52%', left: '12%', width: 2.5, height: 2.5 }]} />
+            <View style={[styles.sparkle, { top: '64%', right: '15%', width: 3.5, height: 3.5 }]} />
+            <View style={[styles.sparkle, { top: '75%', left: '40%', width: 2, height: 2 }]} />
+            <View style={[styles.sparkle, { top: '82%', right: '30%', width: 3, height: 3 }]} />
+            <View style={[styles.sparkle, { top: '92%', left: '55%', width: 2.5, height: 2.5 }]} />
           </>
         ) : (
           <>
-            {/* Dark mode subtle star dots */}
             <View style={[styles.sparkleDark, { top: '6%', left: '15%', width: 2, height: 2 }]} />
             <View style={[styles.sparkleDark, { top: '12%', right: '22%', width: 3, height: 3 }]} />
             <View style={[styles.sparkleDark, { top: '28%', left: '78%', width: 2, height: 2 }]} />
@@ -62,39 +64,56 @@ const styles = StyleSheet.create({
   gradient: {
     flex: 1,
   },
-  // Frosted glow spots
   glowTopLeft: {
     position: 'absolute',
-    top: -40,
-    left: -40,
-    width: 200,
-    height: 200,
-    borderRadius: 100,
-    backgroundColor: 'rgba(255,255,255,0.25)',
+    top: -50,
+    left: -50,
+    width: 220,
+    height: 220,
+    borderRadius: 110,
+    backgroundColor: 'rgba(255,255,255,0.22)',
     ...Platform.select({
       ios: {
         shadowColor: '#FFFFFF',
         shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0.3,
-        shadowRadius: 60,
+        shadowOpacity: 0.25,
+        shadowRadius: 70,
       },
       default: {},
     }),
   },
   glowBottomRight: {
     position: 'absolute',
-    bottom: -60,
-    right: -60,
-    width: 240,
-    height: 240,
-    borderRadius: 120,
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    bottom: -70,
+    right: -70,
+    width: 260,
+    height: 260,
+    borderRadius: 130,
+    backgroundColor: 'rgba(255,255,255,0.14)',
     ...Platform.select({
       ios: {
         shadowColor: '#FFFFFF',
         shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0.2,
-        shadowRadius: 80,
+        shadowOpacity: 0.18,
+        shadowRadius: 90,
+      },
+      default: {},
+    }),
+  },
+  glowCenter: {
+    position: 'absolute',
+    top: '35%',
+    left: '25%',
+    width: 180,
+    height: 180,
+    borderRadius: 90,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#FFFFFF',
+        shadowOffset: { width: 0, height: 0 },
+        shadowOpacity: 0.12,
+        shadowRadius: 50,
       },
       default: {},
     }),
@@ -102,7 +121,7 @@ const styles = StyleSheet.create({
   sparkle: {
     position: 'absolute',
     borderRadius: 10,
-    backgroundColor: 'rgba(255,255,255,0.7)',
+    backgroundColor: 'rgba(255,255,255,0.65)',
   },
   sparkleDark: {
     position: 'absolute',

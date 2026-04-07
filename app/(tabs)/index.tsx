@@ -96,21 +96,20 @@ export default function ProfilScreen() {
     <GradientBackground>
     <SafeAreaView edges={['top']} style={s.container}>
       <WeecoLabBanner />
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + 20, paddingHorizontal: 18 }} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + 20, paddingHorizontal: 16 }} showsVerticalScrollIndicator={false}>
         <View style={responsive.isDesktop ? s.desktopWrapper : undefined}>
 
           {/* Profile Header Card */}
           <NeuCard style={s.profileHeader} elevated>
-            {/* Green glowing avatar */}
             <View style={s.avatarGlow}>
               <View style={[s.avatarOuterRing, {
-                borderColor: isDark ? '#4CAF5080' : '#4CAF5035',
-                backgroundColor: isDark ? '#4CAF5018' : '#4CAF500A',
+                borderColor: isDark ? '#4CAF5060' : '#4CAF5030',
+                backgroundColor: isDark ? '#4CAF5015' : '#4CAF5008',
               }]}>
                 <View style={[s.avatarInnerGlow, {
-                  backgroundColor: isDark ? '#4CAF5025' : '#4CAF5010',
+                  backgroundColor: isDark ? '#4CAF5020' : '#4CAF500C',
                 }]}>
-                  <Avatar initial={displayInitials} color="#4CAF50" size={92} fontSize={36} name={displayName} />
+                  <Avatar initial={displayInitials} color="#4CAF50" size={88} fontSize={34} name={displayName} />
                 </View>
               </View>
             </View>
@@ -120,12 +119,12 @@ export default function ProfilScreen() {
             {/* Tier badge */}
             <Pressable
               style={[s.tierBadge, {
-                borderColor: tierInfo.color + '45',
-                backgroundColor: isDark ? tierInfo.color + '18' : tierInfo.color + '10',
+                borderColor: tierInfo.color + '40',
+                backgroundColor: isDark ? tierInfo.color + '15' : tierInfo.color + '0C',
               }]}
               onPress={() => router.push('/subscription')}
             >
-              <Ionicons name={tierInfo.icon as any} size={16} color={tierInfo.color} />
+              <Ionicons name={tierInfo.icon as any} size={15} color={tierInfo.color} />
               <Text style={[s.tierBadgeText, { color: tierInfo.color }]}>{t('profile.plan')} {tierInfo.label}</Text>
               <Ionicons name="chevron-forward" size={14} color={tierInfo.color} />
             </Pressable>
@@ -133,10 +132,10 @@ export default function ProfilScreen() {
             {/* Edit profile button */}
             <Pressable
               style={[s.editProfileButton, {
-                backgroundColor: isDark ? '#21262D' : '#D8DEE6',
+                backgroundColor: isDark ? '#21262D' : '#DDE3EB',
                 borderColor: isDark ? '#2D333B' : 'rgba(255,255,255,0.5)',
-                borderTopColor: isDark ? '#2D333B' : 'rgba(255,255,255,0.7)',
-                borderLeftColor: isDark ? '#2D333B' : 'rgba(255,255,255,0.6)',
+                borderTopColor: isDark ? '#2D333B' : 'rgba(255,255,255,0.65)',
+                borderLeftColor: isDark ? '#2D333B' : 'rgba(255,255,255,0.55)',
               }]}
               onPress={() => router.push('/edit-profile' as any)}
             >
@@ -144,12 +143,12 @@ export default function ProfilScreen() {
             </Pressable>
           </NeuCard>
 
-          {/* Points Card - warm golden */}
+          {/* Points Card */}
           <NeuCard style={[s.pointsCard, {
-            backgroundColor: isDark ? '#1C1A10' : '#FFF8E8',
+            backgroundColor: isDark ? '#1C1A10' : '#FFF9EC',
           }]}>
-            <View style={[s.pointsIconBg, { backgroundColor: isDark ? '#3D350D' : '#FFE9A8' }]}>
-              <Ionicons name="star" size={26} color="#F5A623" />
+            <View style={[s.pointsIconBg, { backgroundColor: isDark ? '#3D350D' : '#FFEDB5' }]}>
+              <Ionicons name="star" size={24} color="#F5A623" />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={s.pointsValue}>{points} {t('profile.points')}</Text>
@@ -162,20 +161,20 @@ export default function ProfilScreen() {
             </Pressable>
           </NeuCard>
 
-          {/* Stats Row - 3 separate neumorphic cards */}
+          {/* Stats Row */}
           <View style={s.statsRow}>
             <NeuCard style={s.statItem}>
-              <Ionicons name="heart" size={24} color="#4CAF50" />
+              <Ionicons name="heart" size={22} color="#4CAF50" />
               <Text style={[s.statValue, { color: '#4CAF50' }]}>{matches.length}</Text>
               <Text style={[s.statLabel, { color: colors.textSecondary }]}>{t('profile.matches')}</Text>
             </NeuCard>
             <NeuCard style={s.statItem}>
-              <MaterialIcons name="school" size={24} color="#F97316" />
+              <MaterialIcons name="school" size={22} color="#F97316" />
               <Text style={[s.statValue, { color: '#F97316' }]}>12</Text>
               <Text style={[s.statLabel, { color: colors.textSecondary }]}>{t('profile.formations')}</Text>
             </NeuCard>
             <NeuCard style={s.statItem}>
-              <Ionicons name="star" size={24} color="#F5A623" />
+              <Ionicons name="star" size={22} color="#F5A623" />
               <Text style={[s.statValue, { color: '#F5A623' }]}>{points}</Text>
               <Text style={[s.statLabel, { color: colors.textSecondary }]}>{t('profile.points')}</Text>
             </NeuCard>
@@ -188,9 +187,9 @@ export default function ProfilScreen() {
                 key={index}
                 style={({ pressed }) => [
                   s.menuItem,
-                  { borderBottomColor: isDark ? colors.borderLight : 'rgba(180,190,204,0.2)' },
+                  { borderBottomColor: isDark ? colors.borderLight : 'rgba(190,200,215,0.25)' },
                   index === menuItems.length - 1 && { borderBottomWidth: 0 },
-                  pressed && { backgroundColor: isDark ? '#1A1F26' : 'rgba(200,210,222,0.3)' },
+                  pressed && { backgroundColor: isDark ? '#1A1F26' : 'rgba(210,218,228,0.4)' },
                 ]}
                 onPress={() => {
                   if (Platform.OS !== 'web') Haptics.selectionAsync();
@@ -198,7 +197,7 @@ export default function ProfilScreen() {
                 }}
               >
                 <View style={[s.menuIconBg, { backgroundColor: isDark ? '#1A2A1A' : '#DCF3DD' }]}>
-                  <MaterialIcons name={item.icon as any} size={22} color="#4CAF50" />
+                  <MaterialIcons name={item.icon as any} size={20} color="#4CAF50" />
                 </View>
                 <View style={s.menuTextContainer}>
                   <Text style={[s.menuLabel, { color: colors.textPrimary }]}>{item.label}</Text>
@@ -209,7 +208,7 @@ export default function ProfilScreen() {
                     <Text style={s.menuBadgeText}>{(item as any).badge > 99 ? '99+' : (item as any).badge}</Text>
                   </View>
                 ) : null}
-                <Ionicons name="chevron-forward" size={18} color={colors.textTertiary} />
+                <Ionicons name="chevron-forward" size={17} color={colors.textTertiary} />
               </Pressable>
             ))}
           </NeuCard>
@@ -224,7 +223,7 @@ export default function ProfilScreen() {
           ) : null}
 
           <Pressable style={s.logoutButton} onPress={handleLogout}>
-            <MaterialIcons name="logout" size={20} color={theme.error} />
+            <MaterialIcons name="logout" size={18} color={theme.error} />
             <Text style={s.logoutText}>{t('profile.logout')}</Text>
           </Pressable>
 
@@ -241,73 +240,75 @@ const s = StyleSheet.create({
   desktopWrapper: { maxWidth: 960, width: '100%', alignSelf: 'center' as const },
   profileHeader: {
     alignItems: 'center' as const,
-    paddingTop: 32,
-    paddingBottom: 28,
-    marginTop: 14,
-    borderRadius: 28,
+    paddingTop: 28,
+    paddingBottom: 24,
+    marginTop: 12,
+    borderRadius: 24,
   },
   avatarGlow: {
-    marginBottom: 6,
+    marginBottom: 4,
   },
   avatarOuterRing: {
-    borderWidth: 4,
-    borderRadius: 62,
-    padding: 6,
+    borderWidth: 3.5,
+    borderRadius: 58,
+    padding: 5,
   },
   avatarInnerGlow: {
-    borderRadius: 54,
-    padding: 4,
+    borderRadius: 50,
+    padding: 3,
   },
-  companyName: { fontSize: 24, fontWeight: '800', marginTop: 14, letterSpacing: 0.3 },
+  companyName: { fontSize: 22, fontWeight: '800', marginTop: 12, letterSpacing: 0.2 },
   companyType: { fontSize: 14, marginTop: 4 },
   tierBadge: {
-    flexDirection: 'row' as const, alignItems: 'center' as const, marginTop: 16,
-    paddingHorizontal: 20, paddingVertical: 10, borderRadius: 24, borderWidth: 1.5, gap: 7,
+    flexDirection: 'row' as const, alignItems: 'center' as const, marginTop: 14,
+    paddingHorizontal: 18, paddingVertical: 9, borderRadius: 22, borderWidth: 1.5, gap: 6,
   },
-  tierBadgeText: { fontSize: 14, fontWeight: '700' },
+  tierBadgeText: { fontSize: 13, fontWeight: '700' },
   editProfileButton: {
-    marginTop: 14, paddingHorizontal: 32, paddingVertical: 12, borderRadius: 24,
+    marginTop: 12, paddingHorizontal: 28, paddingVertical: 11, borderRadius: 22,
     borderWidth: 1,
   },
-  editProfileText: { fontSize: 15, fontWeight: '600' },
+  editProfileText: { fontSize: 14, fontWeight: '600' },
   pointsCard: {
     flexDirection: 'row' as const, alignItems: 'center' as const,
-    borderRadius: 26, padding: 20, marginTop: 18, gap: 14,
+    borderRadius: 24, padding: 18, marginTop: 16, gap: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(245,166,35,0.15)',
   },
-  pointsIconBg: { width: 52, height: 52, borderRadius: 26, alignItems: 'center' as const, justifyContent: 'center' as const },
-  pointsValue: { fontSize: 22, fontWeight: '800', color: '#F5A623' },
-  pointsSubtext: { fontSize: 12, marginTop: 3 },
-  pointsDetailBtn: { borderRadius: 16, overflow: 'hidden' as const },
-  pointsDetailGradient: { paddingHorizontal: 20, paddingVertical: 10, borderRadius: 16 },
-  pointsDetailText: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
-  statsRow: { flexDirection: 'row' as const, gap: 12, marginTop: 18 },
+  pointsIconBg: { width: 48, height: 48, borderRadius: 24, alignItems: 'center' as const, justifyContent: 'center' as const },
+  pointsValue: { fontSize: 20, fontWeight: '800', color: '#F5A623' },
+  pointsSubtext: { fontSize: 11, marginTop: 2 },
+  pointsDetailBtn: { borderRadius: 14, overflow: 'hidden' as const },
+  pointsDetailGradient: { paddingHorizontal: 18, paddingVertical: 9, borderRadius: 14 },
+  pointsDetailText: { fontSize: 13, fontWeight: '700', color: '#FFFFFF' },
+  statsRow: { flexDirection: 'row' as const, gap: 10, marginTop: 16 },
   statItem: {
     flex: 1, alignItems: 'center' as const,
-    borderRadius: 26, paddingVertical: 24, gap: 5,
+    borderRadius: 24, paddingVertical: 20, gap: 4,
   },
-  statValue: { fontSize: 28, fontWeight: '800' },
-  statLabel: { fontSize: 12, fontWeight: '500' },
-  menuSection: { borderRadius: 26, marginTop: 18 },
+  statValue: { fontSize: 26, fontWeight: '800' },
+  statLabel: { fontSize: 11, fontWeight: '500' },
+  menuSection: { borderRadius: 24, marginTop: 16 },
   menuItem: {
     flexDirection: 'row' as const, alignItems: 'center' as const,
-    paddingVertical: 17, paddingHorizontal: 18, borderBottomWidth: 1, gap: 14,
+    paddingVertical: 15, paddingHorizontal: 16, borderBottomWidth: 1, gap: 12,
   },
-  menuIconBg: { width: 44, height: 44, borderRadius: 15, alignItems: 'center' as const, justifyContent: 'center' as const },
+  menuIconBg: { width: 42, height: 42, borderRadius: 14, alignItems: 'center' as const, justifyContent: 'center' as const },
   menuTextContainer: { flex: 1 },
-  menuLabel: { fontSize: 16, fontWeight: '600' },
-  menuSubtitle: { fontSize: 12, marginTop: 2 },
+  menuLabel: { fontSize: 15, fontWeight: '600' },
+  menuSubtitle: { fontSize: 11, marginTop: 2 },
   logoutButton: {
     flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const,
-    marginTop: 24, paddingVertical: 16, borderRadius: 24,
-    backgroundColor: 'rgba(239,68,68,0.08)', borderWidth: 1, borderColor: 'rgba(239,68,68,0.18)', gap: 8,
+    marginTop: 22, paddingVertical: 14, borderRadius: 22,
+    backgroundColor: 'rgba(239,68,68,0.07)', borderWidth: 1, borderColor: 'rgba(239,68,68,0.15)', gap: 8,
   },
-  logoutText: { fontSize: 15, fontWeight: '600', color: theme.error },
-  adminButton: { borderRadius: 26, marginTop: 18 },
+  logoutText: { fontSize: 14, fontWeight: '600', color: theme.error },
+  adminButton: { borderRadius: 24, marginTop: 16 },
   adminButtonInner: {
     flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const,
-    paddingVertical: 16, gap: 8,
+    paddingVertical: 14, gap: 8,
   },
-  adminButtonText: { fontSize: 15, fontWeight: '600', color: '#4CAF50' },
+  adminButtonText: { fontSize: 14, fontWeight: '600', color: '#4CAF50' },
   menuBadge: {
     backgroundColor: '#EF4444',
     minWidth: 22,
@@ -319,5 +320,5 @@ const s = StyleSheet.create({
     marginRight: 4,
   },
   menuBadgeText: { fontSize: 11, fontWeight: '700' as const, color: '#FFFFFF' },
-  versionText: { textAlign: 'center' as const, fontSize: 12, marginTop: 22, marginBottom: 8 },
+  versionText: { textAlign: 'center' as const, fontSize: 12, marginTop: 20, marginBottom: 8 },
 });
