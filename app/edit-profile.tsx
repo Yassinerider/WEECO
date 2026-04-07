@@ -30,7 +30,7 @@ export default function EditProfileScreen() {
   const { user } = useAuth();
   const { showAlert } = useAlert();
   const { profile, profileLoading, updateProfile, refreshProfile } = useUserProfile();
-  const { colors, isDark } = useTheme();
+  const { colors, isDark, isGlass } = useTheme();
   const { t } = useLanguage();
 
   const [fullName, setFullName] = useState('');
@@ -88,6 +88,23 @@ export default function EditProfileScreen() {
   const displayName = profile?.full_name || profile?.company_name || user?.email?.split('@')[0] || '';
   const displayInitials = displayName.substring(0, 1).toUpperCase();
 
+  // Input field styles adapt per visual mode
+  const inputStyle = [
+    s.fieldInput,
+    {
+      backgroundColor: isDark ? '#1A1F26' : isGlass ? 'rgba(255,255,255,0.35)' : '#F4F6FA',
+      color: colors.textPrimary,
+      borderColor: isDark ? '#21262D' : isGlass ? 'rgba(185,198,218,0.3)' : '#D8DEE6',
+      // Glass mode: subtle inset look
+      ...(isGlass ? {
+        borderTopColor: 'rgba(175,188,210,0.25)',
+        borderLeftColor: 'rgba(180,192,212,0.22)',
+        borderBottomColor: 'rgba(255,255,255,0.5)',
+        borderRightColor: 'rgba(255,255,255,0.4)',
+      } : {}),
+    },
+  ];
+
   return (
     <GradientBackground>
       <SafeAreaView edges={['top']} style={s.container}>
@@ -112,17 +129,19 @@ export default function EditProfileScreen() {
             {/* Avatar Section */}
             <NeuCard style={s.avatarSection} elevated>
               <View style={[s.avatarOuterRing, {
-                borderColor: isDark ? '#4CAF5060' : '#4CAF5030',
-                backgroundColor: isDark ? '#4CAF5015' : '#4CAF5008',
+                borderColor: isDark ? '#4CAF5060' : isGlass ? 'rgba(76,175,80,0.18)' : '#4CAF5030',
+                backgroundColor: isDark ? '#4CAF5015' : isGlass ? 'rgba(76,175,80,0.06)' : '#4CAF5008',
               }]}>
                 <View style={[s.avatarInnerGlow, {
-                  backgroundColor: isDark ? '#4CAF5020' : '#4CAF500C',
+                  backgroundColor: isDark ? '#4CAF5020' : isGlass ? 'rgba(76,175,80,0.08)' : '#4CAF500C',
                 }]}>
                   <Avatar initial={displayInitials} color="#4CAF50" size={88} fontSize={34} name={displayName} />
                 </View>
               </View>
               <Text style={[s.emailText, { color: colors.textSecondary }]}>{user?.email}</Text>
-              <View style={[s.roleBadge, { backgroundColor: isDark ? '#1A2A1A' : '#DCF3DD' }]}>
+              <View style={[s.roleBadge, {
+                backgroundColor: isDark ? '#1A2A1A' : isGlass ? 'rgba(76,175,80,0.10)' : '#DCF3DD',
+              }]}>
                 <Text style={s.roleText}>
                   {profile?.role === 'trainer' ? t('profile.trainer') : profile?.role === 'admin' ? 'Admin' : t('profile.company')}
                 </Text>
@@ -136,11 +155,7 @@ export default function EditProfileScreen() {
               <View style={s.fieldGroup}>
                 <Text style={[s.fieldLabel, { color: colors.textPrimary }]}>{t('editProfile.fullName')}</Text>
                 <TextInput
-                  style={[s.fieldInput, {
-                    backgroundColor: isDark ? '#1A1F26' : '#F4F6FA',
-                    color: colors.textPrimary,
-                    borderColor: isDark ? '#21262D' : '#D8DEE6',
-                  }]}
+                  style={inputStyle}
                   value={fullName}
                   onChangeText={setFullName}
                   placeholder={t('editProfile.fullNamePlaceholder')}
@@ -152,11 +167,7 @@ export default function EditProfileScreen() {
               <View style={s.fieldGroup}>
                 <Text style={[s.fieldLabel, { color: colors.textPrimary }]}>{t('editProfile.companyName')}</Text>
                 <TextInput
-                  style={[s.fieldInput, {
-                    backgroundColor: isDark ? '#1A1F26' : '#F4F6FA',
-                    color: colors.textPrimary,
-                    borderColor: isDark ? '#21262D' : '#D8DEE6',
-                  }]}
+                  style={inputStyle}
                   value={companyName}
                   onChangeText={setCompanyName}
                   placeholder={t('editProfile.companyNamePlaceholder')}
@@ -168,11 +179,7 @@ export default function EditProfileScreen() {
               <View style={s.fieldGroup}>
                 <Text style={[s.fieldLabel, { color: colors.textPrimary }]}>{t('editProfile.phone')}</Text>
                 <TextInput
-                  style={[s.fieldInput, {
-                    backgroundColor: isDark ? '#1A1F26' : '#F4F6FA',
-                    color: colors.textPrimary,
-                    borderColor: isDark ? '#21262D' : '#D8DEE6',
-                  }]}
+                  style={inputStyle}
                   value={phone}
                   onChangeText={setPhone}
                   placeholder={t('editProfile.phonePlaceholder')}
@@ -223,7 +230,6 @@ const s = StyleSheet.create({
   },
   backButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   headerTitle: { flex: 1, fontSize: 20, fontWeight: '700', textAlign: 'center' },
-
   avatarSection: {
     alignItems: 'center',
     paddingVertical: 28,
@@ -248,7 +254,6 @@ const s = StyleSheet.create({
     borderRadius: 16,
   },
   roleText: { fontSize: 13, fontWeight: '700', color: '#4CAF50' },
-
   formSection: {
     borderRadius: 24,
     padding: 20,
@@ -271,7 +276,6 @@ const s = StyleSheet.create({
     borderWidth: 1,
     ...(Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}),
   },
-
   saveContainer: {
     paddingHorizontal: 16,
     paddingTop: 12,
