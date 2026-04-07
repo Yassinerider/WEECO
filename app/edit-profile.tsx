@@ -38,6 +38,10 @@ export default function EditProfileScreen() {
   const [phone, setPhone] = useState('');
   const [saving, setSaving] = useState(false);
 
+  const glR = isGlass ? 45 : 24;
+  const glRMed = isGlass ? 35 : 24;
+  const glRInput = isGlass ? 18 : 14;
+
   useEffect(() => {
     if (profile) {
       setFullName(profile.full_name || '');
@@ -94,13 +98,14 @@ export default function EditProfileScreen() {
     {
       backgroundColor: isDark ? '#1A1F26' : isGlass ? 'rgba(255,255,255,0.35)' : '#F4F6FA',
       color: colors.textPrimary,
-      borderColor: isDark ? '#21262D' : isGlass ? 'rgba(185,198,218,0.3)' : '#D8DEE6',
-      // Glass mode: subtle inset look
+      borderColor: isDark ? '#21262D' : isGlass ? 'rgba(200,212,228,0.35)' : '#D8DEE6',
+      borderRadius: glRInput,
+      // Glass mode: subtle inset look with white bottom/right highlight
       ...(isGlass ? {
-        borderTopColor: 'rgba(175,188,210,0.25)',
-        borderLeftColor: 'rgba(180,192,212,0.22)',
-        borderBottomColor: 'rgba(255,255,255,0.5)',
-        borderRightColor: 'rgba(255,255,255,0.4)',
+        borderTopColor: 'rgba(180,192,210,0.28)',
+        borderLeftColor: 'rgba(185,196,214,0.25)',
+        borderBottomColor: 'rgba(255,255,255,0.55)',
+        borderRightColor: 'rgba(255,255,255,0.45)',
       } : {}),
     },
   ];
@@ -127,20 +132,30 @@ export default function EditProfileScreen() {
             showsVerticalScrollIndicator={false}
           >
             {/* Avatar Section */}
-            <NeuCard style={s.avatarSection} elevated>
-              <View style={[s.avatarOuterRing, {
-                borderColor: isDark ? '#4CAF5060' : isGlass ? 'rgba(76,175,80,0.18)' : '#4CAF5030',
-                backgroundColor: isDark ? '#4CAF5015' : isGlass ? 'rgba(76,175,80,0.06)' : '#4CAF5008',
-              }]}>
-                <View style={[s.avatarInnerGlow, {
-                  backgroundColor: isDark ? '#4CAF5020' : isGlass ? 'rgba(76,175,80,0.08)' : '#4CAF500C',
-                }]}>
-                  <Avatar initial={displayInitials} color="#4CAF50" size={88} fontSize={34} name={displayName} />
+            <NeuCard style={[s.avatarSection, { borderRadius: glR }]} elevated>
+              {isGlass ? (
+                <View style={s.glassAvatarWrapper}>
+                  <View style={s.glassAvatarRing}>
+                    <Avatar initial={displayInitials} color="#4CAF50" size={100} fontSize={38} name={displayName} />
+                  </View>
+                  <View style={s.onlineDot} />
                 </View>
-              </View>
+              ) : (
+                <View style={[s.avatarOuterRing, {
+                  borderColor: isDark ? '#4CAF5060' : '#4CAF5030',
+                  backgroundColor: isDark ? '#4CAF5015' : '#4CAF5008',
+                }]}>
+                  <View style={[s.avatarInnerGlow, {
+                    backgroundColor: isDark ? '#4CAF5020' : '#4CAF500C',
+                  }]}>
+                    <Avatar initial={displayInitials} color="#4CAF50" size={88} fontSize={34} name={displayName} />
+                  </View>
+                </View>
+              )}
               <Text style={[s.emailText, { color: colors.textSecondary }]}>{user?.email}</Text>
               <View style={[s.roleBadge, {
-                backgroundColor: isDark ? '#1A2A1A' : isGlass ? 'rgba(76,175,80,0.10)' : '#DCF3DD',
+                backgroundColor: isDark ? '#1A2A1A' : isGlass ? 'rgba(76,175,80,0.08)' : '#DCF3DD',
+                borderRadius: isGlass ? 20 : 16,
               }]}>
                 <Text style={s.roleText}>
                   {profile?.role === 'trainer' ? t('profile.trainer') : profile?.role === 'admin' ? 'Admin' : t('profile.company')}
@@ -149,7 +164,7 @@ export default function EditProfileScreen() {
             </NeuCard>
 
             {/* Form Section */}
-            <NeuCard style={s.formSection}>
+            <NeuCard style={[s.formSection, { borderRadius: glRMed }]}>
               <Text style={[s.sectionLabel, { color: isDark ? '#5A6270' : '#7A8A9C' }]}>{t('editProfile.personalInfo')}</Text>
 
               <View style={s.fieldGroup}>
@@ -194,7 +209,7 @@ export default function EditProfileScreen() {
         {/* Save Button */}
         <View style={[s.saveContainer, { paddingBottom: insets.bottom + 16 }]}>
           <Pressable
-            style={[s.saveButton, saving && { opacity: 0.6 }]}
+            style={[s.saveButton, { borderRadius: isGlass ? 28 : 22 }, saving && { opacity: 0.6 }]}
             onPress={handleSave}
             disabled={saving}
           >
@@ -202,7 +217,7 @@ export default function EditProfileScreen() {
               colors={['#4CAF50', '#2E9D3E', '#1B8A2F']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
-              style={s.saveGradient}
+              style={[s.saveGradient, { borderRadius: isGlass ? 28 : 22 }]}
             >
               {saving ? (
                 <ActivityIndicator color="#FFF" size="small" />
@@ -233,7 +248,6 @@ const s = StyleSheet.create({
   avatarSection: {
     alignItems: 'center',
     paddingVertical: 28,
-    borderRadius: 24,
     marginTop: 8,
     marginBottom: 16,
   },
@@ -247,15 +261,45 @@ const s = StyleSheet.create({
     borderRadius: 50,
     padding: 3,
   },
+  // Glass avatar with white ring + online dot
+  glassAvatarWrapper: {
+    position: 'relative',
+    marginBottom: 14,
+  },
+  glassAvatarRing: {
+    borderWidth: 6,
+    borderColor: 'rgba(255,255,255,0.60)',
+    borderRadius: 62,
+    padding: 0,
+    ...Platform.select({
+      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.15, shadowRadius: 18 },
+      android: { elevation: 8 },
+      default: {},
+    }),
+  },
+  onlineDot: {
+    position: 'absolute',
+    bottom: 4,
+    right: 4,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: '#4ADE80',
+    borderWidth: 3,
+    borderColor: '#FFFFFF',
+    ...Platform.select({
+      ios: { shadowColor: '#4ADE80', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.5, shadowRadius: 6 },
+      android: { elevation: 4 },
+      default: {},
+    }),
+  },
   emailText: { fontSize: 14, marginBottom: 10 },
   roleBadge: {
     paddingHorizontal: 20,
     paddingVertical: 7,
-    borderRadius: 16,
   },
   roleText: { fontSize: 13, fontWeight: '700', color: '#4CAF50' },
   formSection: {
-    borderRadius: 24,
     padding: 20,
     gap: 18,
   },
@@ -269,7 +313,6 @@ const s = StyleSheet.create({
   fieldGroup: { gap: 7 },
   fieldLabel: { fontSize: 14, fontWeight: '600' },
   fieldInput: {
-    borderRadius: 14,
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontSize: 15,
@@ -281,12 +324,11 @@ const s = StyleSheet.create({
     paddingTop: 12,
   },
   saveButton: {
-    borderRadius: 22,
     overflow: 'hidden',
     ...Platform.select({
-      ios: { shadowColor: '#1B8A2F', shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.35, shadowRadius: 12 },
+      ios: { shadowColor: '#1B8A2F', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.35, shadowRadius: 18 },
       android: { elevation: 8 },
-      default: { shadowColor: '#1B8A2F', shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.35, shadowRadius: 12 },
+      default: { shadowColor: '#1B8A2F', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.35, shadowRadius: 18 },
     }),
   },
   saveGradient: {

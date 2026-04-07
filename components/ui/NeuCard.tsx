@@ -11,7 +11,7 @@ interface NeuCardProps {
 
 /**
  * Adaptive card component:
- * - Glass mode: Frosted semi-transparent white with blur backdrop + subtle white top/left border
+ * - Glass mode: Frosted semi-transparent white with strong blur + white top/left border + high border-radius
  * - Neumorphic mode: Solid card with dual shadow (dark bottom-right, white highlight top-left)
  * - Dark mode: Dark card with subtle border
  */
@@ -22,67 +22,72 @@ export function NeuCard({ children, style, elevated = false }: NeuCardProps) {
   if (isGlass) {
     const glassShadow = Platform.select({
       ios: {
-        shadowColor: '#7A8A9E',
-        shadowOffset: { width: 0, height: elevated ? 10 : 6 },
-        shadowOpacity: elevated ? 0.14 : 0.10,
-        shadowRadius: elevated ? 26 : 18,
+        shadowColor: '#6B7C8E',
+        shadowOffset: { width: 0, height: elevated ? 25 : 14 },
+        shadowOpacity: elevated ? 0.10 : 0.07,
+        shadowRadius: elevated ? 50 : 32,
       },
-      android: { elevation: elevated ? 6 : 3 },
+      android: { elevation: elevated ? 8 : 4 },
       default: {
-        shadowColor: '#7A8A9E',
-        shadowOffset: { width: 0, height: elevated ? 10 : 6 },
-        shadowOpacity: elevated ? 0.14 : 0.10,
-        shadowRadius: elevated ? 26 : 18,
+        shadowColor: '#6B7C8E',
+        shadowOffset: { width: 0, height: elevated ? 25 : 14 },
+        shadowOpacity: elevated ? 0.10 : 0.07,
+        shadowRadius: elevated ? 50 : 32,
       },
     });
 
     const useBlur = Platform.OS === 'ios';
+    const glassRadius = 35;
 
     if (useBlur) {
       return (
         <View
           style={[
-            styles.glassOuter,
+            { borderRadius: glassRadius, overflow: 'hidden' },
             glassShadow,
             style,
           ]}
         >
           <BlurView
-            intensity={elevated ? 55 : 45}
+            intensity={elevated ? 70 : 55}
             tint="light"
             style={[
-              styles.glassBlur,
               {
-                borderTopColor: 'rgba(255,255,255,0.75)',
-                borderLeftColor: 'rgba(255,255,255,0.6)',
-                borderRightColor: 'rgba(180,195,215,0.18)',
-                borderBottomColor: 'rgba(175,190,210,0.22)',
+                borderRadius: glassRadius,
+                overflow: 'hidden',
+                borderTopWidth: 1.5,
+                borderLeftWidth: 1.5,
+                borderRightWidth: 0.5,
+                borderBottomWidth: 0.5,
+                borderTopColor: 'rgba(255,255,255,0.60)',
+                borderLeftColor: 'rgba(255,255,255,0.50)',
+                borderRightColor: 'rgba(200,210,225,0.18)',
+                borderBottomColor: 'rgba(195,208,225,0.22)',
               },
             ]}
           >
-            <View style={styles.glassContent}>
-              {children}
-            </View>
+            <View>{children}</View>
           </BlurView>
         </View>
       );
     }
 
-    // Android/Web fallback - semi-transparent white
+    // Android/Web fallback - semi-transparent white matching reference
     return (
       <View
         style={[
-          styles.glassOuter,
           {
-            backgroundColor: elevated ? 'rgba(255,255,255,0.58)' : 'rgba(255,255,255,0.48)',
-            borderTopColor: 'rgba(255,255,255,0.78)',
-            borderLeftColor: 'rgba(255,255,255,0.62)',
-            borderRightColor: 'rgba(185,198,218,0.2)',
-            borderBottomColor: 'rgba(180,195,215,0.25)',
+            borderRadius: glassRadius,
+            overflow: 'hidden',
+            backgroundColor: elevated ? 'rgba(255,255,255,0.50)' : 'rgba(255,255,255,0.40)',
             borderTopWidth: 1.5,
             borderLeftWidth: 1.5,
             borderRightWidth: 0.5,
             borderBottomWidth: 0.5,
+            borderTopColor: 'rgba(255,255,255,0.60)',
+            borderLeftColor: 'rgba(255,255,255,0.50)',
+            borderRightColor: 'rgba(200,210,225,0.20)',
+            borderBottomColor: 'rgba(195,208,225,0.25)',
           },
           glassShadow,
           style,
@@ -113,8 +118,8 @@ export function NeuCard({ children, style, elevated = false }: NeuCardProps) {
   return (
     <View
       style={[
-        styles.card,
         {
+          borderRadius: 24,
           backgroundColor: isDark ? colors.surface : (elevated ? '#F2F5FA' : '#EDF1F7'),
           borderTopColor: isDark ? colors.border : 'rgba(255,255,255,0.7)',
           borderLeftColor: isDark ? colors.border : 'rgba(255,255,255,0.6)',
@@ -133,24 +138,3 @@ export function NeuCard({ children, style, elevated = false }: NeuCardProps) {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    borderRadius: 24,
-  },
-  glassOuter: {
-    borderRadius: 24,
-    overflow: 'hidden',
-  },
-  glassBlur: {
-    borderRadius: 24,
-    overflow: 'hidden',
-    borderTopWidth: 1.5,
-    borderLeftWidth: 1.5,
-    borderRightWidth: 0.5,
-    borderBottomWidth: 0.5,
-  },
-  glassContent: {
-    // Inner padding handled by parent style
-  },
-});
