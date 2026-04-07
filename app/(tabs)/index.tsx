@@ -98,25 +98,46 @@ export default function ProfilScreen() {
         <View style={responsive.isDesktop ? styles.desktopWrapper : undefined}>
           {/* Profile Header Card */}
           <View style={[styles.profileHeader, { backgroundColor: colors.surface, ...shadows.neumorphic }]}>
-            <View style={[styles.profileAvatarRing, { borderColor: theme.primary + '40' }]}>
-              <Avatar initial={displayInitials} color={theme.primary} size={88} fontSize={32} name={displayName} />
+            {/* Green glowing avatar */}
+            <View style={styles.avatarGlow}>
+              <View style={[styles.avatarOuterRing, { borderColor: isDark ? '#2E9D3E80' : '#2E9D3E30', backgroundColor: isDark ? '#2E9D3E15' : '#2E9D3E08' }]}>
+                <Avatar initial={displayInitials} color={theme.primary} size={90} fontSize={34} name={displayName} />
+              </View>
             </View>
             <Text style={[styles.companyName, { color: colors.textPrimary }]}>{displayName}</Text>
             <Text style={[styles.companyType, { color: colors.textSecondary }]}>{user?.email}</Text>
-            <Pressable style={[styles.tierBadge, { borderColor: tierInfo.color + '40', backgroundColor: isDark ? tierInfo.color + '15' : tierInfo.color + '10' }]} onPress={() => router.push('/subscription')}>
-              <Ionicons name={tierInfo.icon as any} size={16} color={tierInfo.color} />
+
+            {/* Tier badge - orange/gold pill */}
+            <Pressable
+              style={[styles.tierBadge, { borderColor: tierInfo.color + '50', backgroundColor: isDark ? tierInfo.color + '18' : tierInfo.color + '0C' }]}
+              onPress={() => router.push('/subscription')}
+            >
+              <Ionicons name={tierInfo.icon as any} size={15} color={tierInfo.color} />
               <Text style={[styles.tierBadgeText, { color: tierInfo.color }]}>{t('profile.plan')} {tierInfo.label}</Text>
-              <Ionicons name="chevron-forward" size={14} color={tierInfo.color} />
+              <Ionicons name="chevron-forward" size={13} color={tierInfo.color} />
             </Pressable>
-            <Pressable style={[styles.editProfileButton, { backgroundColor: isDark ? '#2A2A2A' : '#E4E9EE', borderColor: colors.border }]} onPress={() => router.push('/edit-profile' as any)}>
+
+            {/* Edit profile button - light grey pill */}
+            <Pressable
+              style={[styles.editProfileButton, {
+                backgroundColor: isDark ? '#21262D' : '#E8ECF0',
+                borderColor: isDark ? '#2D333B' : '#D0D6DC',
+              }]}
+              onPress={() => router.push('/edit-profile' as any)}
+            >
               <Text style={[styles.editProfileText, { color: colors.textPrimary }]}>{t('profile.editProfile')}</Text>
             </Pressable>
           </View>
 
-          {/* Points Card */}
-          <View style={[styles.pointsCard, { marginHorizontal: responsive.horizontalPadding, backgroundColor: isDark ? '#2A2200' : '#FFFBEB', borderColor: theme.gold + '20', ...shadows.card }]}>
-            <View style={[styles.pointsIconBg, { backgroundColor: theme.gold + '15' }]}>
-              <Ionicons name="star" size={24} color={theme.gold} />
+          {/* Points Card - warm golden */}
+          <View style={[styles.pointsCard, {
+            marginHorizontal: responsive.horizontalPadding,
+            backgroundColor: isDark ? '#1C1A10' : '#FFFDF5',
+            borderColor: isDark ? '#3D3520' : '#F0E6C8',
+            ...shadows.card,
+          }]}>
+            <View style={[styles.pointsIconBg, { backgroundColor: isDark ? '#3D350D' : '#FFF3D0' }]}>
+              <Ionicons name="star" size={24} color="#F5A623" />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.pointsValue}>{points} {t('profile.points')}</Text>
@@ -127,21 +148,21 @@ export default function ProfilScreen() {
             </Pressable>
           </View>
 
-          {/* Stats Row */}
+          {/* Stats Row - 3 separate white cards */}
           <View style={[styles.statsRow, { marginHorizontal: responsive.horizontalPadding }]}>
             <View style={[styles.statItem, { backgroundColor: colors.surface, ...shadows.neumorphic }]}>
-              <Ionicons name="heart" size={20} color={theme.primary} />
+              <Ionicons name="heart" size={22} color={theme.primary} />
               <Text style={[styles.statValue, { color: theme.primary }]}>{matches.length}</Text>
               <Text style={[styles.statLabel, { color: colors.textSecondary }]}>{t('profile.matches')}</Text>
             </View>
             <View style={[styles.statItem, { backgroundColor: colors.surface, ...shadows.neumorphic }]}>
-              <MaterialIcons name="school" size={20} color={theme.accent} />
+              <MaterialIcons name="school" size={22} color={theme.accent} />
               <Text style={[styles.statValue, { color: theme.accent }]}>12</Text>
               <Text style={[styles.statLabel, { color: colors.textSecondary }]}>{t('profile.formations')}</Text>
             </View>
             <View style={[styles.statItem, { backgroundColor: colors.surface, ...shadows.neumorphic }]}>
-              <Ionicons name="star" size={20} color={theme.gold} />
-              <Text style={[styles.statValue, { color: theme.gold }]}>{points}</Text>
+              <Ionicons name="star" size={22} color="#F5A623" />
+              <Text style={[styles.statValue, { color: '#F5A623' }]}>{points}</Text>
               <Text style={[styles.statLabel, { color: colors.textSecondary }]}>{t('profile.points')}</Text>
             </View>
           </View>
@@ -151,13 +172,18 @@ export default function ProfilScreen() {
             {menuItems.map((item, index) => (
               <Pressable
                 key={index}
-                style={({ pressed }) => [styles.menuItem, { borderBottomColor: colors.borderLight }, pressed && { backgroundColor: colors.surfaceTinted }]}
+                style={({ pressed }) => [
+                  styles.menuItem,
+                  { borderBottomColor: colors.borderLight },
+                  index === menuItems.length - 1 && { borderBottomWidth: 0 },
+                  pressed && { backgroundColor: colors.surfaceTinted },
+                ]}
                 onPress={() => {
                   if (Platform.OS !== 'web') Haptics.selectionAsync();
                   router.push(item.route as any);
                 }}
               >
-                <View style={[styles.menuIconBg, { backgroundColor: colors.surfaceTinted }]}>
+                <View style={[styles.menuIconBg, { backgroundColor: isDark ? '#1A2A1A' : '#E8F5E9' }]}>
                   <MaterialIcons name={item.icon as any} size={22} color={theme.primary} />
                 </View>
                 <View style={styles.menuTextContainer}>
@@ -170,7 +196,7 @@ export default function ProfilScreen() {
           </View>
 
           {profile?.role === 'admin' ? (
-            <Pressable style={[styles.adminButton, { marginHorizontal: responsive.horizontalPadding }]} onPress={() => router.push('/admin' as any)}>
+            <Pressable style={[styles.adminButton, { marginHorizontal: responsive.horizontalPadding, backgroundColor: colors.surface, ...shadows.card }]} onPress={() => router.push('/admin' as any)}>
               <MaterialIcons name="admin-panel-settings" size={20} color={theme.primary} />
               <Text style={styles.adminButtonText}>{t('profile.adminPanel')}</Text>
             </Pressable>
@@ -200,53 +226,59 @@ const styles = StyleSheet.create({
     marginTop: 12,
     borderRadius: 24,
   },
-  profileAvatarRing: { borderWidth: 3, borderRadius: 50, padding: 3 },
-  companyName: { fontSize: 22, fontWeight: '700', marginTop: 14 },
-  companyType: { fontSize: 14, marginTop: 2 },
+  avatarGlow: {
+    marginBottom: 4,
+  },
+  avatarOuterRing: {
+    borderWidth: 4,
+    borderRadius: 56,
+    padding: 5,
+  },
+  companyName: { fontSize: 22, fontWeight: '700', marginTop: 12 },
+  companyType: { fontSize: 14, marginTop: 3 },
   tierBadge: {
-    flexDirection: 'row' as const, alignItems: 'center' as const, marginTop: 12,
-    paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, borderWidth: 1.5, gap: 6,
+    flexDirection: 'row' as const, alignItems: 'center' as const, marginTop: 14,
+    paddingHorizontal: 18, paddingVertical: 9, borderRadius: 22, borderWidth: 1.5, gap: 6,
   },
   tierBadgeText: { fontSize: 13, fontWeight: '700' },
   editProfileButton: {
-    marginTop: 12, paddingHorizontal: 24, paddingVertical: 10, borderRadius: 20, borderWidth: 1,
+    marginTop: 12, paddingHorizontal: 28, paddingVertical: 10, borderRadius: 22, borderWidth: 1,
   },
   editProfileText: { fontSize: 14, fontWeight: '600' },
   pointsCard: {
     flexDirection: 'row' as const, alignItems: 'center' as const,
-    borderRadius: 20, padding: 16, marginTop: 16, marginBottom: 16, gap: 12, borderWidth: 1,
+    borderRadius: 22, padding: 16, marginTop: 16, marginBottom: 16, gap: 12, borderWidth: 1,
   },
   pointsIconBg: { width: 48, height: 48, borderRadius: 24, alignItems: 'center' as const, justifyContent: 'center' as const },
-  pointsValue: { fontSize: 18, fontWeight: '700', color: theme.gold },
+  pointsValue: { fontSize: 20, fontWeight: '800', color: '#F5A623' },
   pointsSubtext: { fontSize: 12, marginTop: 2 },
-  pointsDetailBtn: { backgroundColor: theme.gold, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 8 },
+  pointsDetailBtn: { backgroundColor: '#F5A623', borderRadius: 14, paddingHorizontal: 18, paddingVertical: 9 },
   pointsDetailText: { fontSize: 13, fontWeight: '700', color: '#FFFFFF' },
   statsRow: { flexDirection: 'row' as const, gap: 10, marginBottom: 16 },
   statItem: {
     flex: 1, alignItems: 'center' as const,
-    borderRadius: 20, paddingVertical: 18, gap: 4,
+    borderRadius: 22, paddingVertical: 20, gap: 4,
   },
-  statValue: { fontSize: 24, fontWeight: '700' },
+  statValue: { fontSize: 26, fontWeight: '800' },
   statLabel: { fontSize: 12, fontWeight: '500' },
-  menuSection: { borderRadius: 20, overflow: 'hidden' as const },
+  menuSection: { borderRadius: 22, overflow: 'hidden' as const },
   menuItem: {
     flexDirection: 'row' as const, alignItems: 'center' as const,
-    paddingVertical: 14, paddingHorizontal: 16, borderBottomWidth: 1,
+    paddingVertical: 15, paddingHorizontal: 16, borderBottomWidth: 1,
   },
-  menuIconBg: { width: 40, height: 40, borderRadius: 14, alignItems: 'center' as const, justifyContent: 'center' as const },
+  menuIconBg: { width: 42, height: 42, borderRadius: 14, alignItems: 'center' as const, justifyContent: 'center' as const },
   menuTextContainer: { flex: 1, marginLeft: 12 },
   menuLabel: { fontSize: 15, fontWeight: '600' },
   menuSubtitle: { fontSize: 12, marginTop: 1 },
   logoutButton: {
     flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const,
-    marginTop: 24, paddingVertical: 14, borderRadius: 20,
-    backgroundColor: theme.error + '10', borderWidth: 1, borderColor: theme.error + '25', gap: 8,
+    marginTop: 24, paddingVertical: 14, borderRadius: 22,
+    backgroundColor: 'rgba(239,68,68,0.08)', borderWidth: 1, borderColor: 'rgba(239,68,68,0.18)', gap: 8,
   },
   logoutText: { fontSize: 15, fontWeight: '600', color: theme.error },
   adminButton: {
     flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const,
-    marginTop: 16, paddingVertical: 14, borderRadius: 20,
-    backgroundColor: theme.primary + '10', borderWidth: 1, borderColor: theme.primary + '25', gap: 8,
+    marginTop: 16, paddingVertical: 14, borderRadius: 22, gap: 8,
   },
   adminButtonText: { fontSize: 15, fontWeight: '600', color: theme.primary },
   versionText: { textAlign: 'center' as const, fontSize: 12, marginTop: 20 },

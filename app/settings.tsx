@@ -10,7 +10,7 @@ import {
   Modal,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons, MaterialIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { theme } from '../constants/theme';
@@ -43,9 +43,8 @@ export default function SettingsScreen() {
   return (
     <GradientBackground>
     <SafeAreaView edges={['top']} style={styles.container}>
-      <WeecoLabBanner />
       {/* Header */}
-      <View style={[styles.header, { backgroundColor: 'transparent' }]}>
+      <View style={styles.header}>
         <Pressable style={styles.backButton} onPress={() => router.back()}>
           <Ionicons name="chevron-back" size={24} color={colors.textPrimary} />
         </Pressable>
@@ -55,10 +54,10 @@ export default function SettingsScreen() {
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + 24, paddingHorizontal: 16 }} showsVerticalScrollIndicator={false}>
         {/* Account Section */}
-        <Text style={[styles.sectionTitle, { color: colors.textTertiary }]}>{t('settings.account')}</Text>
+        <Text style={[styles.sectionTitle, { color: isDark ? '#5A6270' : '#7A8494' }]}>{t('settings.account')}</Text>
         <View style={[styles.section, { backgroundColor: colors.surface, ...shadows.neumorphic }]}>
           <Pressable style={[styles.settingItem, { borderBottomColor: colors.borderLight }]} onPress={() => showAlert(t('settings.email'), 'Coming soon.')}>
-            <View style={[styles.iconBg, { backgroundColor: isDark ? '#1A2A1A' : '#E8F5E9' }]}>
+            <View style={[styles.iconBg, { backgroundColor: isDark ? '#122212' : '#E0F2E0' }]}>
               <Ionicons name="mail" size={20} color={theme.primary} />
             </View>
             <View style={styles.settingInfo}>
@@ -67,9 +66,9 @@ export default function SettingsScreen() {
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.textTertiary} />
           </Pressable>
-          <Pressable style={styles.settingItem} onPress={() => showAlert(t('settings.password'), 'Coming soon.')}>
-            <View style={[styles.iconBg, { backgroundColor: isDark ? '#2A1F00' : '#FFF7ED' }]}>
-              <Ionicons name="lock-closed" size={20} color={theme.accent} />
+          <Pressable style={[styles.settingItem, { borderBottomWidth: 0 }]} onPress={() => showAlert(t('settings.password'), 'Coming soon.')}>
+            <View style={[styles.iconBg, { backgroundColor: isDark ? '#2A1A00' : '#FFF0D8' }]}>
+              <Ionicons name="lock-closed" size={20} color="#F5A623" />
             </View>
             <View style={styles.settingInfo}>
               <Text style={[styles.settingLabel, { color: colors.textPrimary }]}>{t('settings.password')}</Text>
@@ -80,10 +79,10 @@ export default function SettingsScreen() {
         </View>
 
         {/* Appearance Section */}
-        <Text style={[styles.sectionTitle, { color: colors.textTertiary }]}>{t('settings.appearance')}</Text>
+        <Text style={[styles.sectionTitle, { color: isDark ? '#5A6270' : '#7A8494' }]}>{t('settings.appearance')}</Text>
         <View style={[styles.section, { backgroundColor: colors.surface, ...shadows.neumorphic }]}>
           <View style={[styles.settingItem, { borderBottomColor: colors.borderLight }]}>
-            <View style={[styles.iconBg, { backgroundColor: isDark ? '#1A1030' : '#F0ECF8' }]}>
+            <View style={[styles.iconBg, { backgroundColor: isDark ? '#18102C' : '#EDE8F8' }]}>
               <Ionicons name="moon" size={20} color="#7C3AED" />
             </View>
             <View style={styles.settingInfo}>
@@ -93,13 +92,13 @@ export default function SettingsScreen() {
             <Switch
               value={isDark}
               onValueChange={handleToggleDark}
-              trackColor={{ false: colors.border, true: theme.primary }}
+              trackColor={{ false: '#C0C8D0', true: theme.primary }}
               thumbColor="#FFFFFF"
-              ios_backgroundColor={colors.border}
+              ios_backgroundColor="#C0C8D0"
             />
           </View>
-          <Pressable style={styles.settingItem} onPress={() => setLangModalVisible(true)}>
-            <View style={[styles.iconBg, { backgroundColor: isDark ? '#0A1A2A' : '#EBF2FF' }]}>
+          <Pressable style={[styles.settingItem, { borderBottomWidth: 0 }]} onPress={() => setLangModalVisible(true)}>
+            <View style={[styles.iconBg, { backgroundColor: isDark ? '#0C1828' : '#E0ECFA' }]}>
               <Ionicons name="language" size={20} color={theme.secondary} />
             </View>
             <View style={styles.settingInfo}>
@@ -111,10 +110,10 @@ export default function SettingsScreen() {
         </View>
 
         {/* About Section */}
-        <Text style={[styles.sectionTitle, { color: colors.textTertiary }]}>{t('settings.about')}</Text>
+        <Text style={[styles.sectionTitle, { color: isDark ? '#5A6270' : '#7A8494' }]}>{t('settings.about')}</Text>
         <View style={[styles.section, { backgroundColor: colors.surface, ...shadows.neumorphic }]}>
           <View style={[styles.settingItem, { borderBottomColor: colors.borderLight }]}>
-            <View style={[styles.iconBg, { backgroundColor: isDark ? '#1A2A1A' : '#E8F5E9' }]}>
+            <View style={[styles.iconBg, { backgroundColor: isDark ? '#122212' : '#E0F2E0' }]}>
               <Ionicons name="information-circle" size={20} color={theme.primary} />
             </View>
             <View style={styles.settingInfo}>
@@ -122,9 +121,9 @@ export default function SettingsScreen() {
               <Text style={[styles.settingValue, { color: colors.textTertiary }]}>WEECO LAB v1.0.0</Text>
             </View>
           </View>
-          <Pressable style={styles.settingItem} onPress={() => showAlert(t('settings.licenses'), 'Coming soon.')}>
-            <View style={[styles.iconBg, { backgroundColor: isDark ? '#2A2200' : '#FFFBEB' }]}>
-              <Ionicons name="document-text" size={20} color={theme.gold} />
+          <Pressable style={[styles.settingItem, { borderBottomWidth: 0 }]} onPress={() => showAlert(t('settings.licenses'), 'Coming soon.')}>
+            <View style={[styles.iconBg, { backgroundColor: isDark ? '#2A1A00' : '#FFF0D8' }]}>
+              <Ionicons name="document-text" size={20} color="#F5A623" />
             </View>
             <View style={styles.settingInfo}>
               <Text style={[styles.settingLabel, { color: colors.textPrimary }]}>{t('settings.licenses')}</Text>
@@ -158,7 +157,7 @@ export default function SettingsScreen() {
                 >
                   <Text style={[modalStyles.langText, { color: colors.textPrimary }]}>{lang.label}</Text>
                   {language === lang.code ? (
-                    <Ionicons name="checkmark-circle" size={22} color={theme.primary} />
+                    <Ionicons name="checkmark-circle" size={24} color={theme.primary} />
                   ) : null}
                 </Pressable>
               ))}
@@ -178,21 +177,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8, paddingVertical: 10,
   },
   backButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { flex: 1, fontSize: 18, fontWeight: '700', textAlign: 'center' },
+  headerTitle: { flex: 1, fontSize: 20, fontWeight: '700', textAlign: 'center' },
   sectionTitle: {
-    fontSize: 12, fontWeight: '700', letterSpacing: 1,
+    fontSize: 12, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase',
     paddingHorizontal: 4, marginTop: 24, marginBottom: 10,
   },
-  section: { borderRadius: 20, overflow: 'hidden' },
+  section: { borderRadius: 22, overflow: 'hidden' },
   settingItem: {
     flexDirection: 'row', alignItems: 'center',
-    paddingVertical: 14, paddingHorizontal: 16, borderBottomWidth: 1,
+    paddingVertical: 15, paddingHorizontal: 16, borderBottomWidth: 1,
     borderBottomColor: 'transparent', gap: 12,
   },
-  iconBg: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  iconBg: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   settingInfo: { flex: 1 },
   settingLabel: { fontSize: 15, fontWeight: '600' },
-  settingValue: { fontSize: 12, marginTop: 1 },
+  settingValue: { fontSize: 12, marginTop: 2 },
 });
 
 const modalStyles = StyleSheet.create({

@@ -63,7 +63,7 @@ export default function MatchesScreen() {
       <Text style={[styles.sectionLabel2, { paddingHorizontal: responsive.horizontalPadding, color: colors.textTertiary }]}>{t('matches.conversations')}</Text>
       <ScrollView style={styles.chatList} contentContainerStyle={{ paddingBottom: insets.bottom + 16, paddingHorizontal: responsive.horizontalPadding }} showsVerticalScrollIndicator={false}>
         {matches.map((match) => (
-          <Pressable key={match.id} style={[styles.chatItem, { borderBottomColor: colors.borderLight, backgroundColor: colors.surface, ...shadows.neumorphic, marginBottom: 10, borderRadius: 18, paddingHorizontal: 14, borderBottomWidth: 0 }]} onPress={() => handleOpenChat(match.id)}>
+          <Pressable key={match.id} style={[styles.chatItem, { borderBottomColor: colors.borderLight, backgroundColor: colors.surface, ...shadows.neumorphic, marginBottom: 12, borderRadius: 22, paddingHorizontal: 14, borderBottomWidth: 0 }]} onPress={() => handleOpenChat(match.id)}>
             <Avatar initial={match.trainerInitial} color={match.trainerAvatarColor} size={52} fontSize={20} name={match.trainerName} photoUrl={match.trainerPhotoUrl} localAvatar={match.trainerLocalAvatar} />
             <View style={styles.chatInfo}>
               <View style={styles.chatInfoTop}>

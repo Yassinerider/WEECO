@@ -19,7 +19,6 @@ import { theme } from '../constants/theme';
 import { useAuth, useAlert } from '../template';
 import { useUserProfile } from '../hooks/useUserProfile';
 import { Avatar } from '../components/ui/Avatar';
-import { WeecoLabBanner } from '../components/ui/WeecoLabBanner';
 import { GradientBackground } from '../components/layout/GradientBackground';
 import { useTheme } from '../contexts/ThemeContext';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -77,7 +76,6 @@ export default function EditProfileScreen() {
     return (
       <GradientBackground>
         <SafeAreaView edges={['top']} style={styles.container}>
-          <WeecoLabBanner />
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
             <ActivityIndicator size="large" color={theme.primary} />
           </View>
@@ -92,8 +90,8 @@ export default function EditProfileScreen() {
   return (
     <GradientBackground>
       <SafeAreaView edges={['top']} style={styles.container}>
-        <WeecoLabBanner />
-        <View style={[styles.header, { backgroundColor: 'transparent' }]}>
+        {/* Header */}
+        <View style={styles.header}>
           <Pressable style={styles.backButton} onPress={() => router.back()}>
             <Ionicons name="chevron-back" size={24} color={colors.textPrimary} />
           </Pressable>
@@ -112,25 +110,29 @@ export default function EditProfileScreen() {
           >
             {/* Avatar Section */}
             <View style={[styles.avatarSection, { backgroundColor: colors.surface, ...shadows.neumorphic }]}>
-              <View style={[styles.avatarRing, { borderColor: theme.primary + '40' }]}>
-                <Avatar initial={displayInitials} color={theme.primary} size={88} fontSize={32} name={displayName} />
+              <View style={[styles.avatarOuterRing, { borderColor: isDark ? '#2E9D3E80' : '#2E9D3E30', backgroundColor: isDark ? '#2E9D3E15' : '#2E9D3E08' }]}>
+                <Avatar initial={displayInitials} color={theme.primary} size={90} fontSize={34} name={displayName} />
               </View>
               <Text style={[styles.emailText, { color: colors.textSecondary }]}>{user?.email}</Text>
-              <View style={[styles.roleBadge, { backgroundColor: isDark ? theme.primary + '20' : theme.primary + '12' }]}>
+              <View style={[styles.roleBadge, { backgroundColor: isDark ? '#1A2A1A' : '#E0F2E0' }]}>
                 <Text style={[styles.roleText, { color: theme.primary }]}>
                   {profile?.role === 'trainer' ? t('profile.trainer') : profile?.role === 'admin' ? 'Admin' : t('profile.company')}
                 </Text>
               </View>
             </View>
 
-            {/* Form Fields */}
+            {/* Form Section */}
             <View style={[styles.formSection, { backgroundColor: colors.surface, ...shadows.neumorphic }]}>
-              <Text style={[styles.sectionLabel, { color: colors.textTertiary }]}>{t('editProfile.personalInfo')}</Text>
+              <Text style={[styles.sectionLabel, { color: isDark ? '#5A6270' : '#7A8494' }]}>{t('editProfile.personalInfo')}</Text>
 
               <View style={styles.fieldGroup}>
                 <Text style={[styles.fieldLabel, { color: colors.textPrimary }]}>{t('editProfile.fullName')}</Text>
                 <TextInput
-                  style={[styles.fieldInput, { backgroundColor: colors.inputBg, color: colors.textPrimary, borderColor: colors.border }]}
+                  style={[styles.fieldInput, {
+                    backgroundColor: isDark ? '#1A1F26' : '#F2F4F7',
+                    color: colors.textPrimary,
+                    borderColor: isDark ? '#21262D' : '#E0E4EA',
+                  }]}
                   value={fullName}
                   onChangeText={setFullName}
                   placeholder={t('editProfile.fullNamePlaceholder')}
@@ -142,7 +144,11 @@ export default function EditProfileScreen() {
               <View style={styles.fieldGroup}>
                 <Text style={[styles.fieldLabel, { color: colors.textPrimary }]}>{t('editProfile.companyName')}</Text>
                 <TextInput
-                  style={[styles.fieldInput, { backgroundColor: colors.inputBg, color: colors.textPrimary, borderColor: colors.border }]}
+                  style={[styles.fieldInput, {
+                    backgroundColor: isDark ? '#1A1F26' : '#F2F4F7',
+                    color: colors.textPrimary,
+                    borderColor: isDark ? '#21262D' : '#E0E4EA',
+                  }]}
                   value={companyName}
                   onChangeText={setCompanyName}
                   placeholder={t('editProfile.companyNamePlaceholder')}
@@ -154,7 +160,11 @@ export default function EditProfileScreen() {
               <View style={styles.fieldGroup}>
                 <Text style={[styles.fieldLabel, { color: colors.textPrimary }]}>{t('editProfile.phone')}</Text>
                 <TextInput
-                  style={[styles.fieldInput, { backgroundColor: colors.inputBg, color: colors.textPrimary, borderColor: colors.border }]}
+                  style={[styles.fieldInput, {
+                    backgroundColor: isDark ? '#1A1F26' : '#F2F4F7',
+                    color: colors.textPrimary,
+                    borderColor: isDark ? '#21262D' : '#E0E4EA',
+                  }]}
                   value={phone}
                   onChangeText={setPhone}
                   placeholder={t('editProfile.phonePlaceholder')}
@@ -166,15 +176,15 @@ export default function EditProfileScreen() {
           </ScrollView>
         </KeyboardAvoidingView>
 
-        {/* Save Button */}
-        <View style={[styles.saveContainer, { paddingBottom: insets.bottom + 16, backgroundColor: 'transparent' }]}>
+        {/* Save Button - green gradient */}
+        <View style={[styles.saveContainer, { paddingBottom: insets.bottom + 16 }]}>
           <Pressable
             style={[styles.saveButton, saving && { opacity: 0.6 }]}
             onPress={handleSave}
             disabled={saving}
           >
             <LinearGradient
-              colors={[theme.primary, theme.primaryLime]}
+              colors={[theme.primary, '#3AAF4A']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={styles.saveGradient}
@@ -183,7 +193,7 @@ export default function EditProfileScreen() {
                 <ActivityIndicator color="#FFF" size="small" />
               ) : (
                 <>
-                  <Ionicons name="checkmark-circle" size={20} color="#FFF" />
+                  <Ionicons name="checkmark-circle" size={22} color="#FFF" />
                   <Text style={styles.saveText}>{t('editProfile.save')}</Text>
                 </>
               )}
@@ -204,7 +214,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   backButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { flex: 1, fontSize: 18, fontWeight: '700', textAlign: 'center' },
+  headerTitle: { flex: 1, fontSize: 20, fontWeight: '700', textAlign: 'center' },
 
   avatarSection: {
     alignItems: 'center',
@@ -212,17 +222,17 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     marginBottom: 16,
   },
-  avatarRing: {
-    borderWidth: 3,
-    borderRadius: 50,
-    padding: 3,
-    marginBottom: 12,
+  avatarOuterRing: {
+    borderWidth: 4,
+    borderRadius: 56,
+    padding: 5,
+    marginBottom: 14,
   },
-  emailText: { fontSize: 14, marginBottom: 8 },
+  emailText: { fontSize: 14, marginBottom: 10 },
   roleBadge: {
-    paddingHorizontal: 16,
-    paddingVertical: 6,
-    borderRadius: 14,
+    paddingHorizontal: 20,
+    paddingVertical: 7,
+    borderRadius: 16,
   },
   roleText: { fontSize: 13, fontWeight: '700' },
 
@@ -234,14 +244,14 @@ const styles = StyleSheet.create({
   sectionLabel: {
     fontSize: 12,
     fontWeight: '700',
-    letterSpacing: 1,
+    letterSpacing: 1.2,
     textTransform: 'uppercase',
     marginBottom: 4,
   },
-  fieldGroup: { gap: 6 },
+  fieldGroup: { gap: 7 },
   fieldLabel: { fontSize: 14, fontWeight: '600' },
   fieldInput: {
-    borderRadius: 16,
+    borderRadius: 14,
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontSize: 16,
@@ -254,7 +264,7 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   saveButton: {
-    borderRadius: 20,
+    borderRadius: 22,
     overflow: 'hidden',
   },
   saveGradient: {

@@ -1,16 +1,18 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
-import { theme } from '../../constants/theme';
+import { useTheme } from '../../contexts/ThemeContext';
 
 interface WeecoLabBannerProps {
   compact?: boolean;
 }
 
 export function WeecoLabBanner({ compact = false }: WeecoLabBannerProps) {
+  const { isDark } = useTheme();
+
   if (compact) {
     return (
-      <View style={styles.compactContainer}>
+      <View style={[styles.compactContainer, { backgroundColor: isDark ? '#0D1117' : 'transparent' }]}>
         <Image
           source={require('../../assets/images/logo-horizontal.png')}
           style={styles.compactLogo}
@@ -22,9 +24,7 @@ export function WeecoLabBanner({ compact = false }: WeecoLabBannerProps) {
   }
 
   return (
-    <View
-      style={styles.banner}
-    >
+    <View style={[styles.banner, { backgroundColor: isDark ? '#0D1117' : 'transparent' }]}>
       <Image
         source={require('../../assets/images/logo-horizontal.png')}
         style={styles.logo}
@@ -42,7 +42,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 8,
     paddingHorizontal: 16,
-    backgroundColor: '#333333',
   },
   logo: {
     width: 160,
