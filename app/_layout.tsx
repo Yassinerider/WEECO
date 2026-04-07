@@ -6,6 +6,7 @@ import { AlertProvider, AuthProvider } from '../template';
 import { AppProvider } from '../contexts/AppContext';
 import { ThemeProvider, useTheme } from '../contexts/ThemeContext';
 import { LanguageProvider } from '../contexts/LanguageContext';
+import { NotificationProvider } from '../contexts/NotificationContext';
 
 function InnerLayout() {
   const { isDark } = useTheme();
@@ -27,6 +28,7 @@ function InnerLayout() {
         <Stack.Screen name="admin" options={{ headerShown: false, animation: 'slide_from_right' }} />
         <Stack.Screen name="booking" options={{ headerShown: false, animation: 'slide_from_right' }} />
         <Stack.Screen name="edit-profile" options={{ headerShown: false, animation: 'slide_from_right' }} />
+        <Stack.Screen name="notifications" options={{ headerShown: false, animation: 'slide_from_right' }} />
       </Stack>
     </>
   );
@@ -40,9 +42,11 @@ export default function RootLayout() {
           <LanguageProvider>
             <GestureHandlerRootView style={{ flex: 1 }}>
               <SafeAreaProvider>
-                <AppProvider>
-                  <InnerLayout />
-                </AppProvider>
+                <NotificationProvider>
+                  <AppProvider>
+                    <InnerLayout />
+                  </AppProvider>
+                </NotificationProvider>
               </SafeAreaProvider>
             </GestureHandlerRootView>
           </LanguageProvider>

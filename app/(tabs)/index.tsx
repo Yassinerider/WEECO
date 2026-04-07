@@ -24,6 +24,7 @@ import { GradientBackground } from '../../components/layout/GradientBackground';
 import { NeuCard } from '../../components/ui/NeuCard';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { useNotifications } from '../../hooks/useNotifications';
 
 const TIER_CONFIG: Record<string, { label: string; color: string; icon: string }> = {
   essential: { label: 'Essentiel', color: '#94A3B8', icon: 'shield-outline' },
@@ -44,6 +45,7 @@ export default function ProfilScreen() {
   const responsive = useResponsive();
   const { colors, isDark } = useTheme();
   const { t } = useLanguage();
+  const { unreadCount } = useNotifications();
 
   const tierInfo = TIER_CONFIG[subscriptionTier] || TIER_CONFIG.premium;
   const displayName = profile?.full_name || profile?.company_name || user?.email?.split('@')[0] || 'Utilisateur';
@@ -52,7 +54,8 @@ export default function ProfilScreen() {
   const menuItems = [
     { icon: 'calendar-month', label: t('menu.bookings'), subtitle: t('menu.bookingsSub'), route: '/booking' },
     { icon: 'settings', label: t('menu.settings'), subtitle: t('menu.settingsSub'), route: '/settings' },
-    { icon: 'notifications', label: t('menu.notifications'), subtitle: t('menu.notificationsSub'), route: '/notifications-settings' },
+    { icon: 'notifications', label: t('menu.notifications'), subtitle: t('menu.notificationsSub'), route: '/notifications', badge: unreadCount },
+    { icon: 'tune', label: t('menu.notificationsSub'), subtitle: 'Parametres des alertes', route: '/notifications-settings' },
     { icon: 'shield', label: t('menu.privacy'), subtitle: t('menu.privacySub'), route: '/privacy' },
     { icon: 'help-outline', label: t('menu.help'), subtitle: t('menu.helpSub'), route: '/help' },
   ];
@@ -201,6 +204,11 @@ export default function ProfilScreen() {
                   <Text style={[s.menuLabel, { color: colors.textPrimary }]}>{item.label}</Text>
                   <Text style={[s.menuSubtitle, { color: colors.textTertiary }]}>{item.subtitle}</Text>
                 </View>
+                {(item as any).badge > 0 ? (
+                  <View style={s.menuBadge}>
+                    <Text style={s.menuBadgeText}>{(item as any).badge > 99 ? '99+' : (item as any).badge}</Text>
+                  </View>
+                ) : null}
                 <Ionicons name="chevron-forward" size={18} color={colors.textTertiary} />
               </Pressable>
             ))}
@@ -300,5 +308,16 @@ const s = StyleSheet.create({
     paddingVertical: 16, gap: 8,
   },
   adminButtonText: { fontSize: 15, fontWeight: '600', color: '#4CAF50' },
+  menuBadge: {
+    backgroundColor: '#EF4444',
+    minWidth: 22,
+    height: 22,
+    borderRadius: 11,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    paddingHorizontal: 6,
+    marginRight: 4,
+  },
+  menuBadgeText: { fontSize: 11, fontWeight: '700' as const, color: '#FFFFFF' },
   versionText: { textAlign: 'center' as const, fontSize: 12, marginTop: 22, marginBottom: 8 },
 });

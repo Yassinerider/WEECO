@@ -1,7 +1,8 @@
-import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useCallback, ReactNode, useRef } from 'react';
 import { trainers as allTrainers, matches as initialMatches, Trainer, Match } from '../services/mockData';
 import { articles as allArticles, Article, Review, reviews as allReviews } from '../services/mockArticles';
 import { UserProfileProvider } from './UserProfileContext';
+import { NotificationContext } from './NotificationContext';
 
 export type SubscriptionTier = 'essential' | 'premium' | 'elite';
 
@@ -43,6 +44,7 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 const TIER_ORDER: Record<string, number> = { diamond: 0, platinum: 1, gold: 2 };
 
 export function AppProvider({ children }: { children: ReactNode }) {
+  const notificationCtx = useContext(NotificationContext);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [matches, setMatches] = useState<Match[]>(initialMatches);
   const [passedIds, setPassedIds] = useState<string[]>([]);
@@ -88,15 +90,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setMatches(prev => [newMatch, ...prev]);
       setLastMatchedTrainer(trainer);
       setShowMatch(true);
+      // Push notification for new match
+      notificationCtx?.notifyMatch(trainer.name);
     }
     setCurrentIndex(prev => prev + 1);
-  }, []);
+  }, [notificationCtx]);
 
   const swipeLeft = useCallback((trainerId: string) => {
     setPassedIds(prev => [...prev, trainerId]);
     setSwipedIds(prev => [...prev, trainerId]);
     setCurrentIndex(prev => prev + 1);
-  }, []);
+  }, [notificationCtx]);
 
   const superLike = useCallback((trainer: Trainer) => {
     setShortlistedIds(prev => [...prev, trainer.id]);
@@ -118,8 +122,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setMatches(prev => [newMatch, ...prev]);
     setLastMatchedTrainer(trainer);
     setShowMatch(true);
+    // Push notification for super like match
+    notificationCtx?.notifyMatch(trainer.name);
     setCurrentIndex(prev => prev + 1);
-  }, []);
+  }, [notificationCtx]);
 
   const dismissMatch = useCallback(() => {
     setShowMatch(false);
@@ -165,7 +171,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const addPoints = useCallback((amount: number) => {
     setPoints(prev => prev + amount);
     setMonthlyPointsUsed(prev => prev + amount);
-  }, []);
+    notificationCtx?.notifyPoints(amount, 'Activite recompensee');
+  }, [notificationCtx]);
 
   const usePoints = useCallback((amount: number): boolean => {
     if (points < amount) return false;

@@ -17,6 +17,7 @@ import { theme } from '../constants/theme';
 import { useAuth, useAlert } from '../template';
 import { WeecoLabBanner } from '../components/ui/WeecoLabBanner';
 import { GradientBackground } from '../components/layout/GradientBackground';
+import { useNotifications } from '../hooks/useNotifications';
 import {
   AdminCity, AdminService, AdminLocation, Booking,
   getCities, getServices, getLocations, getBookings, createBooking,
@@ -29,6 +30,7 @@ export default function BookingScreen() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const { showAlert } = useAlert();
+  const { notifyBookingStatus } = useNotifications();
 
   const [viewMode, setViewMode] = useState<ViewMode>('browse');
   const [loading, setLoading] = useState(true);
@@ -94,6 +96,7 @@ export default function BookingScreen() {
       return;
     }
     showAlert('Reservation confirmee', `Votre reservation pour "${selectedLocation.name}" a ete enregistree avec succes.`);
+    notifyBookingStatus(selectedLocation.name, 'confirmed');
     setBookingModalVisible(false);
     loadData();
   };
