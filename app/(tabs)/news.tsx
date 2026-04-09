@@ -36,7 +36,7 @@ export default function NewsScreen() {
   const router = useRouter();
   const { matches, points } = useApp();
   const responsive = useResponsive();
-  const { colors, isDark, isGlass } = useTheme();
+  const { colors, isDark, isGlass, isDarkGlass } = useTheme();
   const { t } = useLanguage();
 
   const bottomPad = isGlass ? insets.bottom + 120 : insets.bottom + 16;
@@ -55,8 +55,8 @@ export default function NewsScreen() {
               <Text style={[s.headerTitle, { color: colors.textPrimary }]}>{t('news.title')}</Text>
               <Pressable style={[s.notifButton, {
                 width: 46, height: 46, borderRadius: notifR,
-                backgroundColor: isDark ? colors.surface : isGlass ? 'rgba(255,255,255,0.50)' : colors.surface,
-                borderColor: isDark ? colors.border : isGlass ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.5)',
+                backgroundColor: isDarkGlass ? 'rgba(255,255,255,0.06)' : isDark ? colors.surface : isGlass ? 'rgba(255,255,255,0.50)' : colors.surface,
+                borderColor: isDarkGlass ? 'rgba(255,255,255,0.08)' : isDark ? colors.border : isGlass ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.5)',
               }]}>
                 <Ionicons name="notifications-outline" size={24} color="#4CAF50" />
                 <View style={[s.notifDot, { borderColor: isDark ? colors.surface : isGlass ? 'rgba(230,236,244,0.9)' : '#E8EDF3' }]} />

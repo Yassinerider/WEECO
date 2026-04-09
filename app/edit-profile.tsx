@@ -29,7 +29,7 @@ export default function EditProfileScreen() {
   const { user } = useAuth();
   const { showAlert } = useAlert();
   const { profile, profileLoading, updateProfile, refreshProfile } = useUserProfile();
-  const { colors, isDark, isGlass } = useTheme();
+  const { colors, isDark, isGlass, isDarkGlass } = useTheme();
   const { t } = useLanguage();
 
   const [fullName, setFullName] = useState('');
@@ -94,15 +94,21 @@ export default function EditProfileScreen() {
   const inputStyle = [
     s.fieldInput,
     {
-      backgroundColor: isDark ? '#1A1F26' : isGlass ? 'rgba(255,255,255,0.35)' : '#F4F6FA',
+      backgroundColor: isDarkGlass ? 'rgba(255,255,255,0.06)' : isDark ? '#1A1F26' : isGlass ? 'rgba(255,255,255,0.35)' : '#F4F6FA',
       color: colors.textPrimary,
-      borderColor: isDark ? '#21262D' : isGlass ? 'rgba(200,212,228,0.35)' : '#D8DEE6',
+      borderColor: isDarkGlass ? 'rgba(255,255,255,0.08)' : isDark ? '#21262D' : isGlass ? 'rgba(200,212,228,0.35)' : '#D8DEE6',
       borderRadius: inputR,
-      ...(isGlass ? {
+      ...(isGlass && !isDarkGlass ? {
         borderTopColor: 'rgba(180,192,210,0.28)',
         borderLeftColor: 'rgba(185,196,214,0.25)',
         borderBottomColor: 'rgba(255,255,255,0.55)',
         borderRightColor: 'rgba(255,255,255,0.45)',
+      } : {}),
+      ...(isDarkGlass ? {
+        borderTopColor: 'rgba(255,255,255,0.10)',
+        borderLeftColor: 'rgba(255,255,255,0.08)',
+        borderBottomColor: 'rgba(255,255,255,0.04)',
+        borderRightColor: 'rgba(255,255,255,0.04)',
       } : {}),
     },
   ];
@@ -132,10 +138,10 @@ export default function EditProfileScreen() {
             <NeuCard style={[s.avatarSection, { borderRadius: cardR }]} elevated>
               {isGlass ? (
                 <View style={s.glassAvatarWrapper}>
-                  <View style={s.glassAvatarRing}>
+                  <View style={[s.glassAvatarRing, isDarkGlass && s.darkGlassAvatarRing]}>
                     <Avatar initial={displayInitials} color="#4CAF50" size={90} fontSize={34} name={displayName} />
                   </View>
-                  <View style={s.onlineDot} />
+                  <View style={[s.onlineDot, isDarkGlass && { borderColor: '#1e1e1e' }]} />
                 </View>
               ) : (
                 <View style={[s.neuAvatarRing, {
@@ -147,7 +153,7 @@ export default function EditProfileScreen() {
               )}
               <Text style={[s.emailText, { color: colors.textSecondary }]} numberOfLines={1}>{user?.email}</Text>
               <View style={[s.roleBadge, {
-                backgroundColor: isDark ? '#1A2A1A' : isGlass ? 'rgba(76,175,80,0.08)' : '#DCF3DD',
+                backgroundColor: isDarkGlass ? 'rgba(76,175,80,0.10)' : isDark ? '#1A2A1A' : isGlass ? 'rgba(76,175,80,0.08)' : '#DCF3DD',
                 borderRadius: isGlass ? 18 : 14,
               }]}>
                 <Text style={s.roleText}>
@@ -158,7 +164,7 @@ export default function EditProfileScreen() {
 
             {/* Form Section */}
             <NeuCard style={[s.formSection, { borderRadius: cardRMed }]}>
-              <Text style={[s.sectionLabel, { color: isDark ? '#5A6270' : '#7A8A9C' }]}>{t('editProfile.personalInfo')}</Text>
+              <Text style={[s.sectionLabel, { color: isDarkGlass ? 'rgba(255,255,255,0.30)' : isDark ? '#5A6270' : '#7A8A9C' }]}>{t('editProfile.personalInfo')}</Text>
 
               <View style={s.fieldGroup}>
                 <Text style={[s.fieldLabel, { color: colors.textPrimary }]}>{t('editProfile.fullName')}</Text>
@@ -264,6 +270,13 @@ const s = StyleSheet.create({
       default: {},
     }),
   },
+  darkGlassAvatarRing: {
+    borderColor: 'rgba(255,255,255,0.15)',
+    ...Platform.select({
+      ios: { shadowOpacity: 0.30, shadowRadius: 20 },
+      default: {},
+    }),
+  },
   onlineDot: {
     position: 'absolute',
     bottom: 2,
@@ -276,15 +289,9 @@ const s = StyleSheet.create({
     borderColor: '#FFF',
   },
   emailText: { fontSize: 14, marginBottom: 8 },
-  roleBadge: {
-    paddingHorizontal: 18,
-    paddingVertical: 6,
-  },
+  roleBadge: { paddingHorizontal: 18, paddingVertical: 6 },
   roleText: { fontSize: 13, fontWeight: '700', color: '#4CAF50' },
-  formSection: {
-    padding: 20,
-    gap: 18,
-  },
+  formSection: { padding: 20, gap: 18 },
   sectionLabel: {
     fontSize: 12,
     fontWeight: '700',
@@ -301,10 +308,7 @@ const s = StyleSheet.create({
     borderWidth: 1,
     ...(Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}),
   },
-  saveContainer: {
-    paddingHorizontal: 20,
-    paddingTop: 10,
-  },
+  saveContainer: { paddingHorizontal: 20, paddingTop: 10 },
   saveBtn: {
     overflow: 'hidden',
     ...Platform.select({

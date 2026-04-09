@@ -8,13 +8,15 @@ interface GradientBackgroundProps {
 }
 
 export function GradientBackground({ children }: GradientBackgroundProps) {
-  const { isDark, isGlass } = useTheme();
+  const { isDark, isGlass, isDarkGlass } = useTheme();
 
-  const gradientColors: [string, string, string, string] = isDark
-    ? ['#0D1117', '#0F1319', '#10141C', '#0D1117']
-    : isGlass
-      ? ['#E8EEF3', '#E2E9F0', '#DAE2EB', '#D2DBE5']
-      : ['#E8EDF4', '#E0E6EE', '#D8DFE8', '#D0D8E2'];
+  const gradientColors: [string, string, string, string] = isDarkGlass
+    ? ['#121212', '#151515', '#181818', '#141414']
+    : isDark
+      ? ['#0D1117', '#0F1319', '#10141C', '#0D1117']
+      : isGlass
+        ? ['#E8EEF3', '#E2E9F0', '#DAE2EB', '#D2DBE5']
+        : ['#E8EDF4', '#E0E6EE', '#D8DFE8', '#D0D8E2'];
 
   return (
     <View style={styles.root}>
@@ -24,7 +26,21 @@ export function GradientBackground({ children }: GradientBackgroundProps) {
         end={{ x: 0.9, y: 1 }}
         style={styles.gradient}
       >
-        {!isDark ? (
+        {isDarkGlass ? (
+          <>
+            {/* Subtle green glow for dark glass */}
+            <View style={styles.darkGlassGreenGlow} />
+            {/* Subtle blue glow for dark glass */}
+            <View style={styles.darkGlassBlueGlow} />
+            {/* Very dim sparkles */}
+            <View style={[styles.sparkleDark, { top: '6%', left: '15%', width: 2, height: 2, opacity: 0.20 }]} />
+            <View style={[styles.sparkleDark, { top: '18%', right: '22%', width: 2.5, height: 2.5, opacity: 0.15 }]} />
+            <View style={[styles.sparkleDark, { top: '35%', left: '78%', width: 2, height: 2, opacity: 0.12 }]} />
+            <View style={[styles.sparkleDark, { top: '52%', left: '8%', width: 2, height: 2, opacity: 0.18 }]} />
+            <View style={[styles.sparkleDark, { top: '70%', right: '15%', width: 2.5, height: 2.5, opacity: 0.14 }]} />
+            <View style={[styles.sparkleDark, { top: '85%', left: '45%', width: 2, height: 2, opacity: 0.16 }]} />
+          </>
+        ) : !isDark ? (
           <>
             {/* Main frosted glow spots */}
             <View style={[styles.glowTopLeft, isGlass && styles.glowTopLeftGlass]} />
@@ -85,7 +101,35 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   gradient: { flex: 1 },
 
-  // ── White glows (both modes) ──
+  // ── Dark glass glows ──
+  darkGlassGreenGlow: {
+    position: 'absolute',
+    top: '-6%',
+    left: '-10%',
+    width: 280,
+    height: 280,
+    borderRadius: 140,
+    backgroundColor: 'rgba(76,175,80,0.06)',
+    ...Platform.select({
+      ios: { shadowColor: 'rgba(76,175,80,0.3)', shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.25, shadowRadius: 100 },
+      default: {},
+    }),
+  },
+  darkGlassBlueGlow: {
+    position: 'absolute',
+    bottom: '10%',
+    right: '-10%',
+    width: 320,
+    height: 320,
+    borderRadius: 160,
+    backgroundColor: 'rgba(59,130,246,0.04)',
+    ...Platform.select({
+      ios: { shadowColor: 'rgba(59,130,246,0.2)', shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.2, shadowRadius: 120 },
+      default: {},
+    }),
+  },
+
+  // ── White glows (light modes) ──
   glowTopLeft: {
     position: 'absolute',
     top: -50,
@@ -156,7 +200,7 @@ const styles = StyleSheet.create({
     }),
   },
 
-  // ── Colored glows (glass mode only, from reference) ──
+  // ── Colored glows (light glass mode only) ──
   greenGlow: {
     position: 'absolute',
     top: '-8%',

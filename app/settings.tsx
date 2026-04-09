@@ -24,13 +24,19 @@ export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { showAlert } = useAlert();
-  const { isDark, toggleTheme, colors, isGlass, toggleVisualStyle } = useTheme();
+  const { isDark, toggleTheme, colors, isGlass, isDarkGlass, toggleVisualStyle } = useTheme();
   const { t, language, setLanguage, allLanguages, languageLabel } = useLanguage();
 
   const [langModalVisible, setLangModalVisible] = useState(false);
 
   const cardR = isGlass ? 30 : 24;
   const iconR = isGlass ? 16 : 14;
+
+  // Helpers for inline glass colors
+  const glassBorder = isDarkGlass ? 'rgba(255,255,255,0.06)' : isGlass ? 'rgba(190,200,215,0.15)' : 'rgba(190,200,215,0.25)';
+  const glassIconBg = (lightColor: string, darkColor: string) =>
+    isDarkGlass ? darkColor : isDark ? darkColor : isGlass ? lightColor : lightColor;
+  const glassPressBg = isDarkGlass ? 'rgba(255,255,255,0.05)' : isDark ? '#1A1F26' : isGlass ? 'rgba(200,210,225,0.20)' : 'rgba(210,218,228,0.4)';
 
   const handleToggleDark = () => {
     if (Platform.OS !== 'web') Haptics.selectionAsync();
@@ -66,17 +72,17 @@ export default function SettingsScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Account */}
-        <Text style={[s.sectionTitle, { color: isDark ? '#5A6270' : '#7A8A9C' }]}>{t('settings.account')}</Text>
+        <Text style={[s.sectionTitle, { color: isDarkGlass ? 'rgba(255,255,255,0.30)' : isDark ? '#5A6270' : '#7A8A9C' }]}>{t('settings.account')}</Text>
         <NeuCard style={{ borderRadius: cardR }}>
           <Pressable
             style={({ pressed }) => [
               s.row,
-              { borderBottomColor: isDark ? colors.borderLight : isGlass ? 'rgba(190,200,215,0.15)' : 'rgba(190,200,215,0.25)' },
-              pressed && { backgroundColor: isDark ? '#1A1F26' : isGlass ? 'rgba(200,210,225,0.20)' : 'rgba(210,218,228,0.4)' },
+              { borderBottomColor: glassBorder },
+              pressed && { backgroundColor: glassPressBg },
             ]}
             onPress={() => showAlert(t('settings.email'), 'Coming soon.')}
           >
-            <View style={[s.iconBg, { backgroundColor: isDark ? '#122212' : isGlass ? 'rgba(76,175,80,0.10)' : '#DCF3DD', borderRadius: iconR }]}>
+            <View style={[s.iconBg, { backgroundColor: glassIconBg('rgba(76,175,80,0.10)', '#122212'), borderRadius: iconR }]}>
               <Ionicons name="mail" size={18} color="#4CAF50" />
             </View>
             <View style={s.rowInfo}>
@@ -89,11 +95,11 @@ export default function SettingsScreen() {
             style={({ pressed }) => [
               s.row,
               { borderBottomWidth: 0 },
-              pressed && { backgroundColor: isDark ? '#1A1F26' : isGlass ? 'rgba(200,210,225,0.20)' : 'rgba(210,218,228,0.4)' },
+              pressed && { backgroundColor: glassPressBg },
             ]}
             onPress={() => showAlert(t('settings.password'), 'Coming soon.')}
           >
-            <View style={[s.iconBg, { backgroundColor: isDark ? '#2A1A00' : isGlass ? 'rgba(245,166,35,0.10)' : '#FFE8BE', borderRadius: iconR }]}>
+            <View style={[s.iconBg, { backgroundColor: glassIconBg('rgba(245,166,35,0.10)', '#2A1A00'), borderRadius: iconR }]}>
               <Ionicons name="lock-closed" size={18} color="#F5A623" />
             </View>
             <View style={s.rowInfo}>
@@ -105,11 +111,11 @@ export default function SettingsScreen() {
         </NeuCard>
 
         {/* Appearance */}
-        <Text style={[s.sectionTitle, { color: isDark ? '#5A6270' : '#7A8A9C' }]}>{t('settings.appearance')}</Text>
+        <Text style={[s.sectionTitle, { color: isDarkGlass ? 'rgba(255,255,255,0.30)' : isDark ? '#5A6270' : '#7A8A9C' }]}>{t('settings.appearance')}</Text>
         <NeuCard style={{ borderRadius: cardR }}>
           {/* Dark Mode */}
-          <View style={[s.row, { borderBottomColor: isDark ? colors.borderLight : isGlass ? 'rgba(190,200,215,0.15)' : 'rgba(190,200,215,0.25)' }]}>
-            <View style={[s.iconBg, { backgroundColor: isDark ? '#18102C' : isGlass ? 'rgba(124,58,237,0.08)' : '#E4DCF6', borderRadius: iconR }]}>
+          <View style={[s.row, { borderBottomColor: glassBorder }]}>
+            <View style={[s.iconBg, { backgroundColor: glassIconBg('rgba(124,58,237,0.08)', '#18102C'), borderRadius: iconR }]}>
               <Ionicons name="moon" size={18} color="#7C3AED" />
             </View>
             <View style={s.rowInfo}>
@@ -126,8 +132,8 @@ export default function SettingsScreen() {
           </View>
 
           {/* Visual Style */}
-          <View style={[s.row, { borderBottomColor: isDark ? colors.borderLight : isGlass ? 'rgba(190,200,215,0.15)' : 'rgba(190,200,215,0.25)' }]}>
-            <View style={[s.iconBg, { backgroundColor: isDark ? '#0C1828' : isGlass ? 'rgba(59,130,246,0.08)' : '#D6E6FA', borderRadius: iconR }]}>
+          <View style={[s.row, { borderBottomColor: glassBorder }]}>
+            <View style={[s.iconBg, { backgroundColor: glassIconBg('rgba(59,130,246,0.08)', '#0C1828'), borderRadius: iconR }]}>
               <MaterialCommunityIcons name="blur" size={18} color="#3B82F6" />
             </View>
             <View style={s.rowInfo}>
@@ -142,7 +148,6 @@ export default function SettingsScreen() {
               trackColor={{ false: '#B8C2CC', true: '#3B82F6' }}
               thumbColor="#FFF"
               ios_backgroundColor="#B8C2CC"
-              disabled={isDark}
             />
           </View>
 
@@ -151,11 +156,11 @@ export default function SettingsScreen() {
             style={({ pressed }) => [
               s.row,
               { borderBottomWidth: 0 },
-              pressed && { backgroundColor: isDark ? '#1A1F26' : isGlass ? 'rgba(200,210,225,0.20)' : 'rgba(210,218,228,0.4)' },
+              pressed && { backgroundColor: glassPressBg },
             ]}
             onPress={() => setLangModalVisible(true)}
           >
-            <View style={[s.iconBg, { backgroundColor: isDark ? '#0C1828' : isGlass ? 'rgba(59,130,246,0.08)' : '#D6E6FA', borderRadius: iconR }]}>
+            <View style={[s.iconBg, { backgroundColor: glassIconBg('rgba(59,130,246,0.08)', '#0C1828'), borderRadius: iconR }]}>
               <Ionicons name="language" size={18} color={theme.secondary} />
             </View>
             <View style={s.rowInfo}>
@@ -166,18 +171,11 @@ export default function SettingsScreen() {
           </Pressable>
         </NeuCard>
 
-        {isDark ? (
-          <View style={s.note}>
-            <Ionicons name="information-circle-outline" size={14} color={colors.textTertiary} />
-            <Text style={[s.noteText, { color: colors.textTertiary }]}>{t('settings.glassDarkNote')}</Text>
-          </View>
-        ) : null}
-
         {/* About */}
-        <Text style={[s.sectionTitle, { color: isDark ? '#5A6270' : '#7A8A9C' }]}>{t('settings.about')}</Text>
+        <Text style={[s.sectionTitle, { color: isDarkGlass ? 'rgba(255,255,255,0.30)' : isDark ? '#5A6270' : '#7A8A9C' }]}>{t('settings.about')}</Text>
         <NeuCard style={{ borderRadius: cardR }}>
-          <View style={[s.row, { borderBottomColor: isDark ? colors.borderLight : isGlass ? 'rgba(190,200,215,0.15)' : 'rgba(190,200,215,0.25)' }]}>
-            <View style={[s.iconBg, { backgroundColor: isDark ? '#122212' : isGlass ? 'rgba(76,175,80,0.10)' : '#DCF3DD', borderRadius: iconR }]}>
+          <View style={[s.row, { borderBottomColor: glassBorder }]}>
+            <View style={[s.iconBg, { backgroundColor: glassIconBg('rgba(76,175,80,0.10)', '#122212'), borderRadius: iconR }]}>
               <Ionicons name="information-circle" size={18} color="#4CAF50" />
             </View>
             <View style={s.rowInfo}>
@@ -189,11 +187,11 @@ export default function SettingsScreen() {
             style={({ pressed }) => [
               s.row,
               { borderBottomWidth: 0 },
-              pressed && { backgroundColor: isDark ? '#1A1F26' : isGlass ? 'rgba(200,210,225,0.20)' : 'rgba(210,218,228,0.4)' },
+              pressed && { backgroundColor: glassPressBg },
             ]}
             onPress={() => showAlert(t('settings.licenses'), 'Coming soon.')}
           >
-            <View style={[s.iconBg, { backgroundColor: isDark ? '#2A1A00' : isGlass ? 'rgba(245,166,35,0.10)' : '#FFE8BE', borderRadius: iconR }]}>
+            <View style={[s.iconBg, { backgroundColor: glassIconBg('rgba(245,166,35,0.10)', '#2A1A00'), borderRadius: iconR }]}>
               <Ionicons name="document-text" size={18} color="#F5A623" />
             </View>
             <View style={s.rowInfo}>
@@ -209,11 +207,13 @@ export default function SettingsScreen() {
       <Modal visible={langModalVisible} animationType="slide" transparent>
         <View style={m.overlay}>
           <NeuCard style={{ borderRadius: 0, borderTopLeftRadius: isGlass ? 30 : 24, borderTopRightRadius: isGlass ? 30 : 24 }} elevated>
-            <View style={[m.header, { borderBottomColor: isDark ? colors.borderLight : isGlass ? 'rgba(190,200,215,0.15)' : 'rgba(190,200,215,0.25)' }]}>
+            <View style={[m.header, { borderBottomColor: glassBorder }]}>
               <Text style={[m.title, { color: colors.textPrimary }]}>{t('settings.selectLanguage')}</Text>
               <Pressable
                 onPress={() => setLangModalVisible(false)}
-                style={[m.closeBtn, { backgroundColor: isDark ? colors.surfaceTinted : isGlass ? 'rgba(220,228,238,0.5)' : '#DDE3EB' }]}
+                style={[m.closeBtn, {
+                  backgroundColor: isDarkGlass ? 'rgba(255,255,255,0.08)' : isDark ? colors.surfaceTinted : isGlass ? 'rgba(220,228,238,0.5)' : '#DDE3EB',
+                }]}
               >
                 <Ionicons name="close" size={20} color={colors.textPrimary} />
               </Pressable>
@@ -225,8 +225,8 @@ export default function SettingsScreen() {
                   style={[
                     m.langOption,
                     {
-                      backgroundColor: isDark ? '#1A1F26' : isGlass ? 'rgba(255,255,255,0.45)' : '#E8EDF3',
-                      borderColor: language === lang.code ? '#4CAF50' : isDark ? colors.border : isGlass ? 'rgba(255,255,255,0.50)' : 'rgba(200,210,222,0.35)',
+                      backgroundColor: isDarkGlass ? 'rgba(255,255,255,0.06)' : isDark ? '#1A1F26' : isGlass ? 'rgba(255,255,255,0.45)' : '#E8EDF3',
+                      borderColor: language === lang.code ? '#4CAF50' : isDarkGlass ? 'rgba(255,255,255,0.08)' : isDark ? colors.border : isGlass ? 'rgba(255,255,255,0.50)' : 'rgba(200,210,222,0.35)',
                       borderRadius: isGlass ? 20 : 16,
                     },
                     language === lang.code && { borderWidth: 2 },
@@ -280,14 +280,6 @@ const s = StyleSheet.create({
   rowInfo: { flex: 1 },
   rowLabel: { fontSize: 14, fontWeight: '600' },
   rowValue: { fontSize: 11, marginTop: 1 },
-  note: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 8,
-    marginTop: 8,
-  },
-  noteText: { fontSize: 11, flex: 1 },
 });
 
 const m = StyleSheet.create({

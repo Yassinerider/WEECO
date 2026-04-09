@@ -355,7 +355,7 @@ export default function FormationsScreen() {
   const router = useRouter();
   const responsive = useResponsive();
   const { swipeRight, showMatch, lastMatchedTrainer, dismissMatch } = useApp();
-  const { colors, isDark, isGlass } = useTheme();
+  const { colors, isDark, isGlass, isDarkGlass } = useTheme();
   const { t } = useLanguage();
   const [viewMode, setViewMode] = useState<ViewMode>('all');
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -408,7 +408,7 @@ export default function FormationsScreen() {
             <NeuCard style={{ alignItems: 'center', paddingTop: 20, paddingBottom: 24, marginHorizontal: 16, marginTop: 8, borderRadius: headerR }} elevated>
               <View style={{
                 width: 64, height: 64, borderRadius: 32,
-                backgroundColor: isDark ? colors.surfaceTinted : isGlass ? 'rgba(76,175,80,0.08)' : colors.surfaceTinted,
+                backgroundColor: isDarkGlass ? 'rgba(76,175,80,0.10)' : isDark ? colors.surfaceTinted : isGlass ? 'rgba(76,175,80,0.08)' : colors.surfaceTinted,
                 alignItems: 'center', justifyContent: 'center', marginBottom: 10,
                 borderWidth: 2, borderColor: theme.primary + '20',
               }}>

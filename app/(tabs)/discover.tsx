@@ -208,7 +208,7 @@ export default function DiscoverScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const responsive = useResponsive();
-  const { colors, isDark, isGlass } = useTheme();
+  const { colors, isDark, isGlass, isDarkGlass } = useTheme();
   const { t } = useLanguage();
   const { filteredTrainers, selectedCategory, setSelectedCategory, swipeRight, swipeLeft, superLike, showMatch, lastMatchedTrainer, dismissMatch } = useApp();
 
@@ -239,11 +239,11 @@ export default function DiscoverScreen() {
                 style={[
                   styles.filterChip,
                   {
-                    backgroundColor: isDark ? colors.surface : isGlass ? 'rgba(255,255,255,0.45)' : colors.surface,
-                    borderColor: isDark ? colors.border : isGlass ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.5)',
+                    backgroundColor: isDarkGlass ? 'rgba(255,255,255,0.06)' : isDark ? colors.surface : isGlass ? 'rgba(255,255,255,0.45)' : colors.surface,
+                    borderColor: isDarkGlass ? 'rgba(255,255,255,0.08)' : isDark ? colors.border : isGlass ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.5)',
                     borderWidth: 1.5,
-                    borderTopColor: isDark ? colors.border : isGlass ? 'rgba(255,255,255,0.60)' : 'rgba(255,255,255,0.6)',
-                    borderLeftColor: isDark ? colors.border : isGlass ? 'rgba(255,255,255,0.50)' : 'rgba(255,255,255,0.5)',
+                    borderTopColor: isDarkGlass ? 'rgba(255,255,255,0.10)' : isDark ? colors.border : isGlass ? 'rgba(255,255,255,0.60)' : 'rgba(255,255,255,0.6)',
+                    borderLeftColor: isDarkGlass ? 'rgba(255,255,255,0.08)' : isDark ? colors.border : isGlass ? 'rgba(255,255,255,0.50)' : 'rgba(255,255,255,0.5)',
                     borderRadius: chipR,
                   },
                   selectedCategory === cat && { backgroundColor: '#4CAF50', borderColor: '#4CAF50', borderTopColor: '#4CAF50', borderLeftColor: '#4CAF50' },
@@ -283,7 +283,7 @@ export default function DiscoverScreen() {
               style={({ pressed }) => [styles.actionButton, pressed && { opacity: 0.8, transform: [{ scale: 0.95 }] }]}
               onPress={() => { if (visibleTrainers.length > 0) swipeLeft(visibleTrainers[0].id); }}
             >
-              <LinearGradient colors={isDark ? ['#3A3D3B', '#2A2D2B', '#222524'] : isGlass ? ['#F0F4F8', '#E0E6EE', '#D2DAEA'] : ['#EEF1F5', '#DDE3EB', '#CCD4DE']} style={styles.actionGradient}>
+              <LinearGradient colors={isDarkGlass ? ['#252525', '#1e1e1e', '#1a1a1a'] : isDark ? ['#3A3D3B', '#2A2D2B', '#222524'] : isGlass ? ['#F0F4F8', '#E0E6EE', '#D2DAEA'] : ['#EEF1F5', '#DDE3EB', '#CCD4DE']} style={styles.actionGradient}>
                 <Ionicons name="close" size={28} color={isDark ? '#888' : '#777'} />
               </LinearGradient>
             </Pressable>
@@ -299,7 +299,7 @@ export default function DiscoverScreen() {
               style={({ pressed }) => [styles.actionButton, pressed && { opacity: 0.8, transform: [{ scale: 0.95 }] }]}
               onPress={() => { if (visibleTrainers.length > 0) superLike(visibleTrainers[0]); }}
             >
-              <LinearGradient colors={isDark ? ['#3A3D3B', '#2A2D2B', '#222524'] : isGlass ? ['#F0F4F8', '#E0E6EE', '#D2DAEA'] : ['#EEF1F5', '#DDE3EB', '#CCD4DE']} style={styles.actionGradient}>
+              <LinearGradient colors={isDarkGlass ? ['#252525', '#1e1e1e', '#1a1a1a'] : isDark ? ['#3A3D3B', '#2A2D2B', '#222524'] : isGlass ? ['#F0F4F8', '#E0E6EE', '#D2DAEA'] : ['#EEF1F5', '#DDE3EB', '#CCD4DE']} style={styles.actionGradient}>
                 <FontAwesome name="star" size={22} color={theme.primary} />
               </LinearGradient>
             </Pressable>

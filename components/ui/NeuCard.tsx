@@ -1,5 +1,5 @@
 import React, { ReactNode } from 'react';
-import { View, StyleSheet, Platform, ViewStyle } from 'react-native';
+import { View, Platform, ViewStyle } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { useTheme } from '../../contexts/ThemeContext';
 
@@ -11,14 +11,95 @@ interface NeuCardProps {
 
 /**
  * Adaptive card component:
- * - Glass mode: Frosted semi-transparent white with strong blur + white top/left border + high border-radius
- * - Neumorphic mode: Solid card with dual shadow (dark bottom-right, white highlight top-left)
- * - Dark mode: Dark card with subtle border
+ * - Dark Glass: Dark frosted semi-transparent with blur + subtle white borders
+ * - Light Glass: Frosted semi-transparent white with strong blur + white top/left border
+ * - Neumorphic: Solid card with dual shadow (dark bottom-right, white highlight top-left)
+ * - Dark Neumorphic: Dark card with subtle border
  */
 export function NeuCard({ children, style, elevated = false }: NeuCardProps) {
-  const { isDark, isGlass, colors } = useTheme();
+  const { isDark, isGlass, isDarkGlass, colors } = useTheme();
 
-  // ─── GLASS MODE ───
+  // ─── DARK GLASS MODE ───
+  if (isDarkGlass) {
+    const darkGlassShadow = Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: elevated ? 20 : 10 },
+        shadowOpacity: elevated ? 0.40 : 0.30,
+        shadowRadius: elevated ? 40 : 24,
+      },
+      android: { elevation: elevated ? 10 : 6 },
+      default: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: elevated ? 20 : 10 },
+        shadowOpacity: elevated ? 0.40 : 0.30,
+        shadowRadius: elevated ? 40 : 24,
+      },
+    });
+
+    const glassRadius = 35;
+    const useBlur = Platform.OS === 'ios';
+
+    if (useBlur) {
+      return (
+        <View
+          style={[
+            { borderRadius: glassRadius, overflow: 'hidden' },
+            darkGlassShadow,
+            style,
+          ]}
+        >
+          <BlurView
+            intensity={elevated ? 50 : 35}
+            tint="dark"
+            style={[
+              {
+                borderRadius: glassRadius,
+                overflow: 'hidden',
+                borderTopWidth: 1,
+                borderLeftWidth: 1,
+                borderRightWidth: 0.5,
+                borderBottomWidth: 0.5,
+                borderTopColor: 'rgba(255,255,255,0.10)',
+                borderLeftColor: 'rgba(255,255,255,0.07)',
+                borderRightColor: 'rgba(255,255,255,0.03)',
+                borderBottomColor: 'rgba(255,255,255,0.02)',
+              },
+            ]}
+          >
+            <View>{children}</View>
+          </BlurView>
+        </View>
+      );
+    }
+
+    // Android/Web fallback
+    return (
+      <View
+        style={[
+          {
+            borderRadius: glassRadius,
+            overflow: 'hidden',
+            backgroundColor: elevated ? 'rgba(38,38,38,0.72)' : 'rgba(30,30,30,0.65)',
+            borderTopWidth: 1,
+            borderLeftWidth: 1,
+            borderRightWidth: 0.5,
+            borderBottomWidth: 0.5,
+            borderTopColor: 'rgba(255,255,255,0.10)',
+            borderLeftColor: 'rgba(255,255,255,0.07)',
+            borderRightColor: 'rgba(255,255,255,0.03)',
+            borderBottomColor: 'rgba(255,255,255,0.02)',
+          },
+          darkGlassShadow,
+          style,
+        ]}
+      >
+        {children}
+      </View>
+    );
+  }
+
+  // ─── LIGHT GLASS MODE ───
   if (isGlass) {
     const glassShadow = Platform.select({
       ios: {
@@ -36,8 +117,8 @@ export function NeuCard({ children, style, elevated = false }: NeuCardProps) {
       },
     });
 
-    const useBlur = Platform.OS === 'ios';
     const glassRadius = 35;
+    const useBlur = Platform.OS === 'ios';
 
     if (useBlur) {
       return (
@@ -72,7 +153,7 @@ export function NeuCard({ children, style, elevated = false }: NeuCardProps) {
       );
     }
 
-    // Android/Web fallback - semi-transparent white matching reference
+    // Android/Web fallback
     return (
       <View
         style={[

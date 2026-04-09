@@ -50,7 +50,7 @@ const glassLightColors = {
   neuHighlight: 'rgba(255,255,255,0.85)',
 };
 
-// Dark theme
+// Dark theme - Neumorphic
 const darkColors = {
   background: '#0D1117',
   backgroundSecondary: '#0F1319',
@@ -75,6 +75,27 @@ const darkColors = {
   neuHighlight: 'rgba(255,255,255,0.04)',
 };
 
+// Dark theme - Glass overrides
+const glassDarkColors = {
+  ...darkColors,
+  background: '#121212',
+  backgroundSecondary: '#141414',
+  backgroundTertiary: '#161616',
+  surface: 'rgba(30,30,30,0.65)',
+  surfaceElevated: 'rgba(40,40,40,0.72)',
+  surfaceTinted: 'rgba(28,28,28,0.50)',
+  card: 'rgba(30,30,30,0.60)',
+  cardElevated: 'rgba(38,38,38,0.68)',
+  tabBar: 'rgba(18,18,18,0.82)',
+  inputBg: 'rgba(38,38,38,0.65)',
+  inputBorder: 'rgba(255,255,255,0.08)',
+  border: 'rgba(255,255,255,0.08)',
+  borderLight: 'rgba(255,255,255,0.05)',
+  neuShadowDark: '#000000',
+  neuShadowLight: '#1A1A1A',
+  neuHighlight: 'rgba(255,255,255,0.04)',
+};
+
 export type ThemeColors = typeof lightColors;
 
 interface ThemeContextType {
@@ -82,6 +103,8 @@ interface ThemeContextType {
   colors: ThemeColors;
   isDark: boolean;
   isGlass: boolean;
+  isDarkGlass: boolean;
+  isLightGlass: boolean;
   visualStyle: VisualStyle;
   toggleTheme: () => void;
   setThemeMode: (mode: ThemeMode) => void;
@@ -122,30 +145,29 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [mode, visualStyle, loaded]);
 
   const isDark = mode === 'dark';
-  const isGlass = visualStyle === 'glass' && !isDark;
+  const isGlass = visualStyle === 'glass';
+  const isDarkGlass = isDark && isGlass;
+  const isLightGlass = !isDark && isGlass;
 
   const colors = useMemo(() => {
+    if (isDarkGlass) return glassDarkColors;
     if (isDark) return darkColors;
     if (isGlass) return glassLightColors;
     return lightColors;
-  }, [isDark, isGlass]);
+  }, [isDark, isGlass, isDarkGlass]);
 
   const shadows = useMemo(() => {
-    const glassShadow = {
-      ios: {
-        shadowColor: '#8A96A8',
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.12,
-        shadowRadius: 24,
-      },
-      android: { elevation: 4 },
-      default: {
-        shadowColor: '#8A96A8',
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.12,
-        shadowRadius: 24,
-      },
-    };
+    const glassShadow = isDark
+      ? {
+          ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.35, shadowRadius: 24 },
+          android: { elevation: 6 },
+          default: { shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.35, shadowRadius: 24 },
+        }
+      : {
+          ios: { shadowColor: '#8A96A8', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.12, shadowRadius: 24 },
+          android: { elevation: 4 },
+          default: { shadowColor: '#8A96A8', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.12, shadowRadius: 24 },
+        };
 
     return {
       card: Platform.select(isGlass ? glassShadow : {
@@ -165,16 +187,16 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       }),
       cardElevated: Platform.select(isGlass ? {
         ios: {
-          shadowColor: '#7A8898',
+          shadowColor: isDark ? '#000' : '#7A8898',
           shadowOffset: { width: 0, height: 10 },
-          shadowOpacity: 0.15,
+          shadowOpacity: isDark ? 0.45 : 0.15,
           shadowRadius: 28,
         },
         android: { elevation: 6 },
         default: {
-          shadowColor: '#7A8898',
+          shadowColor: isDark ? '#000' : '#7A8898',
           shadowOffset: { width: 0, height: 10 },
-          shadowOpacity: 0.15,
+          shadowOpacity: isDark ? 0.45 : 0.15,
           shadowRadius: 28,
         },
       } : {
@@ -257,8 +279,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(() => ({
-    mode, colors, isDark, isGlass, visualStyle, toggleTheme, setThemeMode, toggleVisualStyle, setVisualStyle, shadows,
-  }), [mode, colors, isDark, isGlass, visualStyle, toggleTheme, setThemeMode, toggleVisualStyle, setVisualStyle, shadows]);
+    mode, colors, isDark, isGlass, isDarkGlass, isLightGlass, visualStyle, toggleTheme, setThemeMode, toggleVisualStyle, setVisualStyle, shadows,
+  }), [mode, colors, isDark, isGlass, isDarkGlass, isLightGlass, visualStyle, toggleTheme, setThemeMode, toggleVisualStyle, setVisualStyle, shadows]);
 
   return (
     <ThemeContext.Provider value={value}>

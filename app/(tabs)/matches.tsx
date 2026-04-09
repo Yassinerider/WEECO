@@ -26,7 +26,7 @@ export default function MatchesScreen() {
   const router = useRouter();
   const { matches } = useApp();
   const responsive = useResponsive();
-  const { colors, isDark, isGlass } = useTheme();
+  const { colors, isDark, isGlass, isDarkGlass } = useTheme();
   const { t } = useLanguage();
 
   const handleOpenChat = (matchId: string) => {
@@ -36,7 +36,7 @@ export default function MatchesScreen() {
 
   const bottomPad = isGlass ? insets.bottom + 120 : insets.bottom + 16;
   const cardR = isGlass ? 30 : 26;
-  const dotBorderColor = isDark ? colors.surface : isGlass ? 'rgba(230,236,244,0.9)' : '#E2E8F0';
+  const dotBorderColor = isDarkGlass ? '#1e1e1e' : isDark ? colors.surface : isGlass ? 'rgba(230,236,244,0.9)' : '#E2E8F0';
 
   return (
     <GradientBackground>
@@ -65,7 +65,7 @@ export default function MatchesScreen() {
 
         <View style={[s.divider, {
           marginHorizontal: responsive.horizontalPadding,
-          backgroundColor: isDark ? colors.borderLight : isGlass ? 'rgba(180,190,204,0.15)' : 'rgba(180,190,204,0.25)',
+          backgroundColor: isDarkGlass ? 'rgba(255,255,255,0.06)' : isDark ? colors.borderLight : isGlass ? 'rgba(180,190,204,0.15)' : 'rgba(180,190,204,0.25)',
         }]} />
 
         <Text style={[s.sectionLabel2, { paddingHorizontal: responsive.horizontalPadding, color: colors.textTertiary }]}>{t('matches.conversations')}</Text>

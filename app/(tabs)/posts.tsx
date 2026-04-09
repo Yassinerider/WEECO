@@ -70,7 +70,7 @@ export default function PostsScreen() {
   const { articles, toggleArticleLike } = useApp();
   const [selectedCategory, setSelectedCategory] = useState('Tous');
   const responsive = useResponsive();
-  const { colors, shadows, isGlass, isDark } = useTheme();
+  const { colors, shadows, isGlass, isDark, isDarkGlass } = useTheme();
   const { t } = useLanguage();
   const safeInsets = useSafeAreaInsets();
 
@@ -98,10 +98,10 @@ export default function PostsScreen() {
             <Pressable key={cat} style={[
               styles.filterChip,
               {
-                backgroundColor: isDark ? colors.surface : isGlass ? 'rgba(255,255,255,0.45)' : colors.surface,
+                backgroundColor: isDarkGlass ? 'rgba(255,255,255,0.06)' : isDark ? colors.surface : isGlass ? 'rgba(255,255,255,0.45)' : colors.surface,
                 borderRadius: chipR,
                 borderWidth: isGlass ? 1.5 : 0,
-                borderColor: isGlass ? 'rgba(255,255,255,0.55)' : 'transparent',
+                borderColor: isDarkGlass ? 'rgba(255,255,255,0.08)' : isGlass ? 'rgba(255,255,255,0.55)' : 'transparent',
               },
               selectedCategory === cat && styles.filterChipActive,
             ]} onPress={() => setSelectedCategory(cat)}>
