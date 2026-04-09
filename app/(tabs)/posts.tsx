@@ -24,7 +24,6 @@ import { GradientBackground } from '../../components/layout/GradientBackground';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { NeuCard } from '../../components/ui/NeuCard';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const ARTICLE_CATEGORIES = ['Tous', 'Leadership', 'Communication', 'Marketing digital', 'RH strategique', 'Agilite', 'Finance', 'Developpement personnel'];
 
