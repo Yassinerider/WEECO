@@ -357,7 +357,7 @@ export default function GamesScreen() {
   const [activeGame, setActiveGame] = useState<GameType>('menu');
   const { addPoints, points, subscriptionTier } = useApp();
   const { showAlert } = useAlert();
-  const { colors } = useTheme();
+  const { colors, isGlass } = useTheme();
   const { t } = useLanguage();
 
   const [screenDims, setScreenDims] = useState(() => Dimensions.get('window'));
@@ -366,6 +366,7 @@ export default function GamesScreen() {
     return () => sub?.remove();
   }, []);
 
+  const bottomPad = isGlass ? insets.bottom + 120 : insets.bottom + 16;
   const gamesAccess = (subscriptionTier === 'elite' || subscriptionTier === 'expert') ? 5 : (subscriptionTier === 'premium' || subscriptionTier === 'pro') ? 3 : subscriptionTier === 'starter' ? 1 : 2;
 
   const gamesList = [
@@ -398,7 +399,7 @@ export default function GamesScreen() {
     <GradientBackground>
       <SafeAreaView edges={['top']} style={menuStyles.container}>
         <WeecoLabBanner />
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + 16 }} showsVerticalScrollIndicator={false}>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: bottomPad }} showsVerticalScrollIndicator={false}>
           <NeuCard style={menuStyles.headerCard} elevated>
             <View style={[menuStyles.brainIcon, { backgroundColor: colors.surfaceTinted, borderColor: theme.primary + '25' }]}>
               <MaterialCommunityIcons name="brain" size={40} color={theme.primaryLime} />
@@ -478,7 +479,7 @@ const gs = StyleSheet.create({
 // Menu styles
 const menuStyles = StyleSheet.create({
   container: { flex: 1 },
-  headerCard: { alignItems: 'center', paddingTop: 28, paddingBottom: 32, marginHorizontal: 16, marginTop: 14, borderRadius: 28 },
+  headerCard: { alignItems: 'center' as const, paddingTop: 28, paddingBottom: 32, marginHorizontal: 16, marginTop: 14, borderRadius: 28 },
   brainIcon: { width: 76, height: 76, borderRadius: 38, alignItems: 'center', justifyContent: 'center', marginBottom: 12, borderWidth: 2 },
   title: { fontSize: 28, fontWeight: '800' },
   subtitle: { fontSize: 14, marginTop: 4 },

@@ -24,13 +24,14 @@ import { GradientBackground } from '../../components/layout/GradientBackground';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { NeuCard } from '../../components/ui/NeuCard';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const ARTICLE_CATEGORIES = ['Tous', 'Leadership', 'Communication', 'Marketing digital', 'RH strategique', 'Agilite', 'Finance', 'Developpement personnel'];
 
-function ArticleCard({ article, onLike, onPress, colors, shadows }: { article: Article; onLike: () => void; onPress: () => void; colors: any; shadows: any }) {
+function ArticleCard({ article, onLike, onPress, colors, shadows, isGlass }: { article: Article; onLike: () => void; onPress: () => void; colors: any; shadows: any; isGlass: boolean }) {
   return (
     <Pressable onPress={onPress}>
-    <NeuCard style={styles.articleCard}>
+    <NeuCard style={[styles.articleCard, { borderRadius: isGlass ? 30 : 26 }]}>
       <Image source={{ uri: article.coverImage }} style={styles.articleCover} contentFit="cover" transition={200} />
       <View style={styles.articleContent}>
         <View style={styles.articleMeta}>
@@ -70,10 +71,13 @@ export default function PostsScreen() {
   const { articles, toggleArticleLike } = useApp();
   const [selectedCategory, setSelectedCategory] = useState('Tous');
   const responsive = useResponsive();
-  const { colors, shadows } = useTheme();
+  const { colors, shadows, isGlass, isDark } = useTheme();
   const { t } = useLanguage();
+  const safeInsets = useSafeAreaInsets();
 
   const filteredArticles = selectedCategory === 'Tous' ? articles : articles.filter(a => a.category === selectedCategory);
+  const bottomPad = isGlass ? safeInsets.bottom + 120 : safeInsets.bottom + 16;
+  const chipR = isGlass ? 24 : 22;
 
   const handleLike = useCallback((articleId: string) => {
     if (Platform.OS !== 'web') Haptics.selectionAsync();
@@ -92,7 +96,16 @@ export default function PostsScreen() {
       <View style={styles.filterBar}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterScroll}>
           {ARTICLE_CATEGORIES.map((cat) => (
-            <Pressable key={cat} style={[styles.filterChip, { backgroundColor: colors.surface }, selectedCategory === cat && styles.filterChipActive]} onPress={() => setSelectedCategory(cat)}>
+            <Pressable key={cat} style={[
+              styles.filterChip,
+              {
+                backgroundColor: isDark ? colors.surface : isGlass ? 'rgba(255,255,255,0.45)' : colors.surface,
+                borderRadius: chipR,
+                borderWidth: isGlass ? 1.5 : 0,
+                borderColor: isGlass ? 'rgba(255,255,255,0.55)' : 'transparent',
+              },
+              selectedCategory === cat && styles.filterChipActive,
+            ]} onPress={() => setSelectedCategory(cat)}>
               <Text style={[styles.filterChipText, { color: colors.textSecondary }, selectedCategory === cat && styles.filterChipTextActive]}>{cat}</Text>
             </Pressable>
           ))}
@@ -103,9 +116,9 @@ export default function PostsScreen() {
         data={filteredArticles}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
-          <ArticleCard article={item} onLike={() => handleLike(item.id)} onPress={() => handleArticlePress(item)} colors={colors} shadows={shadows} />
+          <ArticleCard article={item} onLike={() => handleLike(item.id)} onPress={() => handleArticlePress(item)} colors={colors} shadows={shadows} isGlass={isGlass} />
         )}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 16 }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: bottomPad }}
         showsVerticalScrollIndicator={false}
         ItemSeparatorComponent={() => <View style={{ height: 16 }} />}
         ListEmptyComponent={
