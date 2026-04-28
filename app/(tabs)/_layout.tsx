@@ -44,7 +44,6 @@ export default function TabLayout() {
       }
     : null;
 
-  // Neumorphic: Metallic tab bar with bevel
   const defaultTabBar: any = {
     height: Platform.select({
       ios: insets.bottom + 60,
@@ -57,21 +56,21 @@ export default function TabLayout() {
       android: insets.bottom + 8,
       default: 8,
     }),
-    backgroundColor: isDark ? '#161918' : '#C8D0DC',
-    borderTopWidth: isDark ? 1 : 2,
-    borderTopColor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.65)',
+    backgroundColor: isDark ? '#0D1117' : '#DAE1EB',
+    borderTopWidth: isDark ? 1 : 0,
+    borderTopColor: isDark ? '#161B22' : 'transparent',
     ...Platform.select({
       ios: {
-        shadowColor: isDark ? '#000' : '#6A7686',
-        shadowOffset: { width: 0, height: -5 },
-        shadowOpacity: isDark ? 0.5 : 0.20,
+        shadowColor: isDark ? '#000' : '#8A96A8',
+        shadowOffset: { width: 0, height: -4 },
+        shadowOpacity: isDark ? 0.5 : 0.14,
         shadowRadius: 16,
       },
       android: { elevation: 12 },
       default: {
-        shadowColor: isDark ? '#000' : '#6A7686',
-        shadowOffset: { width: 0, height: -5 },
-        shadowOpacity: isDark ? 0.5 : 0.20,
+        shadowColor: isDark ? '#000' : '#8A96A8',
+        shadowOffset: { width: 0, height: -4 },
+        shadowOpacity: isDark ? 0.5 : 0.14,
         shadowRadius: 16,
       },
     }),
@@ -85,7 +84,7 @@ export default function TabLayout() {
         tabBarActiveTintColor: '#4CAF50',
         tabBarInactiveTintColor: isGlass
           ? (isDarkGlass ? 'rgba(255,255,255,0.30)' : 'rgba(130,140,155,0.55)')
-          : isDark ? '#585F6A' : '#7A8494',
+          : colors.textTertiary,
         tabBarLabelStyle: {
           fontSize: 10,
           fontWeight: '700',
@@ -96,39 +95,66 @@ export default function TabLayout() {
         name="index"
         options={{
           title: t('tab.profile'),
-          tabBarIcon: ({ color, size }) => <Ionicons name="person-circle" size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="person-circle" size={size} color={color} />
+          ),
         }}
       />
       <Tabs.Screen
         name="discover"
         options={{
           title: t('tab.discover'),
-          tabBarIcon: ({ color, size }) => <Ionicons name="compass" size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="compass" size={size} color={color} />
+          ),
         }}
       />
       <Tabs.Screen
         name="matches"
         options={{
           title: t('tab.matches'),
-          tabBarIcon: ({ color, size }) => <Ionicons name="chatbubbles" size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="chatbubbles" size={size} color={color} />
+          ),
         }}
       />
       <Tabs.Screen
         name="formations"
         options={{
           title: t('tab.formations'),
-          tabBarIcon: ({ color, size }) => <Ionicons name="school" size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="school" size={size} color={color} />
+          ),
         }}
       />
       <Tabs.Screen
         name="news"
         options={{
           title: t('tab.news'),
-          tabBarIcon: ({ color, size }) => <Ionicons name="newspaper" size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="newspaper" size={size} color={color} />
+          ),
         }}
       />
-      <Tabs.Screen name="posts" options={{ href: null, tabBarIcon: ({ color, size }) => <Ionicons name="document-text" size={size} color={color} /> }} />
-      <Tabs.Screen name="games" options={{ href: null, tabBarIcon: ({ color, size }) => <Ionicons name="game-controller" size={size} color={color} /> }} />
+      {/* Hidden tabs - accessible via navigation but not in tab bar */}
+      <Tabs.Screen
+        name="posts"
+        options={{
+          href: null,
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="document-text" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="games"
+        options={{
+          href: null,
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="game-controller" size={size} color={color} />
+          ),
+        }}
+      />
     </Tabs>
   );
 }

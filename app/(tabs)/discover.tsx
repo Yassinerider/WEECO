@@ -38,9 +38,9 @@ import { useLanguage } from '../../contexts/LanguageContext';
 const SWIPE_THRESHOLD = 120;
 
 function SwipeCard({
-  trainer, isTop, index, onSwipeLeft, onSwipeRight, onSuperLike, onTap, cardWidth, cardHeight, screenWidth, t, isGlass, isDark,
+  trainer, isTop, index, onSwipeLeft, onSwipeRight, onSuperLike, onTap, cardWidth, cardHeight, screenWidth, t, isGlass,
 }: {
-  trainer: Trainer; isTop: boolean; index: number; onSwipeLeft: () => void; onSwipeRight: () => void; onSuperLike: () => void; onTap: () => void; cardWidth: number; cardHeight: number; screenWidth: number; t: (key: string) => string; isGlass: boolean; isDark: boolean;
+  trainer: Trainer; isTop: boolean; index: number; onSwipeLeft: () => void; onSwipeRight: () => void; onSuperLike: () => void; onTap: () => void; cardWidth: number; cardHeight: number; screenWidth: number; t: (key: string) => string; isGlass: boolean;
 }) {
   const translateX = useSharedValue(0);
   const translateY = useSharedValue(0);
@@ -93,6 +93,7 @@ function SwipeCard({
   const likeOverlayStyle = useAnimatedStyle(() => ({
     opacity: interpolate(translateX.value, [0, SWIPE_THRESHOLD], [0, 1], Extrapolation.CLAMP),
   }));
+
   const passOverlayStyle = useAnimatedStyle(() => ({
     opacity: interpolate(translateX.value, [-SWIPE_THRESHOLD, 0], [1, 0], Extrapolation.CLAMP),
   }));
@@ -101,33 +102,17 @@ function SwipeCard({
   const availabilityLabel = t(availabilityKey);
   const availabilityConfig = config.availabilityStatuses[trainer.availability];
 
-  const avatarSource = trainer.localAvatar ? trainer.localAvatar : trainer.photoUrl ? { uri: trainer.photoUrl } : null;
-  const swipeCardR = isGlass ? 30 : 20;
+  const avatarSource = trainer.localAvatar
+    ? trainer.localAvatar
+    : trainer.photoUrl
+      ? { uri: trainer.photoUrl }
+      : null;
 
-  // Card frame with thick metallic border effect
-  const cardBorderStyle = isGlass ? {
-    borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.50)',
-    borderTopColor: 'rgba(255,255,255,0.60)',
-  } : {
-    borderWidth: 2.5,
-    borderTopColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.80)',
-    borderLeftColor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.65)',
-    borderRightColor: isDark ? 'rgba(0,0,0,0.25)' : 'rgba(140,155,175,0.40)',
-    borderBottomColor: isDark ? 'rgba(0,0,0,0.30)' : 'rgba(130,145,165,0.45)',
-  };
+  const swipeCardR = isGlass ? 30 : 24;
 
   return (
     <GestureDetector gesture={composed}>
-      <Animated.View style={[cardStyles.card, animatedCardStyle, {
-        zIndex: 100 - index, width: cardWidth, height: cardHeight, borderRadius: swipeCardR,
-        ...cardBorderStyle,
-        ...Platform.select({
-          ios: { shadowColor: isDark ? '#000' : '#5A6878', shadowOffset: { width: 4, height: 8 }, shadowOpacity: isDark ? 0.5 : 0.35, shadowRadius: 20 },
-          android: { elevation: 12 },
-          default: { shadowColor: '#5A6878', shadowOffset: { width: 4, height: 8 }, shadowOpacity: 0.35, shadowRadius: 20 },
-        }),
-      }]}>
+      <Animated.View style={[cardStyles.card, animatedCardStyle, { zIndex: 100 - index, width: cardWidth, height: cardHeight, borderRadius: swipeCardR }]}>
         {avatarSource ? (
           <Image source={avatarSource} style={cardStyles.cardFullImage} contentFit="cover" transition={200} />
         ) : (
@@ -191,9 +176,18 @@ function CardInfoContent({ trainer, availabilityLabel, availabilityConfig, t }: 
         </View>
       </View>
       <View style={cardStyles.cardDetails}>
-        <View style={cardStyles.detailItem}><Ionicons name="location-outline" size={13} color="rgba(255,255,255,0.7)" /><Text style={cardStyles.detailText}>{trainer.location}</Text></View>
-        <View style={cardStyles.detailItem}><Ionicons name="briefcase-outline" size={13} color="rgba(255,255,255,0.7)" /><Text style={cardStyles.detailText}>{trainer.experience} {t('discover.yearsExp')}</Text></View>
-        <View style={cardStyles.detailItem}><Ionicons name="language-outline" size={13} color="rgba(255,255,255,0.7)" /><Text style={cardStyles.detailText}>{trainer.languages.slice(0, 3).join(', ')}</Text></View>
+        <View style={cardStyles.detailItem}>
+          <Ionicons name="location-outline" size={13} color="rgba(255,255,255,0.7)" />
+          <Text style={cardStyles.detailText}>{trainer.location}</Text>
+        </View>
+        <View style={cardStyles.detailItem}>
+          <Ionicons name="briefcase-outline" size={13} color="rgba(255,255,255,0.7)" />
+          <Text style={cardStyles.detailText}>{trainer.experience} {t('discover.yearsExp')}</Text>
+        </View>
+        <View style={cardStyles.detailItem}>
+          <Ionicons name="language-outline" size={13} color="rgba(255,255,255,0.7)" />
+          <Text style={cardStyles.detailText}>{trainer.languages.slice(0, 3).join(', ')}</Text>
+        </View>
       </View>
       <Text style={cardStyles.trainerBio} numberOfLines={2}>{trainer.bio}</Text>
       <View style={cardStyles.cardFooter}>
@@ -210,51 +204,6 @@ function CardInfoContent({ trainer, availabilityLabel, availabilityConfig, t }: 
   );
 }
 
-// ── 3D Metallic Action Button ──
-function MetallicActionButton({
-  icon, iconColor, gradientColors, size, onPress, iconSize, glowColor,
-}: {
-  icon: string; iconColor: string; gradientColors: string[]; size: number; onPress: () => void; iconSize: number; glowColor?: string;
-}) {
-  return (
-    <Pressable
-      style={({ pressed }) => [{
-        width: size, height: size, borderRadius: size / 2, overflow: 'hidden',
-        ...Platform.select({
-          ios: { shadowColor: glowColor || '#000', shadowOffset: { width: 2, height: 5 }, shadowOpacity: 0.35, shadowRadius: 12 },
-          android: { elevation: 10 },
-          default: { shadowColor: glowColor || '#000', shadowOffset: { width: 2, height: 5 }, shadowOpacity: 0.35, shadowRadius: 12 },
-        }),
-      }, pressed && { opacity: 0.85, transform: [{ scale: 0.93 }] }]}
-      onPress={onPress}
-    >
-      <LinearGradient
-        colors={gradientColors as any}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 0, y: 1 }}
-        style={{ width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center', borderRadius: size / 2, position: 'relative' }}
-      >
-        {/* 3D gloss highlight on top half */}
-        <View style={{
-          position: 'absolute', top: 0, left: 0, right: 0, height: '48%',
-          backgroundColor: 'rgba(255,255,255,0.22)', borderTopLeftRadius: size / 2, borderTopRightRadius: size / 2,
-        }} />
-        {/* Metallic border */}
-        <View style={{
-          position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
-          borderRadius: size / 2,
-          borderTopWidth: 2, borderLeftWidth: 1.5, borderRightWidth: 0.5, borderBottomWidth: 0.5,
-          borderTopColor: 'rgba(255,255,255,0.40)',
-          borderLeftColor: 'rgba(255,255,255,0.25)',
-          borderRightColor: 'rgba(0,0,0,0.15)',
-          borderBottomColor: 'rgba(0,0,0,0.20)',
-        }} />
-        <Ionicons name={icon as any} size={iconSize} color={iconColor} style={{ zIndex: 1 }} />
-      </LinearGradient>
-    </Pressable>
-  );
-}
-
 export default function DiscoverScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -266,14 +215,15 @@ export default function DiscoverScreen() {
   const visibleTrainers = useMemo(() => filteredTrainers.slice(0, config.maxVisibleCards), [filteredTrainers]);
 
   const cardWidth = responsive.value(responsive.width - 32, Math.min(400, responsive.width - 48), Math.min(420, responsive.width * 0.35));
-  const cardHeight = responsive.value(responsive.height * 0.58, responsive.height * 0.60, responsive.height * 0.66);
+  const cardHeight = responsive.value(responsive.height * 0.6, responsive.height * 0.62, responsive.height * 0.68);
 
   const handleTapCard = useCallback((trainerId: string) => {
     if (Platform.OS !== 'web') Haptics.selectionAsync();
     router.push(`/trainer/${trainerId}`);
   }, [router]);
 
-  const chipR = isGlass ? 24 : 16;
+  const chipR = isGlass ? 24 : 22;
+  // Bottom spacing for floating tab bar
   const actionsPaddingBottom = isGlass ? insets.bottom + 80 : (insets.bottom > 0 ? 4 : 12);
 
   return (
@@ -290,15 +240,13 @@ export default function DiscoverScreen() {
                   styles.filterChip,
                   {
                     backgroundColor: isDarkGlass ? 'rgba(255,255,255,0.06)' : isDark ? colors.surface : isGlass ? 'rgba(255,255,255,0.45)' : colors.surface,
-                    borderColor: isDarkGlass ? 'rgba(255,255,255,0.08)' : isDark ? colors.border : isGlass ? 'rgba(255,255,255,0.55)' : colors.border,
+                    borderColor: isDarkGlass ? 'rgba(255,255,255,0.08)' : isDark ? colors.border : isGlass ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.5)',
                     borderWidth: 1.5,
-                    borderTopColor: isDarkGlass ? 'rgba(255,255,255,0.10)' : isDark ? 'rgba(255,255,255,0.04)' : isGlass ? 'rgba(255,255,255,0.60)' : 'rgba(255,255,255,0.70)',
-                    borderLeftColor: isDarkGlass ? 'rgba(255,255,255,0.08)' : isDark ? 'rgba(255,255,255,0.02)' : isGlass ? 'rgba(255,255,255,0.50)' : 'rgba(255,255,255,0.55)',
-                    borderRightColor: isDarkGlass ? 'rgba(255,255,255,0.04)' : isDark ? colors.border : isGlass ? 'rgba(200,210,225,0.25)' : 'rgba(160,170,185,0.30)',
-                    borderBottomColor: isDarkGlass ? 'rgba(255,255,255,0.03)' : isDark ? colors.border : isGlass ? 'rgba(195,208,225,0.28)' : 'rgba(150,162,178,0.35)',
+                    borderTopColor: isDarkGlass ? 'rgba(255,255,255,0.10)' : isDark ? colors.border : isGlass ? 'rgba(255,255,255,0.60)' : 'rgba(255,255,255,0.6)',
+                    borderLeftColor: isDarkGlass ? 'rgba(255,255,255,0.08)' : isDark ? colors.border : isGlass ? 'rgba(255,255,255,0.50)' : 'rgba(255,255,255,0.5)',
                     borderRadius: chipR,
                   },
-                  selectedCategory === cat && { backgroundColor: '#4CAF50', borderColor: '#4CAF50', borderTopColor: '#5AC65E', borderLeftColor: '#52BC56', borderRightColor: '#2E9D3E', borderBottomColor: '#1B8A2F' },
+                  selectedCategory === cat && { backgroundColor: '#4CAF50', borderColor: '#4CAF50', borderTopColor: '#4CAF50', borderLeftColor: '#4CAF50' },
                 ]}
                 onPress={() => setSelectedCategory(cat)}
               >
@@ -315,7 +263,7 @@ export default function DiscoverScreen() {
                 <SwipeCard
                   key={trainer.id} trainer={trainer} isTop={index === 0} index={index}
                   onSwipeLeft={() => swipeLeft(trainer.id)} onSwipeRight={() => swipeRight(trainer)} onSuperLike={() => superLike(trainer)}
-                  onTap={() => handleTapCard(trainer.id)} cardWidth={cardWidth} cardHeight={cardHeight} screenWidth={responsive.width} t={t} isGlass={isGlass} isDark={isDark}
+                  onTap={() => handleTapCard(trainer.id)} cardWidth={cardWidth} cardHeight={cardHeight} screenWidth={responsive.width} t={t} isGlass={isGlass}
                 />
               )).reverse()
             ) : (
@@ -328,34 +276,33 @@ export default function DiscoverScreen() {
           </View>
         </View>
 
-        {/* 3D Metallic Action Buttons */}
+        {/* Glossy action buttons */}
         {visibleTrainers.length > 0 ? (
           <View style={[styles.actions, { paddingBottom: actionsPaddingBottom }]}>
-            <MetallicActionButton
-              icon="close"
-              iconColor={isDark ? '#888' : '#6A7080'}
-              gradientColors={isDark ? ['#3A3D3B', '#2A2D2B', '#1E2120'] : ['#E8ECF2', '#D8DEE6', '#C4CCD8', '#B8C2CE']}
-              size={62}
-              iconSize={26}
+            <Pressable
+              style={({ pressed }) => [styles.actionButton, pressed && { opacity: 0.8, transform: [{ scale: 0.95 }] }]}
               onPress={() => { if (visibleTrainers.length > 0) swipeLeft(visibleTrainers[0].id); }}
-            />
-            <MetallicActionButton
-              icon="heart"
-              iconColor="#FFFFFF"
-              gradientColors={['#6AE06E', '#4CB050', '#2E9D3E', '#1B8A2F']}
-              size={72}
-              iconSize={28}
-              glowColor="#2E9D3E"
+            >
+              <LinearGradient colors={isDarkGlass ? ['#252525', '#1e1e1e', '#1a1a1a'] : isDark ? ['#3A3D3B', '#2A2D2B', '#222524'] : isGlass ? ['#F0F4F8', '#E0E6EE', '#D2DAEA'] : ['#EEF1F5', '#DDE3EB', '#CCD4DE']} style={styles.actionGradient}>
+                <Ionicons name="close" size={28} color={isDark ? '#888' : '#777'} />
+              </LinearGradient>
+            </Pressable>
+            <Pressable
+              style={({ pressed }) => [styles.actionButton, styles.likeButton, pressed && { opacity: 0.85, transform: [{ scale: 0.95 }] }]}
               onPress={() => { if (visibleTrainers.length > 0) swipeRight(visibleTrainers[0]); }}
-            />
-            <MetallicActionButton
-              icon="star"
-              iconColor="#4CB050"
-              gradientColors={isDark ? ['#3A3D3B', '#2A2D2B', '#1E2120'] : ['#E8ECF2', '#D8DEE6', '#C4CCD8', '#B8C2CE']}
-              size={62}
-              iconSize={22}
+            >
+              <LinearGradient colors={['#66D16A', '#4CAF50', '#2E9D3E']} style={styles.actionGradient}>
+                <Ionicons name="heart" size={26} color="#FFFFFF" />
+              </LinearGradient>
+            </Pressable>
+            <Pressable
+              style={({ pressed }) => [styles.actionButton, pressed && { opacity: 0.8, transform: [{ scale: 0.95 }] }]}
               onPress={() => { if (visibleTrainers.length > 0) superLike(visibleTrainers[0]); }}
-            />
+            >
+              <LinearGradient colors={isDarkGlass ? ['#252525', '#1e1e1e', '#1a1a1a'] : isDark ? ['#3A3D3B', '#2A2D2B', '#222524'] : isGlass ? ['#F0F4F8', '#E0E6EE', '#D2DAEA'] : ['#EEF1F5', '#DDE3EB', '#CCD4DE']} style={styles.actionGradient}>
+                <FontAwesome name="star" size={22} color={theme.primary} />
+              </LinearGradient>
+            </Pressable>
           </View>
         ) : null}
 
@@ -377,12 +324,27 @@ const styles = StyleSheet.create({
   emptyState: { alignItems: 'center', justifyContent: 'center', gap: 12 },
   emptyTitle: { fontSize: 20, fontWeight: '700' },
   emptySubtitle: { fontSize: 15, textAlign: 'center' },
-  actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 22, paddingTop: 10 },
+  actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 20, paddingTop: 10 },
+  actionButton: {
+    width: 66, height: 66, borderRadius: 33, overflow: 'hidden',
+    ...Platform.select({
+      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.18, shadowRadius: 12 },
+      android: { elevation: 8 },
+      default: { shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.18, shadowRadius: 12 },
+    }),
+  },
+  actionGradient: { width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center', borderRadius: 33 },
+  likeButton: {},
 });
 
 const cardStyles = StyleSheet.create({
   card: {
     position: 'absolute', overflow: 'hidden', backgroundColor: '#1A1D1B',
+    ...Platform.select({
+      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.3, shadowRadius: 20 },
+      android: { elevation: 10 },
+      default: { shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.3, shadowRadius: 20 },
+    }),
   },
   cardFullImage: {
     ...StyleSheet.absoluteFillObject, width: '100%', height: '100%',

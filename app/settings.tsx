@@ -29,33 +29,35 @@ export default function SettingsScreen() {
 
   const [langModalVisible, setLangModalVisible] = useState(false);
 
-  const cardR = isGlass ? 30 : 22;
+  const cardR = isGlass ? 30 : 24;
   const iconR = isGlass ? 16 : 14;
 
-  const glassBorder = isDarkGlass ? 'rgba(255,255,255,0.06)' : isGlass ? 'rgba(190,200,215,0.15)' : isDark ? 'rgba(255,255,255,0.03)' : 'rgba(180,190,206,0.25)';
-  const glassPressBg = isDarkGlass ? 'rgba(255,255,255,0.05)' : isDark ? '#252928' : isGlass ? 'rgba(200,210,225,0.20)' : 'rgba(210,218,228,0.5)';
+  // Helpers for inline glass colors
+  const glassBorder = isDarkGlass ? 'rgba(255,255,255,0.06)' : isGlass ? 'rgba(190,200,215,0.15)' : 'rgba(190,200,215,0.25)';
+  const glassIconBg = (lightColor: string, darkColor: string) =>
+    isDarkGlass ? darkColor : isDark ? darkColor : isGlass ? lightColor : lightColor;
+  const glassPressBg = isDarkGlass ? 'rgba(255,255,255,0.05)' : isDark ? '#1A1F26' : isGlass ? 'rgba(200,210,225,0.20)' : 'rgba(210,218,228,0.4)';
 
   const handleToggleDark = () => {
     if (Platform.OS !== 'web') Haptics.selectionAsync();
     toggleTheme();
   };
+
   const handleToggleStyle = () => {
     if (Platform.OS !== 'web') Haptics.selectionAsync();
     toggleVisualStyle();
   };
+
   const handleSelectLanguage = (lang: Language) => {
     if (Platform.OS !== 'web') Haptics.selectionAsync();
     setLanguage(lang);
     setLangModalVisible(false);
   };
 
-  // Colored icon background helper
-  const iconBg = (lightBg: string, darkBg: string) =>
-    isDarkGlass ? darkBg : isDark ? darkBg : isGlass ? lightBg : lightBg;
-
   return (
     <GradientBackground>
     <SafeAreaView edges={['top']} style={s.container}>
+      {/* Header */}
       <View style={s.header}>
         <Pressable style={s.backBtn} onPress={() => router.back()}>
           <Ionicons name="chevron-back" size={24} color={colors.textPrimary} />
@@ -70,13 +72,17 @@ export default function SettingsScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Account */}
-        <Text style={[s.sectionTitle, { color: isDarkGlass ? 'rgba(255,255,255,0.30)' : isDark ? '#585F6A' : '#7A8494' }]}>{t('settings.account')}</Text>
+        <Text style={[s.sectionTitle, { color: isDarkGlass ? 'rgba(255,255,255,0.30)' : isDark ? '#5A6270' : '#7A8A9C' }]}>{t('settings.account')}</Text>
         <NeuCard style={{ borderRadius: cardR }}>
           <Pressable
-            style={({ pressed }) => [s.row, { borderBottomColor: glassBorder }, pressed && { backgroundColor: glassPressBg }]}
+            style={({ pressed }) => [
+              s.row,
+              { borderBottomColor: glassBorder },
+              pressed && { backgroundColor: glassPressBg },
+            ]}
             onPress={() => showAlert(t('settings.email'), 'Coming soon.')}
           >
-            <View style={[s.iconBg, { backgroundColor: iconBg('rgba(76,175,80,0.12)', '#122212'), borderRadius: iconR }]}>
+            <View style={[s.iconBg, { backgroundColor: glassIconBg('rgba(76,175,80,0.10)', '#122212'), borderRadius: iconR }]}>
               <Ionicons name="mail" size={18} color="#4CAF50" />
             </View>
             <View style={s.rowInfo}>
@@ -86,10 +92,14 @@ export default function SettingsScreen() {
             <Ionicons name="chevron-forward" size={16} color={colors.textTertiary} />
           </Pressable>
           <Pressable
-            style={({ pressed }) => [s.row, { borderBottomWidth: 0 }, pressed && { backgroundColor: glassPressBg }]}
+            style={({ pressed }) => [
+              s.row,
+              { borderBottomWidth: 0 },
+              pressed && { backgroundColor: glassPressBg },
+            ]}
             onPress={() => showAlert(t('settings.password'), 'Coming soon.')}
           >
-            <View style={[s.iconBg, { backgroundColor: iconBg('rgba(245,166,35,0.12)', '#2A1A00'), borderRadius: iconR }]}>
+            <View style={[s.iconBg, { backgroundColor: glassIconBg('rgba(245,166,35,0.10)', '#2A1A00'), borderRadius: iconR }]}>
               <Ionicons name="lock-closed" size={18} color="#F5A623" />
             </View>
             <View style={s.rowInfo}>
@@ -101,10 +111,11 @@ export default function SettingsScreen() {
         </NeuCard>
 
         {/* Appearance */}
-        <Text style={[s.sectionTitle, { color: isDarkGlass ? 'rgba(255,255,255,0.30)' : isDark ? '#585F6A' : '#7A8494' }]}>{t('settings.appearance')}</Text>
+        <Text style={[s.sectionTitle, { color: isDarkGlass ? 'rgba(255,255,255,0.30)' : isDark ? '#5A6270' : '#7A8A9C' }]}>{t('settings.appearance')}</Text>
         <NeuCard style={{ borderRadius: cardR }}>
+          {/* Dark Mode */}
           <View style={[s.row, { borderBottomColor: glassBorder }]}>
-            <View style={[s.iconBg, { backgroundColor: iconBg('rgba(124,58,237,0.10)', '#18102C'), borderRadius: iconR }]}>
+            <View style={[s.iconBg, { backgroundColor: glassIconBg('rgba(124,58,237,0.08)', '#18102C'), borderRadius: iconR }]}>
               <Ionicons name="moon" size={18} color="#7C3AED" />
             </View>
             <View style={s.rowInfo}>
@@ -114,13 +125,15 @@ export default function SettingsScreen() {
             <Switch
               value={isDark}
               onValueChange={handleToggleDark}
-              trackColor={{ false: isDark ? '#2A2E2C' : '#B8C2CE', true: '#4CAF50' }}
+              trackColor={{ false: '#B8C2CC', true: '#4CAF50' }}
               thumbColor="#FFF"
-              ios_backgroundColor={isDark ? '#2A2E2C' : '#B8C2CE'}
+              ios_backgroundColor="#B8C2CC"
             />
           </View>
+
+          {/* Visual Style */}
           <View style={[s.row, { borderBottomColor: glassBorder }]}>
-            <View style={[s.iconBg, { backgroundColor: iconBg('rgba(59,130,246,0.10)', '#0C1828'), borderRadius: iconR }]}>
+            <View style={[s.iconBg, { backgroundColor: glassIconBg('rgba(59,130,246,0.08)', '#0C1828'), borderRadius: iconR }]}>
               <MaterialCommunityIcons name="blur" size={18} color="#3B82F6" />
             </View>
             <View style={s.rowInfo}>
@@ -132,16 +145,22 @@ export default function SettingsScreen() {
             <Switch
               value={isGlass}
               onValueChange={handleToggleStyle}
-              trackColor={{ false: isDark ? '#2A2E2C' : '#B8C2CE', true: '#3B82F6' }}
+              trackColor={{ false: '#B8C2CC', true: '#3B82F6' }}
               thumbColor="#FFF"
-              ios_backgroundColor={isDark ? '#2A2E2C' : '#B8C2CE'}
+              ios_backgroundColor="#B8C2CC"
             />
           </View>
+
+          {/* Language */}
           <Pressable
-            style={({ pressed }) => [s.row, { borderBottomWidth: 0 }, pressed && { backgroundColor: glassPressBg }]}
+            style={({ pressed }) => [
+              s.row,
+              { borderBottomWidth: 0 },
+              pressed && { backgroundColor: glassPressBg },
+            ]}
             onPress={() => setLangModalVisible(true)}
           >
-            <View style={[s.iconBg, { backgroundColor: iconBg('rgba(59,130,246,0.10)', '#0C1828'), borderRadius: iconR }]}>
+            <View style={[s.iconBg, { backgroundColor: glassIconBg('rgba(59,130,246,0.08)', '#0C1828'), borderRadius: iconR }]}>
               <Ionicons name="language" size={18} color={theme.secondary} />
             </View>
             <View style={s.rowInfo}>
@@ -153,10 +172,10 @@ export default function SettingsScreen() {
         </NeuCard>
 
         {/* About */}
-        <Text style={[s.sectionTitle, { color: isDarkGlass ? 'rgba(255,255,255,0.30)' : isDark ? '#585F6A' : '#7A8494' }]}>{t('settings.about')}</Text>
+        <Text style={[s.sectionTitle, { color: isDarkGlass ? 'rgba(255,255,255,0.30)' : isDark ? '#5A6270' : '#7A8A9C' }]}>{t('settings.about')}</Text>
         <NeuCard style={{ borderRadius: cardR }}>
           <View style={[s.row, { borderBottomColor: glassBorder }]}>
-            <View style={[s.iconBg, { backgroundColor: iconBg('rgba(76,175,80,0.12)', '#122212'), borderRadius: iconR }]}>
+            <View style={[s.iconBg, { backgroundColor: glassIconBg('rgba(76,175,80,0.10)', '#122212'), borderRadius: iconR }]}>
               <Ionicons name="information-circle" size={18} color="#4CAF50" />
             </View>
             <View style={s.rowInfo}>
@@ -165,10 +184,14 @@ export default function SettingsScreen() {
             </View>
           </View>
           <Pressable
-            style={({ pressed }) => [s.row, { borderBottomWidth: 0 }, pressed && { backgroundColor: glassPressBg }]}
+            style={({ pressed }) => [
+              s.row,
+              { borderBottomWidth: 0 },
+              pressed && { backgroundColor: glassPressBg },
+            ]}
             onPress={() => showAlert(t('settings.licenses'), 'Coming soon.')}
           >
-            <View style={[s.iconBg, { backgroundColor: iconBg('rgba(245,166,35,0.12)', '#2A1A00'), borderRadius: iconR }]}>
+            <View style={[s.iconBg, { backgroundColor: glassIconBg('rgba(245,166,35,0.10)', '#2A1A00'), borderRadius: iconR }]}>
               <Ionicons name="document-text" size={18} color="#F5A623" />
             </View>
             <View style={s.rowInfo}>
@@ -183,13 +206,13 @@ export default function SettingsScreen() {
       {/* Language Modal */}
       <Modal visible={langModalVisible} animationType="slide" transparent>
         <View style={m.overlay}>
-          <NeuCard style={{ borderRadius: 0, borderTopLeftRadius: isGlass ? 30 : 22, borderTopRightRadius: isGlass ? 30 : 22 }} elevated>
+          <NeuCard style={{ borderRadius: 0, borderTopLeftRadius: isGlass ? 30 : 24, borderTopRightRadius: isGlass ? 30 : 24 }} elevated>
             <View style={[m.header, { borderBottomColor: glassBorder }]}>
               <Text style={[m.title, { color: colors.textPrimary }]}>{t('settings.selectLanguage')}</Text>
               <Pressable
                 onPress={() => setLangModalVisible(false)}
                 style={[m.closeBtn, {
-                  backgroundColor: isDarkGlass ? 'rgba(255,255,255,0.08)' : isDark ? colors.surfaceTinted : isGlass ? 'rgba(220,228,238,0.5)' : '#CCD4DE',
+                  backgroundColor: isDarkGlass ? 'rgba(255,255,255,0.08)' : isDark ? colors.surfaceTinted : isGlass ? 'rgba(220,228,238,0.5)' : '#DDE3EB',
                 }]}
               >
                 <Ionicons name="close" size={20} color={colors.textPrimary} />
@@ -202,16 +225,18 @@ export default function SettingsScreen() {
                   style={[
                     m.langOption,
                     {
-                      backgroundColor: isDarkGlass ? 'rgba(255,255,255,0.06)' : isDark ? '#1E2220' : isGlass ? 'rgba(255,255,255,0.45)' : '#D8DEE6',
-                      borderColor: language === lang.code ? '#4CAF50' : isDarkGlass ? 'rgba(255,255,255,0.08)' : isDark ? colors.border : isGlass ? 'rgba(255,255,255,0.50)' : '#B8C2CE',
-                      borderRadius: isGlass ? 20 : 14,
+                      backgroundColor: isDarkGlass ? 'rgba(255,255,255,0.06)' : isDark ? '#1A1F26' : isGlass ? 'rgba(255,255,255,0.45)' : '#E8EDF3',
+                      borderColor: language === lang.code ? '#4CAF50' : isDarkGlass ? 'rgba(255,255,255,0.08)' : isDark ? colors.border : isGlass ? 'rgba(255,255,255,0.50)' : 'rgba(200,210,222,0.35)',
+                      borderRadius: isGlass ? 20 : 16,
                     },
                     language === lang.code && { borderWidth: 2 },
                   ]}
                   onPress={() => handleSelectLanguage(lang.code)}
                 >
                   <Text style={[m.langText, { color: colors.textPrimary }]}>{lang.label}</Text>
-                  {language === lang.code ? <Ionicons name="checkmark-circle" size={22} color="#4CAF50" /> : null}
+                  {language === lang.code ? (
+                    <Ionicons name="checkmark-circle" size={22} color="#4CAF50" />
+                  ) : null}
                 </Pressable>
               ))}
             </View>
@@ -225,17 +250,31 @@ export default function SettingsScreen() {
 
 const s = StyleSheet.create({
   container: { flex: 1 },
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingVertical: 12 },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 8,
+    paddingVertical: 12,
+  },
   backBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   headerTitle: { flex: 1, fontSize: 20, fontWeight: '700', textAlign: 'center' },
   sectionTitle: {
-    fontSize: 12, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase',
-    paddingHorizontal: 4, marginTop: 24, marginBottom: 10,
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+    paddingHorizontal: 4,
+    marginTop: 24,
+    marginBottom: 10,
   },
   row: {
-    flexDirection: 'row', alignItems: 'center',
-    paddingVertical: 14, paddingHorizontal: 16,
-    borderBottomWidth: 1, borderBottomColor: 'transparent', gap: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: 'transparent',
+    gap: 12,
   },
   iconBg: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   rowInfo: { flex: 1 },
@@ -246,14 +285,23 @@ const s = StyleSheet.create({
 const m = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
   header: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 20, paddingTop: 20, paddingBottom: 14, borderBottomWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: 14,
+    borderBottomWidth: 1,
   },
   title: { fontSize: 18, fontWeight: '700' },
   closeBtn: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   langOption: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingVertical: 15, paddingHorizontal: 20, borderWidth: 1.5,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 15,
+    paddingHorizontal: 20,
+    borderWidth: 1.5,
   },
   langText: { fontSize: 16, fontWeight: '600' },
 });
