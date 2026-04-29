@@ -22,6 +22,7 @@ import { GradientBackground } from '../components/layout/GradientBackground';
 import { NeuCard } from '../components/ui/NeuCard';
 import { useTheme } from '../contexts/ThemeContext';
 import { useLanguage } from '../contexts/LanguageContext';
+import { GlossyButton } from '../components/ui/GlossyButton';
 
 export default function EditProfileScreen() {
   const insets = useSafeAreaInsets();
@@ -207,27 +208,16 @@ export default function EditProfileScreen() {
 
         {/* Save Button */}
         <View style={[s.saveContainer, { paddingBottom: insets.bottom + 16 }]}>
-          <Pressable
-            style={[s.saveBtn, { borderRadius: isGlass ? 24 : 20 }, saving && { opacity: 0.6 }]}
+          <GlossyButton
+            variant="primary"
+            size="large"
+            fullWidth
+            icon={!saving ? <Ionicons name="checkmark-circle" size={20} color="#FFF" /> : undefined}
             onPress={handleSave}
             disabled={saving}
           >
-            <LinearGradient
-              colors={['#4CAF50', '#2E9D3E', '#1B8A2F']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={[s.saveGradient, { borderRadius: isGlass ? 24 : 20 }]}
-            >
-              {saving ? (
-                <ActivityIndicator color="#FFF" size="small" />
-              ) : (
-                <>
-                  <Ionicons name="checkmark-circle" size={20} color="#FFF" />
-                  <Text style={s.saveText}>{t('editProfile.save')}</Text>
-                </>
-              )}
-            </LinearGradient>
-          </Pressable>
+            {saving ? 'Enregistrement...' : t('editProfile.save')}
+          </GlossyButton>
         </View>
       </SafeAreaView>
     </GradientBackground>
@@ -309,20 +299,4 @@ const s = StyleSheet.create({
     ...(Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}),
   },
   saveContainer: { paddingHorizontal: 20, paddingTop: 10 },
-  saveBtn: {
-    overflow: 'hidden',
-    ...Platform.select({
-      ios: { shadowColor: '#1B8A2F', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.3, shadowRadius: 14 },
-      android: { elevation: 8 },
-      default: { shadowColor: '#1B8A2F', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.3, shadowRadius: 14 },
-    }),
-  },
-  saveGradient: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 15,
-    gap: 8,
-  },
-  saveText: { fontSize: 15, fontWeight: '700', color: '#FFF' },
 });

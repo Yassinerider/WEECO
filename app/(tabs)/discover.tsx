@@ -34,6 +34,7 @@ import { WeecoLabBanner } from '../../components/ui/WeecoLabBanner';
 import { GradientBackground } from '../../components/layout/GradientBackground';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { GlossyButton } from '../../components/ui/GlossyButton';
 
 const SWIPE_THRESHOLD = 120;
 
@@ -279,30 +280,24 @@ export default function DiscoverScreen() {
         {/* Glossy action buttons */}
         {visibleTrainers.length > 0 ? (
           <View style={[styles.actions, { paddingBottom: actionsPaddingBottom }]}>
-            <Pressable
-              style={({ pressed }) => [styles.actionButton, pressed && { opacity: 0.8, transform: [{ scale: 0.95 }] }]}
+            <GlossyButton
+              variant="icon"
+              size="large"
+              icon={<Ionicons name="close" size={28} color="#5a5d61" />}
               onPress={() => { if (visibleTrainers.length > 0) swipeLeft(visibleTrainers[0].id); }}
-            >
-              <LinearGradient colors={isDarkGlass ? ['#252525', '#1e1e1e', '#1a1a1a'] : isDark ? ['#3A3D3B', '#2A2D2B', '#222524'] : isGlass ? ['#F0F4F8', '#E0E6EE', '#D2DAEA'] : ['#EEF1F5', '#DDE3EB', '#CCD4DE']} style={styles.actionGradient}>
-                <Ionicons name="close" size={28} color={isDark ? '#888' : '#777'} />
-              </LinearGradient>
-            </Pressable>
-            <Pressable
-              style={({ pressed }) => [styles.actionButton, styles.likeButton, pressed && { opacity: 0.85, transform: [{ scale: 0.95 }] }]}
+            />
+            <GlossyButton
+              variant="primary"
+              icon={<Ionicons name="heart" size={30} color="#FFF" />}
+              style={{ width: 104, height: 60 }}
               onPress={() => { if (visibleTrainers.length > 0) swipeRight(visibleTrainers[0]); }}
-            >
-              <LinearGradient colors={['#66D16A', '#4CAF50', '#2E9D3E']} style={styles.actionGradient}>
-                <Ionicons name="heart" size={26} color="#FFFFFF" />
-              </LinearGradient>
-            </Pressable>
-            <Pressable
-              style={({ pressed }) => [styles.actionButton, pressed && { opacity: 0.8, transform: [{ scale: 0.95 }] }]}
+            />
+            <GlossyButton
+              variant="icon"
+              size="large"
+              icon={<FontAwesome name="star" size={22} color="#F5A623" />}
               onPress={() => { if (visibleTrainers.length > 0) superLike(visibleTrainers[0]); }}
-            >
-              <LinearGradient colors={isDarkGlass ? ['#252525', '#1e1e1e', '#1a1a1a'] : isDark ? ['#3A3D3B', '#2A2D2B', '#222524'] : isGlass ? ['#F0F4F8', '#E0E6EE', '#D2DAEA'] : ['#EEF1F5', '#DDE3EB', '#CCD4DE']} style={styles.actionGradient}>
-                <FontAwesome name="star" size={22} color={theme.primary} />
-              </LinearGradient>
-            </Pressable>
+            />
           </View>
         ) : null}
 
@@ -325,16 +320,7 @@ const styles = StyleSheet.create({
   emptyTitle: { fontSize: 20, fontWeight: '700' },
   emptySubtitle: { fontSize: 15, textAlign: 'center' },
   actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 20, paddingTop: 10 },
-  actionButton: {
-    width: 66, height: 66, borderRadius: 33, overflow: 'hidden',
-    ...Platform.select({
-      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.18, shadowRadius: 12 },
-      android: { elevation: 8 },
-      default: { shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.18, shadowRadius: 12 },
-    }),
-  },
-  actionGradient: { width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center', borderRadius: 33 },
-  likeButton: {},
+
 });
 
 const cardStyles = StyleSheet.create({

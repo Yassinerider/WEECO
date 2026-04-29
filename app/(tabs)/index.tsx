@@ -25,6 +25,7 @@ import { NeuCard } from '../../components/ui/NeuCard';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useNotifications } from '../../hooks/useNotifications';
+import { GlossyButton } from '../../components/ui/GlossyButton';
 
 const TIER_CONFIG: Record<string, { label: string; color: string; icon: string }> = {
   essential: { label: 'Essentiel', color: '#94A3B8', icon: 'shield-outline' },
@@ -153,16 +154,15 @@ export default function ProfilScreen() {
             </Pressable>
 
             {/* Edit profile button */}
-            <Pressable
-              style={[s.editBtn, {
-                backgroundColor: isDarkGlass ? 'rgba(255,255,255,0.08)' : isDark ? '#21262D' : isGlass ? 'rgba(255,255,255,0.80)' : '#E0E6EE',
-                borderColor: isDarkGlass ? 'rgba(255,255,255,0.10)' : isDark ? '#2D333B' : isGlass ? 'rgba(255,255,255,0.60)' : 'rgba(200,210,225,0.4)',
-                borderRadius: 22,
-              }]}
-              onPress={() => router.push('/edit-profile' as any)}
-            >
-              <Text style={[s.editBtnText, { color: colors.textPrimary }]}>{t('profile.editProfile')}</Text>
-            </Pressable>
+            <View style={{ width: '100%', marginTop: 14 }}>
+              <GlossyButton
+                variant="secondary"
+                fullWidth
+                onPress={() => router.push('/edit-profile' as any)}
+              >
+                {t('profile.editProfile')}
+              </GlossyButton>
+            </View>
           </NeuCard>
 
           {/* ── Points Card ── */}
@@ -350,15 +350,7 @@ const s = StyleSheet.create({
     gap: 5,
   },
   tierText: { fontSize: 12, fontWeight: '700' },
-  editBtn: {
-    marginTop: 14,
-    paddingVertical: 13,
-    borderRadius: 22,
-    borderWidth: 1,
-    width: '100%' as const,
-    alignItems: 'center' as const,
-  },
-  editBtnText: { fontSize: 15, fontWeight: '700' },
+
 
   pointsCard: {
     flexDirection: 'row' as const,
