@@ -133,7 +133,7 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [mode, setMode] = useState<ThemeMode>('light');
+  const [mode, setMode] = useState<ThemeMode>('dark');
   const [visualStyle, setVisualStyleState] = useState<VisualStyle>('glass');
   const [accentColor, setAccentColorState] = useState<AccentColor>('green');
   const [loaded, setLoaded] = useState(false);
