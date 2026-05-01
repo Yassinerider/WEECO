@@ -123,7 +123,7 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<ThemeMode>('light');
-  const [visualStyle, setVisualStyleState] = useState<VisualStyle>('neumorphic');
+  const [visualStyle, setVisualStyleState] = useState<VisualStyle>('glass');
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {

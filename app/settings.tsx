@@ -119,24 +119,7 @@ export default function SettingsScreen() {
               ios_backgroundColor={isDark ? '#2A2E2C' : '#B8C2CE'}
             />
           </View>
-          <View style={[s.row, { borderBottomColor: glassBorder }]}>
-            <View style={[s.iconBg, { backgroundColor: iconBg('rgba(59,130,246,0.10)', '#0C1828'), borderRadius: iconR }]}>
-              <MaterialCommunityIcons name="blur" size={18} color="#3B82F6" />
-            </View>
-            <View style={s.rowInfo}>
-              <Text style={[s.rowLabel, { color: colors.textPrimary }]}>{t('settings.visualStyle')}</Text>
-              <Text style={[s.rowValue, { color: colors.textTertiary }]}>
-                {isGlass ? t('settings.glass') : t('settings.neumorphic')}
-              </Text>
-            </View>
-            <Switch
-              value={isGlass}
-              onValueChange={handleToggleStyle}
-              trackColor={{ false: isDark ? '#2A2E2C' : '#B8C2CE', true: '#3B82F6' }}
-              thumbColor="#FFF"
-              ios_backgroundColor={isDark ? '#2A2E2C' : '#B8C2CE'}
-            />
-          </View>
+
           <Pressable
             style={({ pressed }) => [s.row, { borderBottomWidth: 0 }, pressed && { backgroundColor: glassPressBg }]}
             onPress={() => setLangModalVisible(true)}
