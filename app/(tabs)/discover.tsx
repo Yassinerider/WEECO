@@ -39,9 +39,9 @@ import { GlossyButton } from '../../components/ui/GlossyButton';
 const SWIPE_THRESHOLD = 120;
 
 function SwipeCard({
-  trainer, isTop, index, onSwipeLeft, onSwipeRight, onSuperLike, onTap, cardWidth, cardHeight, screenWidth, t, isGlass,
+  trainer, isTop, index, onSwipeLeft, onSwipeRight, onSuperLike, onTap, cardWidth, cardHeight, screenWidth, t,
 }: {
-  trainer: Trainer; isTop: boolean; index: number; onSwipeLeft: () => void; onSwipeRight: () => void; onSuperLike: () => void; onTap: () => void; cardWidth: number; cardHeight: number; screenWidth: number; t: (key: string) => string; isGlass: boolean;
+  trainer: Trainer; isTop: boolean; index: number; onSwipeLeft: () => void; onSwipeRight: () => void; onSuperLike: () => void; onTap: () => void; cardWidth: number; cardHeight: number; screenWidth: number; t: (key: string) => string;
 }) {
   const translateX = useSharedValue(0);
   const translateY = useSharedValue(0);
@@ -109,11 +109,9 @@ function SwipeCard({
       ? { uri: trainer.photoUrl }
       : null;
 
-  const swipeCardR = Radius.card;
-
   return (
     <GestureDetector gesture={composed}>
-      <Animated.View style={[cardStyles.card, animatedCardStyle, { zIndex: 100 - index, width: cardWidth, height: cardHeight, borderRadius: swipeCardR }]}>
+      <Animated.View style={[cardStyles.card, animatedCardStyle, { zIndex: 100 - index, width: cardWidth, height: cardHeight, borderRadius: Radius.card }]}>
         {avatarSource ? (
           <Image source={avatarSource} style={cardStyles.cardFullImage} contentFit="cover" transition={200} />
         ) : (
@@ -150,7 +148,7 @@ function SwipeCard({
           <Text style={cardStyles.tapHintText}>{t('discover.viewProfile')}</Text>
         </View>
 
-        <View style={[cardStyles.cardInfoContainer, { borderBottomLeftRadius: swipeCardR - 2, borderBottomRightRadius: swipeCardR - 2 }]}>
+        <View style={[cardStyles.cardInfoContainer, { borderBottomLeftRadius: Radius.card - 2, borderBottomRightRadius: Radius.card - 2 }]}>
           {Platform.OS === 'ios' ? (
             <BlurView intensity={40} tint="dark" style={cardStyles.cardInfoBlur}>
               <CardInfoContent trainer={trainer} availabilityLabel={availabilityLabel} availabilityConfig={availabilityConfig} t={t} />
@@ -209,29 +207,26 @@ export default function DiscoverScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const responsive = useResponsive();
-  const { colors, isDark, isGlass, isDarkGlass } = useTheme();
+  const { colors, isDark } = useTheme();
   const { t } = useLanguage();
   const { filteredTrainers, selectedCategory, setSelectedCategory, swipeRight, swipeLeft, superLike, showMatch, lastMatchedTrainer, dismissMatch } = useApp();
 
   const visibleTrainers = useMemo(() => filteredTrainers.slice(0, config.maxVisibleCards), [filteredTrainers]);
 
   const cardWidth = responsive.value(responsive.width - 32, Math.min(400, responsive.width - 48), Math.min(420, responsive.width * 0.35));
-  const cardHeight = responsive.value(responsive.height * 0.6, responsive.height * 0.62, responsive.height * 0.68);
+  const cardHeight = responsive.value(responsive.height * 0.58, responsive.height * 0.60, responsive.height * 0.66);
 
   const handleTapCard = useCallback((trainerId: string) => {
     if (Platform.OS !== 'web') Haptics.selectionAsync();
     router.push(`/trainer/${trainerId}`);
   }, [router]);
 
-  const chipR = Radius.tile;
-  // Bottom spacing for floating tab bar
-  const actionsPaddingBottom = isGlass ? insets.bottom + 80 : (insets.bottom > 0 ? 4 : 12);
-
   return (
     <GradientBackground>
       <SafeAreaView edges={['top']} style={styles.container}>
         <WeecoLabBanner />
 
+        {/* Filter chips */}
         <View style={styles.filterContainer}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.filterScroll, { paddingHorizontal: responsive.horizontalPadding }]}>
             {config.categories.map((cat) => (
@@ -240,14 +235,13 @@ export default function DiscoverScreen() {
                 style={[
                   styles.filterChip,
                   {
-                    backgroundColor: isDark ? colors.surface : '#DDE0E3',
+                    backgroundColor: isDark ? colors.surface : '#E3E5E8',
                     borderColor: isDark ? colors.border : 'rgba(200,204,209,0.40)',
                     borderWidth: 1,
                     borderTopColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.85)',
-                    borderLeftColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.65)',
-                    borderRadius: chipR,
+                    borderRadius: Radius.tile,
                   },
-                  selectedCategory === cat && { backgroundColor: '#86C540', borderColor: '#86C540', borderTopColor: '#86C540', borderLeftColor: '#86C540' },
+                  selectedCategory === cat && { backgroundColor: '#86C540', borderColor: '#86C540', borderTopColor: '#86C540' },
                 ]}
                 onPress={() => setSelectedCategory(cat)}
               >
@@ -257,6 +251,7 @@ export default function DiscoverScreen() {
           </ScrollView>
         </View>
 
+        {/* Card stack */}
         <View style={styles.mainContent}>
           <View style={styles.cardStack}>
             {visibleTrainers.length > 0 ? (
@@ -264,7 +259,7 @@ export default function DiscoverScreen() {
                 <SwipeCard
                   key={trainer.id} trainer={trainer} isTop={index === 0} index={index}
                   onSwipeLeft={() => swipeLeft(trainer.id)} onSwipeRight={() => swipeRight(trainer)} onSuperLike={() => superLike(trainer)}
-                  onTap={() => handleTapCard(trainer.id)} cardWidth={cardWidth} cardHeight={cardHeight} screenWidth={responsive.width} t={t} isGlass={isGlass}
+                  onTap={() => handleTapCard(trainer.id)} cardWidth={cardWidth} cardHeight={cardHeight} screenWidth={responsive.width} t={t}
                 />
               )).reverse()
             ) : (
@@ -277,25 +272,25 @@ export default function DiscoverScreen() {
           </View>
         </View>
 
-        {/* Glossy action buttons */}
+        {/* Action buttons — centered row with even spacing */}
         {visibleTrainers.length > 0 ? (
-          <View style={[styles.actions, { paddingBottom: actionsPaddingBottom }]}>
+          <View style={[styles.actions, { paddingBottom: insets.bottom > 0 ? 4 : 12 }]}>
             <GlossyButton
               variant="icon"
-              size="large"
-              icon={<Ionicons name="close" size={28} color="#5a5d61" />}
+              size="medium"
+              icon={<Ionicons name="close" size={26} color="#5a5d61" />}
               onPress={() => { if (visibleTrainers.length > 0) swipeLeft(visibleTrainers[0].id); }}
             />
             <GlossyButton
               variant="primary"
-              icon={<Ionicons name="heart" size={30} color="#FFF" />}
-              style={{ width: 104, height: 60 }}
+              icon={<Ionicons name="heart" size={28} color="#FFF" />}
+              style={{ width: 96, height: 56 }}
               onPress={() => { if (visibleTrainers.length > 0) swipeRight(visibleTrainers[0]); }}
             />
             <GlossyButton
               variant="icon"
-              size="large"
-              icon={<FontAwesome name="star" size={22} color="#F5A623" />}
+              size="medium"
+              icon={<FontAwesome name="star" size={20} color="#F5A623" />}
               onPress={() => { if (visibleTrainers.length > 0) superLike(visibleTrainers[0]); }}
             />
           </View>
@@ -319,8 +314,14 @@ const styles = StyleSheet.create({
   emptyState: { alignItems: 'center', justifyContent: 'center', gap: 12 },
   emptyTitle: { fontSize: 20, fontWeight: '700' },
   emptySubtitle: { fontSize: 15, textAlign: 'center' },
-  actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 20, paddingTop: 10 },
-
+  actions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 18,
+    paddingTop: 10,
+    paddingHorizontal: 32,
+  },
 });
 
 const cardStyles = StyleSheet.create({

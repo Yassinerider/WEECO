@@ -26,7 +26,7 @@ export default function MatchesScreen() {
   const router = useRouter();
   const { matches } = useApp();
   const responsive = useResponsive();
-  const { colors, isDark, isGlass, isDarkGlass } = useTheme();
+  const { colors, isDark } = useTheme();
   const { t } = useLanguage();
 
   const handleOpenChat = (matchId: string) => {
@@ -34,8 +34,8 @@ export default function MatchesScreen() {
     router.push(`/chat/${matchId}`);
   };
 
-  const bottomPad = isGlass ? insets.bottom + 120 : insets.bottom + 16;
-  const dotBorderColor = isDark ? colors.surface : '#DDE0E3';
+  const dotBorderColor = isDark ? colors.surface : '#E3E5E8';
+  const divider = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(180,184,190,0.22)';
 
   return (
     <GradientBackground>
@@ -62,13 +62,10 @@ export default function MatchesScreen() {
           </ScrollView>
         </View>
 
-        <View style={[s.divider, {
-          marginHorizontal: responsive.horizontalPadding,
-          backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(180,184,190,0.20)',
-        }]} />
+        <View style={[s.divider, { marginHorizontal: responsive.horizontalPadding, backgroundColor: divider }]} />
 
         <Text style={[s.sectionLabel2, { paddingHorizontal: responsive.horizontalPadding, color: colors.textTertiary }]}>{t('matches.conversations')}</Text>
-        <ScrollView style={s.chatList} contentContainerStyle={{ paddingBottom: bottomPad, paddingHorizontal: responsive.horizontalPadding }} showsVerticalScrollIndicator={false}>
+        <ScrollView style={s.chatList} contentContainerStyle={{ paddingBottom: insets.bottom + 16, paddingHorizontal: responsive.horizontalPadding }} showsVerticalScrollIndicator={false}>
           {matches.map((match) => (
             <Pressable key={match.id} onPress={() => handleOpenChat(match.id)}>
               <NeuCard style={s.chatCard}>

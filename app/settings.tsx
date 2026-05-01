@@ -10,7 +10,7 @@ import {
   Modal,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { theme, Radius } from '../constants/theme';
@@ -24,16 +24,15 @@ export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { showAlert } = useAlert();
-  const { isDark, toggleTheme, colors, isGlass, isDarkGlass, toggleVisualStyle } = useTheme();
+  const { isDark, toggleTheme, colors } = useTheme();
   const { t, language, setLanguage, allLanguages, languageLabel } = useLanguage();
   const [langModalVisible, setLangModalVisible] = useState(false);
 
-  const glassBorder = isDarkGlass ? 'rgba(255,255,255,0.06)' : isDark ? colors.border : 'rgba(180,184,190,0.20)';
-  const pressBg = isDarkGlass ? 'rgba(255,255,255,0.05)' : isDark ? '#232528' : 'rgba(0,0,0,0.04)';
-  const iconBg = (c: string) => isDark ? c + '18' : c + '12';
+  const divider = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(180,184,190,0.22)';
+  const pressBg = isDark ? '#232528' : 'rgba(0,0,0,0.03)';
+  const iconBg = (c: string) => isDark ? c + '18' : c + '10';
 
   const handleToggleDark = () => { if (Platform.OS !== 'web') Haptics.selectionAsync(); toggleTheme(); };
-  const handleToggleStyle = () => { if (Platform.OS !== 'web') Haptics.selectionAsync(); toggleVisualStyle(); };
   const handleSelectLanguage = (lang: Language) => { if (Platform.OS !== 'web') Haptics.selectionAsync(); setLanguage(lang); setLangModalVisible(false); };
 
   return (
@@ -51,7 +50,7 @@ export default function SettingsScreen() {
           {/* Account */}
           <Text style={[s.sectionTitle, { color: colors.textTertiary }]}>{t('settings.account')}</Text>
           <NeuCard>
-            <Pressable style={({ pressed }) => [s.row, { borderBottomColor: glassBorder }, pressed && { backgroundColor: pressBg }]} onPress={() => showAlert(t('settings.email'), 'Coming soon.')}>
+            <Pressable style={({ pressed }) => [s.row, { borderBottomColor: divider }, pressed && { backgroundColor: pressBg }]} onPress={() => showAlert(t('settings.email'), 'Coming soon.')}>
               <View style={[s.iconBg, { backgroundColor: iconBg('#86C540') }]}><Ionicons name="mail" size={18} color="#86C540" /></View>
               <View style={s.rowInfo}>
                 <Text style={[s.rowLabel, { color: colors.textPrimary }]}>{t('settings.email')}</Text>
@@ -72,21 +71,13 @@ export default function SettingsScreen() {
           {/* Appearance */}
           <Text style={[s.sectionTitle, { color: colors.textTertiary }]}>{t('settings.appearance')}</Text>
           <NeuCard>
-            <View style={[s.row, { borderBottomColor: glassBorder }]}>
+            <View style={[s.row, { borderBottomColor: divider }]}>
               <View style={[s.iconBg, { backgroundColor: iconBg('#7C3AED') }]}><Ionicons name="moon" size={18} color="#7C3AED" /></View>
               <View style={s.rowInfo}>
                 <Text style={[s.rowLabel, { color: colors.textPrimary }]}>{t('settings.darkMode')}</Text>
                 <Text style={[s.rowValue, { color: colors.textTertiary }]}>{t('settings.darkModeSub')}</Text>
               </View>
               <Switch value={isDark} onValueChange={handleToggleDark} trackColor={{ false: '#B8BCC1', true: '#86C540' }} thumbColor="#FFF" ios_backgroundColor="#B8BCC1" />
-            </View>
-            <View style={[s.row, { borderBottomColor: glassBorder }]}>
-              <View style={[s.iconBg, { backgroundColor: iconBg('#3B82F6') }]}><MaterialCommunityIcons name="blur" size={18} color="#3B82F6" /></View>
-              <View style={s.rowInfo}>
-                <Text style={[s.rowLabel, { color: colors.textPrimary }]}>{t('settings.visualStyle')}</Text>
-                <Text style={[s.rowValue, { color: colors.textTertiary }]}>{isGlass ? t('settings.glass') : t('settings.neumorphic')}</Text>
-              </View>
-              <Switch value={isGlass} onValueChange={handleToggleStyle} trackColor={{ false: '#B8BCC1', true: '#3B82F6' }} thumbColor="#FFF" ios_backgroundColor="#B8BCC1" />
             </View>
             <Pressable style={({ pressed }) => [s.row, { borderBottomWidth: 0 }, pressed && { backgroundColor: pressBg }]} onPress={() => setLangModalVisible(true)}>
               <View style={[s.iconBg, { backgroundColor: iconBg('#3B82F6') }]}><Ionicons name="language" size={18} color={theme.secondary} /></View>
@@ -101,7 +92,7 @@ export default function SettingsScreen() {
           {/* About */}
           <Text style={[s.sectionTitle, { color: colors.textTertiary }]}>{t('settings.about')}</Text>
           <NeuCard>
-            <View style={[s.row, { borderBottomColor: glassBorder }]}>
+            <View style={[s.row, { borderBottomColor: divider }]}>
               <View style={[s.iconBg, { backgroundColor: iconBg('#86C540') }]}><Ionicons name="information-circle" size={18} color="#86C540" /></View>
               <View style={s.rowInfo}>
                 <Text style={[s.rowLabel, { color: colors.textPrimary }]}>{t('settings.appVersion')}</Text>
@@ -123,9 +114,9 @@ export default function SettingsScreen() {
         <Modal visible={langModalVisible} animationType="slide" transparent>
           <View style={m.overlay}>
             <NeuCard style={{ borderRadius: 0, borderTopLeftRadius: Radius.card, borderTopRightRadius: Radius.card }} elevated>
-              <View style={[m.header, { borderBottomColor: glassBorder }]}>
+              <View style={[m.header, { borderBottomColor: divider }]}>
                 <Text style={[m.title, { color: colors.textPrimary }]}>{t('settings.selectLanguage')}</Text>
-                <Pressable onPress={() => setLangModalVisible(false)} style={[m.closeBtn, { backgroundColor: isDark ? colors.surfaceTinted : '#DDE0E3' }]}>
+                <Pressable onPress={() => setLangModalVisible(false)} style={[m.closeBtn, { backgroundColor: isDark ? colors.surfaceTinted : '#E3E5E8' }]}>
                   <Ionicons name="close" size={20} color={colors.textPrimary} />
                 </Pressable>
               </View>
@@ -134,7 +125,7 @@ export default function SettingsScreen() {
                   <Pressable
                     key={lang.code}
                     style={[m.langOption, {
-                      backgroundColor: isDark ? '#232528' : '#E4E6E9',
+                      backgroundColor: isDark ? '#232528' : '#EBEDF0',
                       borderColor: language === lang.code ? '#86C540' : isDark ? colors.border : 'rgba(200,204,209,0.35)',
                     }, language === lang.code && { borderWidth: 2 }]}
                     onPress={() => handleSelectLanguage(lang.code)}

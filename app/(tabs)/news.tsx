@@ -36,26 +36,24 @@ export default function NewsScreen() {
   const router = useRouter();
   const { matches, points } = useApp();
   const responsive = useResponsive();
-  const { colors, isDark, isGlass, isDarkGlass } = useTheme();
+  const { colors, isDark } = useTheme();
   const { t } = useLanguage();
-
-  const bottomPad = isGlass ? insets.bottom + 120 : insets.bottom + 16;
 
   return (
     <GradientBackground>
       <SafeAreaView edges={['top']} style={s.container}>
         <WeecoLabBanner />
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: bottomPad, paddingHorizontal: 18 }} showsVerticalScrollIndicator={false}>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + 16, paddingHorizontal: 18 }} showsVerticalScrollIndicator={false}>
           <View style={responsive.isDesktop ? { maxWidth: 960, width: '100%', alignSelf: 'center' } : undefined}>
             <View style={s.header}>
               <Text style={[s.headerTitle, { color: colors.textPrimary }]}>{t('news.title')}</Text>
               <Pressable style={[s.notifButton, {
                 width: 46, height: 46, borderRadius: Radius.tile,
-                backgroundColor: isDark ? colors.surface : '#DDE0E3',
+                backgroundColor: isDark ? colors.surface : '#E3E5E8',
                 borderColor: isDark ? colors.border : 'rgba(200,204,209,0.40)',
               }]}>
                 <Ionicons name="notifications-outline" size={24} color="#86C540" />
-                <View style={[s.notifDot, { borderColor: isDark ? colors.surface : '#DDE0E3' }]} />
+                <View style={[s.notifDot, { borderColor: isDark ? colors.surface : '#E3E5E8' }]} />
               </Pressable>
             </View>
 

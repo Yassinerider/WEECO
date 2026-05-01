@@ -1,5 +1,5 @@
 import React, { ReactNode } from 'react';
-import { StyleSheet, View, Platform } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '../../contexts/ThemeContext';
 
@@ -10,10 +10,10 @@ interface GradientBackgroundProps {
 export function GradientBackground({ children }: GradientBackgroundProps) {
   const { isDark } = useTheme();
 
-  // Spec §2.1 — smooth metallic silver (light) / charcoal (dark)
+  // Brilliant silver (light) / Charcoal (dark)
   const gradientColors: [string, string, string] = isDark
     ? ['#2B2D30', '#1C1E20', '#131416']
-    : ['#E4E6E9', '#D0D3D7', '#B8BCC1'];
+    : ['#ECEEF1', '#E0E3E7', '#D2D5DA'];
 
   return (
     <View style={styles.root}>

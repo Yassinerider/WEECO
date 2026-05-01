@@ -73,7 +73,6 @@ export default function EditProfileScreen() {
   const displayName = profile?.full_name || profile?.company_name || user?.email?.split('@')[0] || '';
   const displayInitials = displayName.substring(0, 1).toUpperCase();
 
-  // Spec §4.1 — InsetInput style
   const inputStyle = [
     s.fieldInput,
     {
@@ -83,10 +82,10 @@ export default function EditProfileScreen() {
       borderLeftWidth: 1,
       borderBottomWidth: 1,
       borderRightWidth: 1,
-      borderTopColor: isDark ? 'rgba(0,0,0,0.6)' : 'rgba(120,128,138,0.35)',
-      borderLeftColor: isDark ? 'rgba(0,0,0,0.5)' : 'rgba(120,128,138,0.25)',
-      borderBottomColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.7)',
-      borderRightColor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.55)',
+      borderTopColor: isDark ? 'rgba(0,0,0,0.6)' : 'rgba(120,128,138,0.30)',
+      borderLeftColor: isDark ? 'rgba(0,0,0,0.5)' : 'rgba(120,128,138,0.20)',
+      borderBottomColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.75)',
+      borderRightColor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.60)',
     },
   ];
 
@@ -103,7 +102,6 @@ export default function EditProfileScreen() {
 
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
           <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 100 }} showsVerticalScrollIndicator={false}>
-            {/* Avatar */}
             <NeuCard style={[s.avatarSection, { padding: 22 }]} elevated>
               <Avatar initial={displayInitials} color="#86C540" size={90} fontSize={34} name={displayName} />
               <Text style={[s.emailText, { color: colors.textSecondary }]} numberOfLines={1}>{user?.email}</Text>
@@ -114,7 +112,6 @@ export default function EditProfileScreen() {
               </View>
             </NeuCard>
 
-            {/* Form */}
             <NeuCard style={[s.formSection, { padding: 22 }]}>
               <Text style={[s.sectionLabel, { color: colors.textTertiary }]}>{t('editProfile.personalInfo')}</Text>
               <View style={s.fieldGroup}>
