@@ -24,7 +24,7 @@ export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { showAlert } = useAlert();
-  const { isDark, toggleTheme, colors } = useTheme();
+  const { isDark, toggleTheme, isGlass, toggleVisualStyle, colors } = useTheme();
   const { t, language, setLanguage, allLanguages, languageLabel } = useLanguage();
   const [langModalVisible, setLangModalVisible] = useState(false);
 
@@ -33,6 +33,7 @@ export default function SettingsScreen() {
   const iconBg = (c: string) => isDark ? c + '18' : c + '10';
 
   const handleToggleDark = () => { if (Platform.OS !== 'web') Haptics.selectionAsync(); toggleTheme(); };
+  const handleToggleVisualStyle = () => { if (Platform.OS !== 'web') Haptics.selectionAsync(); toggleVisualStyle(); };
   const handleSelectLanguage = (lang: Language) => { if (Platform.OS !== 'web') Haptics.selectionAsync(); setLanguage(lang); setLangModalVisible(false); };
 
   return (
@@ -78,6 +79,14 @@ export default function SettingsScreen() {
                 <Text style={[s.rowValue, { color: colors.textTertiary }]}>{t('settings.darkModeSub')}</Text>
               </View>
               <Switch value={isDark} onValueChange={handleToggleDark} trackColor={{ false: '#B8BCC1', true: '#86C540' }} thumbColor="#FFF" ios_backgroundColor="#B8BCC1" />
+            </View>
+            <View style={[s.row, { borderBottomColor: divider }]}>
+              <View style={[s.iconBg, { backgroundColor: iconBg('#3B82F6') }]}><Ionicons name="sparkles" size={18} color="#3B82F6" /></View>
+              <View style={s.rowInfo}>
+                <Text style={[s.rowLabel, { color: colors.textPrimary }]}>Style visuel</Text>
+                <Text style={[s.rowValue, { color: colors.textTertiary }]}>{isGlass ? 'Glassmorphism' : 'Neumorphic'}</Text>
+              </View>
+              <Switch value={isGlass} onValueChange={handleToggleVisualStyle} trackColor={{ false: '#B8BCC1', true: '#86C540' }} thumbColor="#FFF" ios_backgroundColor="#B8BCC1" />
             </View>
             <Pressable style={({ pressed }) => [s.row, { borderBottomWidth: 0 }, pressed && { backgroundColor: pressBg }]} onPress={() => setLangModalVisible(true)}>
               <View style={[s.iconBg, { backgroundColor: iconBg('#3B82F6') }]}><Ionicons name="language" size={18} color={theme.secondary} /></View>

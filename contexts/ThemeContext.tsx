@@ -4,8 +4,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Colors } from '../constants/theme';
 
 export type ThemeMode = 'light' | 'dark';
+export type VisualStyle = 'neumorphic' | 'glass';
 
 const THEME_STORAGE_KEY = '@weeco_theme_mode';
+const VISUAL_STYLE_STORAGE_KEY = '@weeco_visual_style';
 
 // ── Light — Brilliant Silver ──
 const lightColors = {
@@ -57,20 +59,48 @@ const darkColors = {
   neuHighlight: 'rgba(255,255,255,0.06)',
 };
 
+// ── Glass Light ──
+const glassLightColors = {
+  ...lightColors,
+  surface: 'rgba(255,255,255,0.45)',
+  surfaceElevated: 'rgba(255,255,255,0.55)',
+  surfaceTinted: 'rgba(255,255,255,0.35)',
+  card: 'rgba(255,255,255,0.45)',
+  cardElevated: 'rgba(255,255,255,0.55)',
+  border: 'rgba(255,255,255,0.55)',
+  borderLight: 'rgba(255,255,255,0.40)',
+  tabBar: 'rgba(255,255,255,0.50)',
+  tabBarBorder: 'rgba(255,255,255,0.55)',
+};
+
+// ── Glass Dark ──
+const glassDarkColors = {
+  ...darkColors,
+  surface: 'rgba(30,30,30,0.65)',
+  surfaceElevated: 'rgba(40,40,40,0.70)',
+  surfaceTinted: 'rgba(25,25,25,0.55)',
+  card: 'rgba(30,30,30,0.65)',
+  cardElevated: 'rgba(40,40,40,0.70)',
+  border: 'rgba(255,255,255,0.08)',
+  borderLight: 'rgba(255,255,255,0.05)',
+  tabBar: 'rgba(20,20,20,0.75)',
+  tabBarBorder: 'rgba(255,255,255,0.08)',
+};
+
 export type ThemeColors = typeof lightColors;
 
 interface ThemeContextType {
   mode: ThemeMode;
+  visualStyle: VisualStyle;
   colors: ThemeColors;
   isDark: boolean;
-  /** @deprecated kept for backward compat — always false */
   isGlass: boolean;
-  /** @deprecated kept for backward compat — always false */
   isDarkGlass: boolean;
-  /** @deprecated kept for backward compat — always false */
   isLightGlass: boolean;
   toggleTheme: () => void;
   setThemeMode: (mode: ThemeMode) => void;
+  toggleVisualStyle: () => void;
+  setVisualStyle: (style: VisualStyle) => void;
   shadows: {
     card: any;
     cardElevated: any;
@@ -84,22 +114,36 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<ThemeMode>('light');
+  const [visualStyle, setVisualStyleState] = useState<VisualStyle>('neumorphic');
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    AsyncStorage.getItem(THEME_STORAGE_KEY).then((savedMode) => {
+    Promise.all([
+      AsyncStorage.getItem(THEME_STORAGE_KEY),
+      AsyncStorage.getItem(VISUAL_STYLE_STORAGE_KEY),
+    ]).then(([savedMode, savedStyle]) => {
       if (savedMode === 'dark' || savedMode === 'light') setMode(savedMode);
+      if (savedStyle === 'glass' || savedStyle === 'neumorphic') setVisualStyleState(savedStyle);
       setLoaded(true);
     }).catch(() => setLoaded(true));
   }, []);
 
   useEffect(() => {
-    if (loaded) AsyncStorage.setItem(THEME_STORAGE_KEY, mode).catch(() => {});
-  }, [mode, loaded]);
+    if (loaded) {
+      AsyncStorage.setItem(THEME_STORAGE_KEY, mode).catch(() => {});
+      AsyncStorage.setItem(VISUAL_STYLE_STORAGE_KEY, visualStyle).catch(() => {});
+    }
+  }, [mode, visualStyle, loaded]);
 
   const isDark = mode === 'dark';
+  const isGlass = visualStyle === 'glass';
+  const isDarkGlass = isDark && isGlass;
+  const isLightGlass = !isDark && isGlass;
 
-  const colors = useMemo(() => isDark ? darkColors : lightColors, [isDark]);
+  const colors = useMemo(() => {
+    if (isGlass) return isDark ? glassDarkColors : glassLightColors;
+    return isDark ? darkColors : lightColors;
+  }, [isDark, isGlass]);
 
   const shadows = useMemo(() => ({
     card: Platform.select({
@@ -181,14 +225,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const toggleTheme = useCallback(() => setMode(p => p === 'light' ? 'dark' : 'light'), []);
   const setThemeMode = useCallback((m: ThemeMode) => setMode(m), []);
+  const toggleVisualStyle = useCallback(() => setVisualStyleState(p => p === 'neumorphic' ? 'glass' : 'neumorphic'), []);
+  const setVisualStyle = useCallback((s: VisualStyle) => setVisualStyleState(s), []);
 
   const value = useMemo(() => ({
-    mode, colors, isDark,
-    isGlass: false as const,
-    isDarkGlass: false as const,
-    isLightGlass: false as const,
-    toggleTheme, setThemeMode, shadows,
-  }), [mode, colors, isDark, toggleTheme, setThemeMode, shadows]);
+    mode, visualStyle, colors, isDark, isGlass, isDarkGlass, isLightGlass,
+    toggleTheme, setThemeMode, toggleVisualStyle, setVisualStyle, shadows,
+  }), [mode, visualStyle, colors, isDark, isGlass, isDarkGlass, isLightGlass, toggleTheme, setThemeMode, toggleVisualStyle, setVisualStyle, shadows]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

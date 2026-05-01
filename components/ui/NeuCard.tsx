@@ -1,6 +1,7 @@
 import React, { ReactNode } from 'react';
 import { View, Platform, ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { BlurView } from 'expo-blur';
 import { useTheme } from '../../contexts/ThemeContext';
 import { Radius } from '../../constants/theme';
 
@@ -11,14 +12,78 @@ interface NeuCardProps {
 }
 
 /**
- * NeuCard — Brilliant silver gradient card.
- * Light: bright silver gradient with strong top highlight.
- * Dark: charcoal gradient with subtle highlight.
+ * NeuCard — Adaptive card component.
+ * Neumorphic: Brilliant silver gradient with highlights.
+ * Glass: Semi-transparent with BlurView on iOS, fallback on others.
  */
 export function NeuCard({ children, style, elevated = false }: NeuCardProps) {
-  const { isDark } = useTheme();
+  const { isDark, isGlass } = useTheme();
   const r = Radius.card;
 
+  // ─── GLASS MODE ───
+  if (isGlass) {
+    const glassRadius = 35;
+    const glassBg = isDark
+      ? (elevated ? 'rgba(40,40,40,0.70)' : 'rgba(30,30,30,0.60)')
+      : (elevated ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.42)');
+    const glassBorder = isDark
+      ? 'rgba(255,255,255,0.08)'
+      : 'rgba(255,255,255,0.60)';
+
+    const shadow = Platform.select({
+      ios: {
+        shadowColor: isDark ? '#000' : '#6B7C8E',
+        shadowOffset: { width: 0, height: elevated ? 12 : 6 },
+        shadowOpacity: isDark ? 0.40 : 0.12,
+        shadowRadius: elevated ? 20 : 12,
+      },
+      android: { elevation: elevated ? 8 : 4 },
+      default: {
+        shadowColor: isDark ? '#000' : '#6B7C8E',
+        shadowOffset: { width: 0, height: elevated ? 12 : 6 },
+        shadowOpacity: isDark ? 0.40 : 0.12,
+        shadowRadius: elevated ? 20 : 12,
+      },
+    });
+
+    // iOS: BlurView for real glass effect
+    if (Platform.OS === 'ios') {
+      return (
+        <View style={[{ borderRadius: glassRadius, overflow: 'hidden' }, shadow, style]}>
+          <BlurView
+            intensity={isDark ? 40 : (elevated ? 70 : 55)}
+            tint={isDark ? 'dark' : 'light'}
+            style={{
+              borderRadius: glassRadius,
+              overflow: 'hidden',
+              backgroundColor: glassBg,
+              borderWidth: 1.5,
+              borderColor: glassBorder,
+              borderTopColor: isDark ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.80)',
+            }}
+          >
+            {children}
+          </BlurView>
+        </View>
+      );
+    }
+
+    // Android/Web: fallback without blur
+    return (
+      <View style={[{
+        borderRadius: glassRadius,
+        overflow: 'hidden',
+        backgroundColor: glassBg,
+        borderWidth: 1.5,
+        borderColor: glassBorder,
+        borderTopColor: isDark ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.80)',
+      }, shadow, style]}>
+        {children}
+      </View>
+    );
+  }
+
+  // ─── NEUMORPHIC MODE ───
   const gradientColors: [string, string, string] = isDark
     ? ['#3A3C40', '#2C2E31', '#222426']
     : elevated

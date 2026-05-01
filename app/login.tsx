@@ -18,7 +18,6 @@ import { useAuth, useAlert } from '@/template';
 import { theme, Colors } from '../constants/theme';
 import { useResponsive } from '../hooks/useResponsive';
 import { updateUserProfile, UserRole } from '../services/profileService';
-import { GlossyButton } from '../components/ui/GlossyButton';
 
 type AuthMode = 'landing' | 'login' | 'register' | 'forgot';
 type RegisterStep = 'credentials' | 'otp' | 'role';
@@ -197,12 +196,14 @@ export default function LoginScreen() {
               <Image source={require('../assets/images/logo-stacked.png')} style={landingStyles.logo} contentFit="contain" transition={200} />
             </View>
             <View style={[landingStyles.buttonsArea, { maxWidth: containerWidth as any }]}>
-              <GlossyButton variant="primary" size="large" fullWidth onPress={resetToLogin}>
-                Sign In
-              </GlossyButton>
-              <GlossyButton variant="secondary" size="large" fullWidth onPress={resetToRegister}>
-                Sign Up
-              </GlossyButton>
+              <Pressable style={({ pressed }) => [landingStyles.signInButton, pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }]} onPress={resetToLogin}>
+                <LinearGradient colors={['#86C540', '#5FA01F']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={landingStyles.signInGradient}>
+                  <Text style={landingStyles.signInText}>Sign In</Text>
+                </LinearGradient>
+              </Pressable>
+              <Pressable style={({ pressed }) => [landingStyles.signUpButton, pressed && { opacity: 0.85 }]} onPress={resetToRegister}>
+                <Text style={landingStyles.signUpText}>Sign Up</Text>
+              </Pressable>
             </View>
           </View>
         </LinearGradient>
@@ -246,9 +247,11 @@ export default function LoginScreen() {
                       </View>
                     </View>
 
-                    <GlossyButton variant="primary" fullWidth onPress={handleResetPassword} disabled={isLoading}>
-                      {isLoading ? 'Chargement...' : 'Reinitialiser'}
-                    </GlossyButton>
+                    <Pressable style={({ pressed }) => [darkStyles.primaryButton, pressed && { opacity: 0.85 }]} onPress={handleResetPassword} disabled={isLoading}>
+                      <LinearGradient colors={['#86C540', '#5FA01F']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 14, paddingVertical: 16, alignItems: 'center' }}>
+                        <Text style={darkStyles.primaryButtonText}>{isLoading ? 'Chargement...' : 'Reinitialiser'}</Text>
+                      </LinearGradient>
+                    </Pressable>
 
                     <Pressable style={darkStyles.backLink} onPress={() => setForgotStep('otp')}>
                       <Ionicons name="arrow-back" size={16} color={dark.textSecondary} />
@@ -287,9 +290,11 @@ export default function LoginScreen() {
                       </View>
                     </View>
 
-                      <GlossyButton variant="primary" fullWidth onPress={handleForgotVerifyOTP} disabled={isLoading}>
-                      {isLoading ? 'Chargement...' : 'Verifier'}
-                    </GlossyButton>
+                      <Pressable style={({ pressed }) => [darkStyles.primaryButton, pressed && { opacity: 0.85 }]} onPress={handleForgotVerifyOTP} disabled={isLoading}>
+                      <LinearGradient colors={['#86C540', '#5FA01F']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 14, paddingVertical: 16, alignItems: 'center' }}>
+                        <Text style={darkStyles.primaryButtonText}>{isLoading ? 'Chargement...' : 'Verifier'}</Text>
+                      </LinearGradient>
+                    </Pressable>
 
                     <Pressable style={{ alignItems: 'center', marginTop: 16, paddingVertical: 8 }} onPress={handleForgotSendOTP} disabled={isLoading}>
                       <Text style={{ fontSize: 14, fontWeight: '600', color: dark.green }}>Renvoyer le code</Text>
@@ -330,9 +335,11 @@ export default function LoginScreen() {
                     </View>
                   </View>
 
-                  <GlossyButton variant="primary" fullWidth onPress={handleForgotSendOTP} disabled={isLoading}>
-                    {isLoading ? 'Chargement...' : 'Envoyer le code'}
-                  </GlossyButton>
+                  <Pressable style={({ pressed }) => [darkStyles.primaryButton, pressed && { opacity: 0.85 }]} onPress={handleForgotSendOTP} disabled={isLoading}>
+                    <LinearGradient colors={['#86C540', '#5FA01F']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 14, paddingVertical: 16, alignItems: 'center' }}>
+                      <Text style={darkStyles.primaryButtonText}>{isLoading ? 'Chargement...' : 'Envoyer le code'}</Text>
+                    </LinearGradient>
+                  </Pressable>
 
                   <Pressable style={darkStyles.backLink} onPress={resetToLogin}>
                     <Ionicons name="arrow-back" size={16} color={dark.textSecondary} />
@@ -390,9 +397,11 @@ export default function LoginScreen() {
                     </View>
                   </Pressable>
 
-                  <GlossyButton variant="primary" fullWidth onPress={handleCompleteRegistration} disabled={isLoading}>
-                    {isLoading ? 'Chargement...' : 'Creer mon compte'}
-                  </GlossyButton>
+                  <Pressable style={({ pressed }) => [darkStyles.primaryButton, pressed && { opacity: 0.85 }]} onPress={handleCompleteRegistration} disabled={isLoading}>
+                    <LinearGradient colors={['#86C540', '#5FA01F']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 14, paddingVertical: 16, alignItems: 'center' }}>
+                      <Text style={darkStyles.primaryButtonText}>{isLoading ? 'Chargement...' : 'Creer mon compte'}</Text>
+                    </LinearGradient>
+                  </Pressable>
 
                   <Pressable style={darkStyles.backLink} onPress={() => setRegisterStep('otp')}>
                     <Ionicons name="arrow-back" size={16} color={dark.textSecondary} />
@@ -431,9 +440,11 @@ export default function LoginScreen() {
                     </View>
                   </View>
 
-                  <GlossyButton variant="primary" fullWidth onPress={handleVerifyOTP} disabled={isLoading}>
-                    {isLoading ? 'Chargement...' : 'Verifier'}
-                  </GlossyButton>
+                  <Pressable style={({ pressed }) => [darkStyles.primaryButton, pressed && { opacity: 0.85 }]} onPress={handleVerifyOTP} disabled={isLoading}>
+                    <LinearGradient colors={['#86C540', '#5FA01F']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 14, paddingVertical: 16, alignItems: 'center' }}>
+                      <Text style={darkStyles.primaryButtonText}>{isLoading ? 'Chargement...' : 'Verifier'}</Text>
+                    </LinearGradient>
+                  </Pressable>
 
                   <Pressable style={{ alignItems: 'center', marginTop: 16, paddingVertical: 8 }} onPress={handleSendOTP} disabled={isLoading}>
                     <Text style={{ fontSize: 14, fontWeight: '600', color: dark.green }}>Renvoyer le code</Text>
@@ -510,9 +521,11 @@ export default function LoginScreen() {
                   </Pressable>
                 ) : null}
 
-                <GlossyButton variant="primary" fullWidth onPress={mode === 'login' ? handleLogin : handleSendOTP} disabled={isLoading}>
-                  {isLoading ? 'Chargement...' : mode === 'login' ? 'Se connecter' : 'Continuer'}
-                </GlossyButton>
+                <Pressable style={({ pressed }) => [darkStyles.primaryButton, pressed && { opacity: 0.85 }]} onPress={mode === 'login' ? handleLogin : handleSendOTP} disabled={isLoading}>
+                  <LinearGradient colors={['#86C540', '#5FA01F']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 14, paddingVertical: 16, alignItems: 'center' }}>
+                    <Text style={darkStyles.primaryButtonText}>{isLoading ? 'Chargement...' : mode === 'login' ? 'Se connecter' : 'Continuer'}</Text>
+                  </LinearGradient>
+                </Pressable>
 
                 <Pressable style={darkStyles.backLink} onPress={() => setMode('landing')}>
                   <Ionicons name="arrow-back" size={16} color={dark.textSecondary} />

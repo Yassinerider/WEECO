@@ -8,7 +8,7 @@ import { Colors } from '../../constants/theme';
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
-  const { isDark } = useTheme();
+  const { isDark, isGlass } = useTheme();
   const { t } = useLanguage();
 
   const tabHeight = Platform.select({
@@ -16,6 +16,14 @@ export default function TabLayout() {
     android: 64,
     default: 68,
   });
+
+  const tabBarBg = isGlass
+    ? (isDark ? 'rgba(20,20,20,0.75)' : 'rgba(255,255,255,0.55)')
+    : (isDark ? '#1C1E20' : '#E0E3E7');
+
+  const tabBarBorderColor = isGlass
+    ? (isDark ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.70)')
+    : (isDark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.88)');
 
   const tabBarStyle: any = {
     height: tabHeight,
@@ -25,9 +33,21 @@ export default function TabLayout() {
       android: 8,
       default: 8,
     }),
-    backgroundColor: isDark ? '#1C1E20' : '#E0E3E7',
+    backgroundColor: tabBarBg,
     borderTopWidth: 1,
-    borderTopColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.88)',
+    borderTopColor: tabBarBorderColor,
+    ...(isGlass ? {
+      // Glass: floating pill style
+      position: 'absolute',
+      bottom: Platform.select({ ios: insets.bottom + 12, android: 12, default: 12 }),
+      left: 16,
+      right: 16,
+      borderRadius: 35,
+      borderWidth: 1,
+      borderColor: tabBarBorderColor,
+      height: 64,
+      paddingBottom: 8,
+    } : {}),
     ...Platform.select({
       ios: {
         shadowColor: isDark ? '#000' : '#6B7580',

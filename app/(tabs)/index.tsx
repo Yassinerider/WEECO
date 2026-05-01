@@ -25,7 +25,6 @@ import { NeuCard } from '../../components/ui/NeuCard';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useNotifications } from '../../hooks/useNotifications';
-import { GlossyButton } from '../../components/ui/GlossyButton';
 
 const TIER_CONFIG: Record<string, { label: string; color: string; icon: string }> = {
   essential: { label: 'Essentiel', color: '#94A3B8', icon: 'shield-outline' },
@@ -108,12 +107,16 @@ export default function ProfilScreen() {
                 <Ionicons name="chevron-forward" size={13} color={tierInfo.color} />
               </Pressable>
 
-              {/* Centered CTA */}
-              <View style={s.headerActions}>
-                <GlossyButton variant="primary" size="medium" onPress={() => router.push('/edit-profile' as any)} icon={<Ionicons name="create-outline" size={16} color="#FFF" />}>
-                  {t('profile.editProfile')}
-                </GlossyButton>
-              </View>
+              {/* Edit Profile Button — simple styled */}
+              <Pressable
+                style={({ pressed }) => [s.editBtn, pressed && { opacity: 0.85, transform: [{ scale: 0.97 }] }]}
+                onPress={() => router.push('/edit-profile' as any)}
+              >
+                <LinearGradient colors={['#86C540', '#5FA01F']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.editBtnGradient}>
+                  <Ionicons name="create-outline" size={16} color="#FFF" />
+                  <Text style={s.editBtnText}>{t('profile.editProfile')}</Text>
+                </LinearGradient>
+              </Pressable>
             </NeuCard>
 
             {/* Stats Row */}
@@ -222,7 +225,9 @@ const s = StyleSheet.create({
   email: { fontSize: 13, marginTop: 3 },
   tierBadge: { flexDirection: 'row' as const, alignItems: 'center' as const, marginTop: 14, paddingHorizontal: 18, paddingVertical: 8, borderWidth: 1.5, borderRadius: 999, gap: 5 },
   tierText: { fontSize: 12, fontWeight: '700' },
-  headerActions: { marginTop: 18 },
+  editBtn: { marginTop: 18, borderRadius: 14, overflow: 'hidden' },
+  editBtnGradient: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 12, paddingHorizontal: 28, borderRadius: 14, gap: 8 },
+  editBtnText: { fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
   statsRow: { flexDirection: 'row' as const, gap: 10, marginTop: 16 },
   statCard: { flex: 1, alignItems: 'center' as const, paddingVertical: 16, paddingHorizontal: 6 },
   statValue: { fontSize: 20, fontWeight: '800', marginTop: 2 },
