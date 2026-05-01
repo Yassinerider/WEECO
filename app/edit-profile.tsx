@@ -21,7 +21,7 @@ import { GradientBackground } from '../components/layout/GradientBackground';
 import { NeuCard } from '../components/ui/NeuCard';
 import { useTheme } from '../contexts/ThemeContext';
 import { useLanguage } from '../contexts/LanguageContext';
-import { GlossyButton } from '../components/ui/GlossyButton';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Radius } from '../constants/theme';
 
 export default function EditProfileScreen() {
@@ -73,7 +73,6 @@ export default function EditProfileScreen() {
   const displayName = profile?.full_name || profile?.company_name || user?.email?.split('@')[0] || '';
   const displayInitials = displayName.substring(0, 1).toUpperCase();
 
-  // Spec §4.1 — InsetInput style
   const inputStyle = [
     s.fieldInput,
     {
@@ -83,10 +82,10 @@ export default function EditProfileScreen() {
       borderLeftWidth: 1,
       borderBottomWidth: 1,
       borderRightWidth: 1,
-      borderTopColor: isDark ? 'rgba(0,0,0,0.6)' : 'rgba(120,128,138,0.35)',
-      borderLeftColor: isDark ? 'rgba(0,0,0,0.5)' : 'rgba(120,128,138,0.25)',
-      borderBottomColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.7)',
-      borderRightColor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.55)',
+      borderTopColor: isDark ? 'rgba(0,0,0,0.6)' : 'rgba(120,128,138,0.30)',
+      borderLeftColor: isDark ? 'rgba(0,0,0,0.5)' : 'rgba(120,128,138,0.20)',
+      borderBottomColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.75)',
+      borderRightColor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.60)',
     },
   ];
 
@@ -103,7 +102,6 @@ export default function EditProfileScreen() {
 
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
           <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 100 }} showsVerticalScrollIndicator={false}>
-            {/* Avatar */}
             <NeuCard style={[s.avatarSection, { padding: 22 }]} elevated>
               <Avatar initial={displayInitials} color="#86C540" size={90} fontSize={34} name={displayName} />
               <Text style={[s.emailText, { color: colors.textSecondary }]} numberOfLines={1}>{user?.email}</Text>
@@ -114,7 +112,6 @@ export default function EditProfileScreen() {
               </View>
             </NeuCard>
 
-            {/* Form */}
             <NeuCard style={[s.formSection, { padding: 22 }]}>
               <Text style={[s.sectionLabel, { color: colors.textTertiary }]}>{t('editProfile.personalInfo')}</Text>
               <View style={s.fieldGroup}>
@@ -134,9 +131,16 @@ export default function EditProfileScreen() {
         </KeyboardAvoidingView>
 
         <View style={[s.saveContainer, { paddingBottom: insets.bottom + 16 }]}>
-          <GlossyButton variant="primary" size="large" fullWidth icon={!saving ? <Ionicons name="checkmark-circle" size={20} color="#FFF" /> : undefined} onPress={handleSave} disabled={saving}>
-            {saving ? 'Enregistrement...' : t('editProfile.save')}
-          </GlossyButton>
+          <Pressable
+            style={({ pressed }) => [s.saveBtn, pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }, saving && { opacity: 0.5 }]}
+            onPress={handleSave}
+            disabled={saving}
+          >
+            <LinearGradient colors={['#86C540', '#5FA01F']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.saveBtnGradient}>
+              {!saving ? <Ionicons name="checkmark-circle" size={20} color="#FFF" /> : null}
+              <Text style={s.saveBtnText}>{saving ? 'Enregistrement...' : t('editProfile.save')}</Text>
+            </LinearGradient>
+          </Pressable>
         </View>
       </SafeAreaView>
     </GradientBackground>
@@ -158,4 +162,7 @@ const s = StyleSheet.create({
   fieldLabel: { fontSize: 14, fontWeight: '600' },
   fieldInput: { paddingHorizontal: 18, paddingVertical: 14, fontSize: 15, borderRadius: Radius.input, ...(Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}) },
   saveContainer: { paddingHorizontal: 20, paddingTop: 10 },
+  saveBtn: { borderRadius: 14, overflow: 'hidden' },
+  saveBtnGradient: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 16, borderRadius: 14, gap: 8 },
+  saveBtnText: { fontSize: 16, fontWeight: '700', color: '#FFFFFF' },
 });

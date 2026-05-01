@@ -7,48 +7,34 @@ export type ThemeMode = 'light' | 'dark';
 export type VisualStyle = 'neumorphic' | 'glass';
 
 const THEME_STORAGE_KEY = '@weeco_theme_mode';
-const STYLE_STORAGE_KEY = '@weeco_visual_style';
+const VISUAL_STYLE_STORAGE_KEY = '@weeco_visual_style';
 
-// ── Light Neumorphic — Metallic Silver ──
+// ── Light — Brilliant Silver ──
 const lightColors = {
-  background: '#D8DBDF',
-  backgroundSecondary: '#D0D3D7',
-  backgroundTertiary: '#C4C8CD',
-  surface: '#E4E6E9',
-  surfaceElevated: '#ECEDEF',
-  surfaceTinted: '#DDE0E3',
+  background: '#DEE1E5',
+  backgroundSecondary: '#D6D9DD',
+  backgroundTertiary: '#CDD1D6',
+  surface: '#EBEDF0',
+  surfaceElevated: '#F2F3F5',
+  surfaceTinted: '#E3E5E8',
   textPrimary: Colors.ink,
   textSecondary: Colors.ink2,
   textTertiary: Colors.silver500,
   textInverse: '#FFFFFF',
   border: Colors.silver300,
   borderLight: Colors.silver200,
-  card: '#E4E6E9',
-  cardElevated: '#ECEDEF',
-  tabBar: '#D0D3D7',
+  card: '#EBEDF0',
+  cardElevated: '#F2F3F5',
+  tabBar: '#E0E3E7',
   tabBarBorder: Colors.silver300,
-  inputBg: '#DDE0E3',
-  inputBorder: 'rgba(120,128,138,0.35)',
+  inputBg: '#E3E5E8',
+  inputBorder: 'rgba(120,128,138,0.30)',
   neuShadowDark: '#A0A4AA',
   neuShadowLight: '#FFFFFF',
-  neuHighlight: 'rgba(255,255,255,0.85)',
-};
-
-// ── Light Glass — same silver base with transparency ──
-const glassLightColors = {
-  ...lightColors,
-  surface: 'rgba(228,230,233,0.62)',
-  surfaceElevated: 'rgba(236,237,239,0.72)',
-  surfaceTinted: 'rgba(221,224,227,0.48)',
-  card: 'rgba(228,230,233,0.58)',
-  cardElevated: 'rgba(236,237,239,0.68)',
-  tabBar: 'rgba(208,211,215,0.72)',
-  inputBg: 'rgba(221,224,227,0.55)',
-  inputBorder: 'rgba(120,128,138,0.25)',
   neuHighlight: 'rgba(255,255,255,0.90)',
 };
 
-// ── Dark Neumorphic — Charcoal ──
+// ── Dark — Charcoal ──
 const darkColors = {
   background: '#1C1E20',
   backgroundSecondary: '#191B1D',
@@ -73,34 +59,44 @@ const darkColors = {
   neuHighlight: 'rgba(255,255,255,0.06)',
 };
 
-// ── Dark Glass — charcoal with transparency ──
+// ── Glass Light ──
+const glassLightColors = {
+  ...lightColors,
+  surface: 'rgba(255,255,255,0.45)',
+  surfaceElevated: 'rgba(255,255,255,0.55)',
+  surfaceTinted: 'rgba(255,255,255,0.35)',
+  card: 'rgba(255,255,255,0.45)',
+  cardElevated: 'rgba(255,255,255,0.55)',
+  border: 'rgba(255,255,255,0.55)',
+  borderLight: 'rgba(255,255,255,0.40)',
+  tabBar: 'rgba(255,255,255,0.50)',
+  tabBarBorder: 'rgba(255,255,255,0.55)',
+};
+
+// ── Glass Dark ──
 const glassDarkColors = {
   ...darkColors,
-  surface: 'rgba(44,46,49,0.65)',
-  surfaceElevated: 'rgba(58,60,64,0.72)',
-  surfaceTinted: 'rgba(35,37,40,0.50)',
-  card: 'rgba(44,46,49,0.60)',
-  cardElevated: 'rgba(58,60,64,0.68)',
-  tabBar: 'rgba(28,30,32,0.82)',
-  inputBg: 'rgba(35,37,40,0.65)',
-  inputBorder: 'rgba(255,255,255,0.08)',
+  surface: 'rgba(30,30,30,0.65)',
+  surfaceElevated: 'rgba(40,40,40,0.70)',
+  surfaceTinted: 'rgba(25,25,25,0.55)',
+  card: 'rgba(30,30,30,0.65)',
+  cardElevated: 'rgba(40,40,40,0.70)',
   border: 'rgba(255,255,255,0.08)',
   borderLight: 'rgba(255,255,255,0.05)',
-  neuShadowDark: '#000000',
-  neuShadowLight: '#2C2E31',
-  neuHighlight: 'rgba(255,255,255,0.04)',
+  tabBar: 'rgba(20,20,20,0.75)',
+  tabBarBorder: 'rgba(255,255,255,0.08)',
 };
 
 export type ThemeColors = typeof lightColors;
 
 interface ThemeContextType {
   mode: ThemeMode;
+  visualStyle: VisualStyle;
   colors: ThemeColors;
   isDark: boolean;
   isGlass: boolean;
   isDarkGlass: boolean;
   isLightGlass: boolean;
-  visualStyle: VisualStyle;
   toggleTheme: () => void;
   setThemeMode: (mode: ThemeMode) => void;
   toggleVisualStyle: () => void;
@@ -124,10 +120,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     Promise.all([
       AsyncStorage.getItem(THEME_STORAGE_KEY),
-      AsyncStorage.getItem(STYLE_STORAGE_KEY),
+      AsyncStorage.getItem(VISUAL_STYLE_STORAGE_KEY),
     ]).then(([savedMode, savedStyle]) => {
       if (savedMode === 'dark' || savedMode === 'light') setMode(savedMode);
-      if (savedStyle === 'neumorphic' || savedStyle === 'glass') setVisualStyleState(savedStyle);
+      if (savedStyle === 'glass' || savedStyle === 'neumorphic') setVisualStyleState(savedStyle);
       setLoaded(true);
     }).catch(() => setLoaded(true));
   }, []);
@@ -135,7 +131,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (loaded) {
       AsyncStorage.setItem(THEME_STORAGE_KEY, mode).catch(() => {});
-      AsyncStorage.setItem(STYLE_STORAGE_KEY, visualStyle).catch(() => {});
+      AsyncStorage.setItem(VISUAL_STYLE_STORAGE_KEY, visualStyle).catch(() => {});
     }
   }, [mode, visualStyle, loaded]);
 
@@ -145,41 +141,39 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const isLightGlass = !isDark && isGlass;
 
   const colors = useMemo(() => {
-    if (isDarkGlass) return glassDarkColors;
-    if (isDark) return darkColors;
-    if (isGlass) return glassLightColors;
-    return lightColors;
-  }, [isDark, isGlass, isDarkGlass]);
+    if (isGlass) return isDark ? glassDarkColors : glassLightColors;
+    return isDark ? darkColors : lightColors;
+  }, [isDark, isGlass]);
 
   const shadows = useMemo(() => ({
     card: Platform.select({
       ios: {
-        shadowColor: isDark ? '#000' : '#5F6976',
-        shadowOffset: { width: 0, height: 12 },
-        shadowOpacity: isDark ? 0.55 : 0.25,
-        shadowRadius: 22,
+        shadowColor: isDark ? '#000' : '#6B7580',
+        shadowOffset: { width: 0, height: 10 },
+        shadowOpacity: isDark ? 0.50 : 0.22,
+        shadowRadius: 20,
       },
-      android: { elevation: isDark ? 14 : 8 },
+      android: { elevation: isDark ? 12 : 7 },
       default: {
-        shadowColor: isDark ? '#000' : '#5F6976',
-        shadowOffset: { width: 0, height: 12 },
-        shadowOpacity: isDark ? 0.55 : 0.25,
-        shadowRadius: 22,
+        shadowColor: isDark ? '#000' : '#6B7580',
+        shadowOffset: { width: 0, height: 10 },
+        shadowOpacity: isDark ? 0.50 : 0.22,
+        shadowRadius: 20,
       },
     }),
     cardElevated: Platform.select({
       ios: {
         shadowColor: isDark ? '#000' : '#5F6976',
-        shadowOffset: { width: 0, height: 16 },
-        shadowOpacity: isDark ? 0.65 : 0.30,
-        shadowRadius: 28,
+        shadowOffset: { width: 0, height: 14 },
+        shadowOpacity: isDark ? 0.60 : 0.28,
+        shadowRadius: 26,
       },
-      android: { elevation: isDark ? 18 : 12 },
+      android: { elevation: isDark ? 16 : 10 },
       default: {
         shadowColor: isDark ? '#000' : '#5F6976',
-        shadowOffset: { width: 0, height: 16 },
-        shadowOpacity: isDark ? 0.65 : 0.30,
-        shadowRadius: 28,
+        shadowOffset: { width: 0, height: 14 },
+        shadowOpacity: isDark ? 0.60 : 0.28,
+        shadowRadius: 26,
       },
     }),
     modal: Platform.select({
@@ -199,29 +193,29 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }),
     neumorphic: Platform.select({
       ios: {
-        shadowColor: isDark ? '#000' : '#5F6976',
+        shadowColor: isDark ? '#000' : '#6B7580',
         shadowOffset: { width: 3, height: 5 },
-        shadowOpacity: isDark ? 0.5 : 0.25,
+        shadowOpacity: isDark ? 0.5 : 0.22,
         shadowRadius: 10,
       },
       android: { elevation: isDark ? 10 : 6 },
       default: {
-        shadowColor: isDark ? '#000' : '#5F6976',
+        shadowColor: isDark ? '#000' : '#6B7580',
         shadowOffset: { width: 3, height: 5 },
-        shadowOpacity: isDark ? 0.5 : 0.25,
+        shadowOpacity: isDark ? 0.5 : 0.22,
         shadowRadius: 10,
       },
     }),
     neumorphicInset: Platform.select({
       ios: {
-        shadowColor: isDark ? '#000' : '#5F6976',
+        shadowColor: isDark ? '#000' : '#6B7580',
         shadowOffset: { width: 2, height: 2 },
         shadowOpacity: isDark ? 0.35 : 0.12,
         shadowRadius: 6,
       },
       android: { elevation: 2 },
       default: {
-        shadowColor: isDark ? '#000' : '#5F6976',
+        shadowColor: isDark ? '#000' : '#6B7580',
         shadowOffset: { width: 2, height: 2 },
         shadowOpacity: isDark ? 0.35 : 0.12,
         shadowRadius: 6,
@@ -235,10 +229,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const setVisualStyle = useCallback((s: VisualStyle) => setVisualStyleState(s), []);
 
   const value = useMemo(() => ({
-    mode, colors, isDark, isGlass, isDarkGlass, isLightGlass, visualStyle,
+    mode, visualStyle, colors, isDark, isGlass, isDarkGlass, isLightGlass,
     toggleTheme, setThemeMode, toggleVisualStyle, setVisualStyle, shadows,
-  }), [mode, colors, isDark, isGlass, isDarkGlass, isLightGlass, visualStyle,
-    toggleTheme, setThemeMode, toggleVisualStyle, setVisualStyle, shadows]);
+  }), [mode, visualStyle, colors, isDark, isGlass, isDarkGlass, isLightGlass, toggleTheme, setThemeMode, toggleVisualStyle, setVisualStyle, shadows]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

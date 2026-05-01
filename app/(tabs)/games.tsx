@@ -357,7 +357,7 @@ export default function GamesScreen() {
   const [activeGame, setActiveGame] = useState<GameType>('menu');
   const { addPoints, points, subscriptionTier } = useApp();
   const { showAlert } = useAlert();
-  const { colors, isGlass } = useTheme();
+  const { colors } = useTheme();
   const { t } = useLanguage();
 
   const [screenDims, setScreenDims] = useState(() => Dimensions.get('window'));
@@ -366,7 +366,7 @@ export default function GamesScreen() {
     return () => sub?.remove();
   }, []);
 
-  const bottomPad = isGlass ? insets.bottom + 120 : insets.bottom + 16;
+  const bottomPad = insets.bottom + 16;
   const gamesAccess = (subscriptionTier === 'elite' || subscriptionTier === 'expert') ? 5 : (subscriptionTier === 'premium' || subscriptionTier === 'pro') ? 3 : subscriptionTier === 'starter' ? 1 : 2;
 
   const gamesList = [
