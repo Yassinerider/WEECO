@@ -43,7 +43,7 @@ export default function ProfilScreen() {
   const { logout, user } = useAuth();
   const { profile, profileLoading } = useUserProfile();
   const responsive = useResponsive();
-  const { colors, isDark, isGlass, isDarkGlass } = useTheme();
+  const { colors, isDark, isGlass, isDarkGlass, accent } = useTheme();
   const { t } = useLanguage();
   const { unreadCount } = useNotifications();
 
@@ -121,16 +121,16 @@ export default function ProfilScreen() {
               {isGlass ? (
                 <View style={s.glassAvatarWrapper}>
                   <View style={[s.glassAvatarRing, isDarkGlass && s.darkGlassAvatarRing]}>
-                    <Avatar initial={displayInitials} color="#4CAF50" size={96} fontSize={38} name={displayName} />
+                    <Avatar initial={displayInitials} color={accent.primary} size={96} fontSize={38} name={displayName} />
                   </View>
                   <View style={[s.onlineDot, isDarkGlass && { borderColor: '#1e1e1e' }]} />
                 </View>
               ) : (
                 <View style={[s.neuAvatarRing, {
-                  borderColor: isDark ? '#4CAF5060' : '#4CAF5030',
-                  backgroundColor: isDark ? '#4CAF5015' : '#4CAF5008',
+                  borderColor: accent.primary + '60',
+                  backgroundColor: accent.primary + '15',
                 }]}>
-                  <Avatar initial={displayInitials} color="#4CAF50" size={82} fontSize={32} name={displayName} />
+                  <Avatar initial={displayInitials} color={accent.primary} size={82} fontSize={32} name={displayName} />
                 </View>
               )}
             </View>
@@ -195,7 +195,7 @@ export default function ProfilScreen() {
           {/* ── Stats Row ── */}
           <View style={s.statsRow}>
             {[
-              { emoji: '💚', value: matches.length, label: t('profile.matches'), color: '#4CAF50' },
+              { emoji: '💚', value: matches.length, label: t('profile.matches'), color: accent.primary },
               { emoji: '🎓', value: 12, label: t('profile.formations'), color: '#F97316' },
               { emoji: '⭐', value: points, label: t('profile.points'), color: '#F5A623' },
             ].map((stat, i) => (
@@ -226,10 +226,10 @@ export default function ProfilScreen() {
                 }}
               >
                 <View style={[s.menuIcon, {
-                  backgroundColor: isDarkGlass ? 'rgba(76,175,80,0.10)' : isDark ? '#1A2A1A' : isGlass ? 'rgba(76,175,80,0.08)' : '#DCF3DD',
+                  backgroundColor: isDarkGlass ? accent.glow : isDark ? accent.dark + '20' : isGlass ? accent.primary + '12' : accent.light + '30',
                   borderRadius: menuIconR,
                 }]}>
-                  <MaterialIcons name={item.icon as any} size={20} color="#4CAF50" />
+                  <MaterialIcons name={item.icon as any} size={20} color={accent.primary} />
                 </View>
                 <View style={s.menuText}>
                   <Text style={[s.menuLabel, { color: colors.textPrimary }]} numberOfLines={1}>{item.label}</Text>

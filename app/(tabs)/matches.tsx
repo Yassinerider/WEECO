@@ -26,7 +26,7 @@ export default function MatchesScreen() {
   const router = useRouter();
   const { matches } = useApp();
   const responsive = useResponsive();
-  const { colors, isDark, isGlass, isDarkGlass } = useTheme();
+  const { colors, isDark, isGlass, isDarkGlass, accent } = useTheme();
   const { t } = useLanguage();
 
   const handleOpenChat = (matchId: string) => {
@@ -55,7 +55,7 @@ export default function MatchesScreen() {
               <Pressable key={match.id} style={s.newMatchItem} onPress={() => handleOpenChat(match.id)}>
                 <View style={s.newMatchAvatarContainer}>
                   <Avatar initial={match.trainerInitial} color={match.trainerAvatarColor} size={66} fontSize={26} name={match.trainerName} photoUrl={match.trainerPhotoUrl} localAvatar={match.trainerLocalAvatar} />
-                  {match.unreadCount > 0 ? <View style={[s.onlineDot, { borderColor: dotBorderColor }]} /> : null}
+                  {match.unreadCount > 0 ? <View style={[s.onlineDot, { borderColor: dotBorderColor, backgroundColor: accent.primary }]} /> : null}
                 </View>
                 <Text style={[s.newMatchName, { color: colors.textPrimary }]} numberOfLines={1}>{match.trainerName}</Text>
               </Pressable>

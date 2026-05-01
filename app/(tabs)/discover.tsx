@@ -38,9 +38,9 @@ import { useLanguage } from '../../contexts/LanguageContext';
 const SWIPE_THRESHOLD = 120;
 
 function SwipeCard({
-  trainer, isTop, index, onSwipeLeft, onSwipeRight, onSuperLike, onTap, cardWidth, cardHeight, screenWidth, t, isGlass, isDark,
+  trainer, isTop, index, onSwipeLeft, onSwipeRight, onSuperLike, onTap, cardWidth, cardHeight, screenWidth, t, isGlass, isDark, accentColor,
 }: {
-  trainer: Trainer; isTop: boolean; index: number; onSwipeLeft: () => void; onSwipeRight: () => void; onSuperLike: () => void; onTap: () => void; cardWidth: number; cardHeight: number; screenWidth: number; t: (key: string) => string; isGlass: boolean; isDark: boolean;
+  trainer: Trainer; isTop: boolean; index: number; onSwipeLeft: () => void; onSwipeRight: () => void; onSuperLike: () => void; onTap: () => void; cardWidth: number; cardHeight: number; screenWidth: number; t: (key: string) => string; isGlass: boolean; isDark: boolean; accentColor: string;
 }) {
   const translateX = useSharedValue(0);
   const translateY = useSharedValue(0);
@@ -259,7 +259,7 @@ export default function DiscoverScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const responsive = useResponsive();
-  const { colors, isDark, isGlass, isDarkGlass } = useTheme();
+  const { colors, isDark, isGlass, isDarkGlass, accent } = useTheme();
   const { t } = useLanguage();
   const { filteredTrainers, selectedCategory, setSelectedCategory, swipeRight, swipeLeft, superLike, showMatch, lastMatchedTrainer, dismissMatch } = useApp();
 
@@ -298,7 +298,7 @@ export default function DiscoverScreen() {
                     borderBottomColor: isDarkGlass ? 'rgba(255,255,255,0.03)' : isDark ? colors.border : isGlass ? 'rgba(195,208,225,0.28)' : 'rgba(150,162,178,0.35)',
                     borderRadius: chipR,
                   },
-                  selectedCategory === cat && { backgroundColor: '#4CAF50', borderColor: '#4CAF50', borderTopColor: '#5AC65E', borderLeftColor: '#52BC56', borderRightColor: '#2E9D3E', borderBottomColor: '#1B8A2F' },
+                  selectedCategory === cat && { backgroundColor: accent.primary, borderColor: accent.primary, borderTopColor: accent.light, borderLeftColor: accent.light, borderRightColor: accent.dark, borderBottomColor: accent.dark },
                 ]}
                 onPress={() => setSelectedCategory(cat)}
               >
@@ -315,7 +315,7 @@ export default function DiscoverScreen() {
                 <SwipeCard
                   key={trainer.id} trainer={trainer} isTop={index === 0} index={index}
                   onSwipeLeft={() => swipeLeft(trainer.id)} onSwipeRight={() => swipeRight(trainer)} onSuperLike={() => superLike(trainer)}
-                  onTap={() => handleTapCard(trainer.id)} cardWidth={cardWidth} cardHeight={cardHeight} screenWidth={responsive.width} t={t} isGlass={isGlass} isDark={isDark}
+                  onTap={() => handleTapCard(trainer.id)} cardWidth={cardWidth} cardHeight={cardHeight} screenWidth={responsive.width} t={t} isGlass={isGlass} isDark={isDark} accentColor={accent.primary}
                 />
               )).reverse()
             ) : (
@@ -342,10 +342,10 @@ export default function DiscoverScreen() {
             <MetallicActionButton
               icon="heart"
               iconColor="#FFFFFF"
-              gradientColors={['#6AE06E', '#4CB050', '#2E9D3E', '#1B8A2F']}
+              gradientColors={[accent.light, accent.primary, accent.dark, accent.dark]}
               size={72}
               iconSize={28}
-              glowColor="#2E9D3E"
+              glowColor={accent.dark}
               onPress={() => { if (visibleTrainers.length > 0) swipeRight(visibleTrainers[0]); }}
             />
             <MetallicActionButton

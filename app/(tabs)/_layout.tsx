@@ -7,7 +7,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
-  const { colors, isDark, isGlass, isDarkGlass } = useTheme();
+  const { colors, isDark, isGlass, isDarkGlass, accent } = useTheme();
   const { t } = useLanguage();
 
   // Glass mode: floating pill tab bar
@@ -82,7 +82,7 @@ export default function TabLayout() {
       screenOptions={{
         headerShown: false,
         tabBarStyle: isGlass ? glassTabBar : defaultTabBar,
-        tabBarActiveTintColor: '#4CAF50',
+        tabBarActiveTintColor: accent.primary,
         tabBarInactiveTintColor: isGlass
           ? (isDarkGlass ? 'rgba(255,255,255,0.30)' : 'rgba(130,140,155,0.55)')
           : isDark ? '#585F6A' : '#7A8494',

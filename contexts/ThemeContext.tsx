@@ -4,9 +4,17 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export type ThemeMode = 'light' | 'dark';
 export type VisualStyle = 'neumorphic' | 'glass';
+export type AccentColor = 'green' | 'blue' | 'purple';
 
 const THEME_STORAGE_KEY = '@weeco_theme_mode';
 const STYLE_STORAGE_KEY = '@weeco_visual_style';
+const ACCENT_STORAGE_KEY = '@weeco_accent_color';
+
+export const ACCENT_PALETTES = {
+  green: { primary: '#4CAF50', dark: '#2E9D3E', light: '#81C784', glow: 'rgba(76,175,80,0.25)' },
+  blue: { primary: '#2196F3', dark: '#1976D2', light: '#64B5F6', glow: 'rgba(33,150,243,0.25)' },
+  purple: { primary: '#7C3AED', dark: '#6D28D9', light: '#A78BFA', glow: 'rgba(124,58,237,0.25)' },
+} as const;
 
 // ── Light Neumorphic - Metallic Silver ──
 const lightColors = {
@@ -106,10 +114,13 @@ interface ThemeContextType {
   isDarkGlass: boolean;
   isLightGlass: boolean;
   visualStyle: VisualStyle;
+  accentColor: AccentColor;
+  accent: { primary: string; dark: string; light: string; glow: string };
   toggleTheme: () => void;
   setThemeMode: (mode: ThemeMode) => void;
   toggleVisualStyle: () => void;
   setVisualStyle: (style: VisualStyle) => void;
+  setAccentColor: (color: AccentColor) => void;
   shadows: {
     card: any;
     cardElevated: any;
@@ -124,15 +135,18 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<ThemeMode>('light');
   const [visualStyle, setVisualStyleState] = useState<VisualStyle>('glass');
+  const [accentColor, setAccentColorState] = useState<AccentColor>('green');
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     Promise.all([
       AsyncStorage.getItem(THEME_STORAGE_KEY),
       AsyncStorage.getItem(STYLE_STORAGE_KEY),
-    ]).then(([savedMode, savedStyle]) => {
+      AsyncStorage.getItem(ACCENT_STORAGE_KEY),
+    ]).then(([savedMode, savedStyle, savedAccent]) => {
       if (savedMode === 'dark' || savedMode === 'light') setMode(savedMode);
       if (savedStyle === 'neumorphic' || savedStyle === 'glass') setVisualStyleState(savedStyle);
+      if (savedAccent === 'green' || savedAccent === 'blue' || savedAccent === 'purple') setAccentColorState(savedAccent);
       setLoaded(true);
     }).catch(() => setLoaded(true));
   }, []);
@@ -141,13 +155,15 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     if (loaded) {
       AsyncStorage.setItem(THEME_STORAGE_KEY, mode).catch(() => {});
       AsyncStorage.setItem(STYLE_STORAGE_KEY, visualStyle).catch(() => {});
+      AsyncStorage.setItem(ACCENT_STORAGE_KEY, accentColor).catch(() => {});
     }
-  }, [mode, visualStyle, loaded]);
+  }, [mode, visualStyle, accentColor, loaded]);
 
   const isDark = mode === 'dark';
   const isGlass = visualStyle === 'glass';
   const isDarkGlass = isDark && isGlass;
   const isLightGlass = !isDark && isGlass;
+  const accent = useMemo(() => ACCENT_PALETTES[accentColor], [accentColor]);
 
   const colors = useMemo(() => {
     if (isDarkGlass) return glassDarkColors;
@@ -278,9 +294,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setVisualStyleState(s);
   }, []);
 
+  const setAccentColor = useCallback((c: AccentColor) => {
+    setAccentColorState(c);
+  }, []);
+
   const value = useMemo(() => ({
-    mode, colors, isDark, isGlass, isDarkGlass, isLightGlass, visualStyle, toggleTheme, setThemeMode, toggleVisualStyle, setVisualStyle, shadows,
-  }), [mode, colors, isDark, isGlass, isDarkGlass, isLightGlass, visualStyle, toggleTheme, setThemeMode, toggleVisualStyle, setVisualStyle, shadows]);
+    mode, colors, isDark, isGlass, isDarkGlass, isLightGlass, visualStyle, accentColor, accent, toggleTheme, setThemeMode, toggleVisualStyle, setVisualStyle, setAccentColor, shadows,
+  }), [mode, colors, isDark, isGlass, isDarkGlass, isLightGlass, visualStyle, accentColor, accent, toggleTheme, setThemeMode, toggleVisualStyle, setVisualStyle, setAccentColor, shadows]);
 
   return (
     <ThemeContext.Provider value={value}>

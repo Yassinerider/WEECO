@@ -17,14 +17,14 @@ import { theme } from '../constants/theme';
 import { useAlert } from '../template';
 import { GradientBackground } from '../components/layout/GradientBackground';
 import { NeuCard } from '../components/ui/NeuCard';
-import { useTheme } from '../contexts/ThemeContext';
+import { useTheme, AccentColor, ACCENT_PALETTES } from '../contexts/ThemeContext';
 import { useLanguage, Language } from '../contexts/LanguageContext';
 
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { showAlert } = useAlert();
-  const { isDark, toggleTheme, colors, isGlass, isDarkGlass, toggleVisualStyle } = useTheme();
+  const { isDark, toggleTheme, colors, isGlass, isDarkGlass, toggleVisualStyle, accentColor, accent, setAccentColor } = useTheme();
   const { t, language, setLanguage, allLanguages, languageLabel } = useLanguage();
 
   const [langModalVisible, setLangModalVisible] = useState(false);
@@ -114,14 +114,14 @@ export default function SettingsScreen() {
             <Switch
               value={isDark}
               onValueChange={handleToggleDark}
-              trackColor={{ false: isDark ? '#2A2E2C' : '#B8C2CE', true: '#4CAF50' }}
+              trackColor={{ false: isDark ? '#2A2E2C' : '#B8C2CE', true: accent.primary }}
               thumbColor="#FFF"
               ios_backgroundColor={isDark ? '#2A2E2C' : '#B8C2CE'}
             />
           </View>
 
           <Pressable
-            style={({ pressed }) => [s.row, { borderBottomWidth: 0 }, pressed && { backgroundColor: glassPressBg }]}
+            style={({ pressed }) => [s.row, { borderBottomColor: glassBorder }, pressed && { backgroundColor: glassPressBg }]}
             onPress={() => setLangModalVisible(true)}
           >
             <View style={[s.iconBg, { backgroundColor: iconBg('rgba(59,130,246,0.10)', '#0C1828'), borderRadius: iconR }]}>
@@ -133,6 +133,33 @@ export default function SettingsScreen() {
             </View>
             <Ionicons name="chevron-forward" size={16} color={colors.textTertiary} />
           </Pressable>
+
+          {/* Accent Color Picker */}
+          <View style={[s.row, { borderBottomWidth: 0 }]}>
+            <View style={[s.iconBg, { backgroundColor: iconBg(accent.glow, accent.glow), borderRadius: iconR }]}>
+              <Ionicons name="color-palette" size={18} color={accent.primary} />
+            </View>
+            <View style={s.rowInfo}>
+              <Text style={[s.rowLabel, { color: colors.textPrimary }]}>{t('settings.accentColor') || 'Accent Color'}</Text>
+              <Text style={[s.rowValue, { color: colors.textTertiary }]}>{accentColor.charAt(0).toUpperCase() + accentColor.slice(1)}</Text>
+            </View>
+            <View style={s.accentPicker}>
+              {(['green', 'blue', 'purple'] as AccentColor[]).map((c) => (
+                <Pressable
+                  key={c}
+                  onPress={() => {
+                    if (Platform.OS !== 'web') Haptics.selectionAsync();
+                    setAccentColor(c);
+                  }}
+                  style={[s.accentDot, {
+                    backgroundColor: ACCENT_PALETTES[c].primary,
+                    borderColor: accentColor === c ? (isDark ? '#FFF' : '#1A2332') : 'transparent',
+                    transform: [{ scale: accentColor === c ? 1.2 : 1 }],
+                  }]}
+                />
+              ))}
+            </View>
+          </View>
         </NeuCard>
 
         {/* About */}
@@ -224,6 +251,8 @@ const s = StyleSheet.create({
   rowInfo: { flex: 1 },
   rowLabel: { fontSize: 14, fontWeight: '600' },
   rowValue: { fontSize: 11, marginTop: 1 },
+  accentPicker: { flexDirection: 'row', gap: 10, alignItems: 'center' },
+  accentDot: { width: 26, height: 26, borderRadius: 13, borderWidth: 2.5 },
 });
 
 const m = StyleSheet.create({
