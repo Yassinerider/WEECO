@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useCallback, ReactNode, useMemo, useEffect } from 'react';
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Colors } from '../constants/theme';
 
 export type ThemeMode = 'light' | 'dark';
 export type VisualStyle = 'neumorphic' | 'glass';
@@ -8,91 +9,85 @@ export type VisualStyle = 'neumorphic' | 'glass';
 const THEME_STORAGE_KEY = '@weeco_theme_mode';
 const STYLE_STORAGE_KEY = '@weeco_visual_style';
 
-// Light theme - Neumorphic
+// ── Light Neumorphic — Metallic Silver ──
 const lightColors = {
-  background: '#DDE3EA',
-  backgroundSecondary: '#D8DEE6',
-  backgroundTertiary: '#D0D8E2',
-  surface: '#EAEFF5',
-  surfaceElevated: '#F0F4F8',
-  surfaceTinted: '#E2E8F0',
-  textPrimary: '#1A2332',
-  textSecondary: '#5A6A7E',
-  textTertiary: '#8896A8',
+  background: '#D8DBDF',
+  backgroundSecondary: '#D0D3D7',
+  backgroundTertiary: '#C4C8CD',
+  surface: '#E4E6E9',
+  surfaceElevated: '#ECEDEF',
+  surfaceTinted: '#DDE0E3',
+  textPrimary: Colors.ink,
+  textSecondary: Colors.ink2,
+  textTertiary: Colors.silver500,
   textInverse: '#FFFFFF',
-  border: '#C8D2DE',
-  borderLight: '#D8E0EA',
-  card: '#EDF1F7',
-  cardElevated: '#F2F5FA',
-  tabBar: '#D8E0EA',
-  tabBarBorder: '#C8D2DE',
-  inputBg: '#F0F3F8',
-  inputBorder: '#D4DCE6',
-  neuShadowDark: '#A8B2C0',
+  border: Colors.silver300,
+  borderLight: Colors.silver200,
+  card: '#E4E6E9',
+  cardElevated: '#ECEDEF',
+  tabBar: '#D0D3D7',
+  tabBarBorder: Colors.silver300,
+  inputBg: '#DDE0E3',
+  inputBorder: 'rgba(120,128,138,0.35)',
+  neuShadowDark: '#A0A4AA',
   neuShadowLight: '#FFFFFF',
-  neuHighlight: 'rgba(255,255,255,0.8)',
-};
-
-// Light theme - Glass overrides
-const glassLightColors = {
-  ...lightColors,
-  background: '#D8DFE8',
-  backgroundSecondary: '#D2D9E3',
-  backgroundTertiary: '#CBD4DF',
-  surface: 'rgba(255,255,255,0.42)',
-  surfaceElevated: 'rgba(255,255,255,0.55)',
-  surfaceTinted: 'rgba(255,255,255,0.28)',
-  card: 'rgba(255,255,255,0.40)',
-  cardElevated: 'rgba(255,255,255,0.52)',
-  tabBar: 'rgba(235,240,248,0.72)',
-  inputBg: 'rgba(255,255,255,0.35)',
-  inputBorder: 'rgba(180,195,215,0.35)',
   neuHighlight: 'rgba(255,255,255,0.85)',
 };
 
-// Dark theme - Neumorphic
-const darkColors = {
-  background: '#0D1117',
-  backgroundSecondary: '#0F1319',
-  backgroundTertiary: '#111620',
-  surface: '#161B22',
-  surfaceElevated: '#1C2128',
-  surfaceTinted: '#1A1F26',
-  textPrimary: '#E8ECF0',
-  textSecondary: '#8B949E',
-  textTertiary: '#585F6A',
-  textInverse: '#0D1117',
-  border: '#21262D',
-  borderLight: '#1C2128',
-  card: '#161B22',
-  cardElevated: '#1C2128',
-  tabBar: '#0D1117',
-  tabBarBorder: '#161B22',
-  inputBg: '#1A1F26',
-  inputBorder: '#21262D',
-  neuShadowDark: '#000000',
-  neuShadowLight: '#1E2530',
-  neuHighlight: 'rgba(255,255,255,0.04)',
+// ── Light Glass — same silver base with transparency ──
+const glassLightColors = {
+  ...lightColors,
+  surface: 'rgba(228,230,233,0.62)',
+  surfaceElevated: 'rgba(236,237,239,0.72)',
+  surfaceTinted: 'rgba(221,224,227,0.48)',
+  card: 'rgba(228,230,233,0.58)',
+  cardElevated: 'rgba(236,237,239,0.68)',
+  tabBar: 'rgba(208,211,215,0.72)',
+  inputBg: 'rgba(221,224,227,0.55)',
+  inputBorder: 'rgba(120,128,138,0.25)',
+  neuHighlight: 'rgba(255,255,255,0.90)',
 };
 
-// Dark theme - Glass overrides
+// ── Dark Neumorphic — Charcoal ──
+const darkColors = {
+  background: '#1C1E20',
+  backgroundSecondary: '#191B1D',
+  backgroundTertiary: '#161719',
+  surface: '#2C2E31',
+  surfaceElevated: '#3A3C40',
+  surfaceTinted: '#232528',
+  textPrimary: '#E7E9EB',
+  textSecondary: '#9A9FA5',
+  textTertiary: '#65696E',
+  textInverse: '#0E0F10',
+  border: '#3A3C40',
+  borderLight: '#2C2E31',
+  card: '#2C2E31',
+  cardElevated: '#3A3C40',
+  tabBar: '#1C1E20',
+  tabBarBorder: '#2C2E31',
+  inputBg: '#232528',
+  inputBorder: 'rgba(0,0,0,0.50)',
+  neuShadowDark: '#000000',
+  neuShadowLight: '#3A3C40',
+  neuHighlight: 'rgba(255,255,255,0.06)',
+};
+
+// ── Dark Glass — charcoal with transparency ──
 const glassDarkColors = {
   ...darkColors,
-  background: '#121212',
-  backgroundSecondary: '#141414',
-  backgroundTertiary: '#161616',
-  surface: 'rgba(30,30,30,0.65)',
-  surfaceElevated: 'rgba(40,40,40,0.72)',
-  surfaceTinted: 'rgba(28,28,28,0.50)',
-  card: 'rgba(30,30,30,0.60)',
-  cardElevated: 'rgba(38,38,38,0.68)',
-  tabBar: 'rgba(18,18,18,0.82)',
-  inputBg: 'rgba(38,38,38,0.65)',
+  surface: 'rgba(44,46,49,0.65)',
+  surfaceElevated: 'rgba(58,60,64,0.72)',
+  surfaceTinted: 'rgba(35,37,40,0.50)',
+  card: 'rgba(44,46,49,0.60)',
+  cardElevated: 'rgba(58,60,64,0.68)',
+  tabBar: 'rgba(28,30,32,0.82)',
+  inputBg: 'rgba(35,37,40,0.65)',
   inputBorder: 'rgba(255,255,255,0.08)',
   border: 'rgba(255,255,255,0.08)',
   borderLight: 'rgba(255,255,255,0.05)',
   neuShadowDark: '#000000',
-  neuShadowLight: '#1A1A1A',
+  neuShadowLight: '#2C2E31',
   neuHighlight: 'rgba(255,255,255,0.04)',
 };
 
@@ -123,7 +118,7 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<ThemeMode>('light');
-  const [visualStyle, setVisualStyleState] = useState<VisualStyle>('glass');
+  const [visualStyle, setVisualStyleState] = useState<VisualStyle>('neumorphic');
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
@@ -156,137 +151,96 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return lightColors;
   }, [isDark, isGlass, isDarkGlass]);
 
-  const shadows = useMemo(() => {
-    const glassShadow = isDark
-      ? {
-          ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.35, shadowRadius: 24 },
-          android: { elevation: 6 },
-          default: { shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.35, shadowRadius: 24 },
-        }
-      : {
-          ios: { shadowColor: '#8A96A8', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.12, shadowRadius: 24 },
-          android: { elevation: 4 },
-          default: { shadowColor: '#8A96A8', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.12, shadowRadius: 24 },
-        };
+  const shadows = useMemo(() => ({
+    card: Platform.select({
+      ios: {
+        shadowColor: isDark ? '#000' : '#5F6976',
+        shadowOffset: { width: 0, height: 12 },
+        shadowOpacity: isDark ? 0.55 : 0.25,
+        shadowRadius: 22,
+      },
+      android: { elevation: isDark ? 14 : 8 },
+      default: {
+        shadowColor: isDark ? '#000' : '#5F6976',
+        shadowOffset: { width: 0, height: 12 },
+        shadowOpacity: isDark ? 0.55 : 0.25,
+        shadowRadius: 22,
+      },
+    }),
+    cardElevated: Platform.select({
+      ios: {
+        shadowColor: isDark ? '#000' : '#5F6976',
+        shadowOffset: { width: 0, height: 16 },
+        shadowOpacity: isDark ? 0.65 : 0.30,
+        shadowRadius: 28,
+      },
+      android: { elevation: isDark ? 18 : 12 },
+      default: {
+        shadowColor: isDark ? '#000' : '#5F6976',
+        shadowOffset: { width: 0, height: 16 },
+        shadowOpacity: isDark ? 0.65 : 0.30,
+        shadowRadius: 28,
+      },
+    }),
+    modal: Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 14 },
+        shadowOpacity: isDark ? 0.75 : 0.4,
+        shadowRadius: 32,
+      },
+      android: { elevation: 26 },
+      default: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 14 },
+        shadowOpacity: isDark ? 0.75 : 0.4,
+        shadowRadius: 32,
+      },
+    }),
+    neumorphic: Platform.select({
+      ios: {
+        shadowColor: isDark ? '#000' : '#5F6976',
+        shadowOffset: { width: 3, height: 5 },
+        shadowOpacity: isDark ? 0.5 : 0.25,
+        shadowRadius: 10,
+      },
+      android: { elevation: isDark ? 10 : 6 },
+      default: {
+        shadowColor: isDark ? '#000' : '#5F6976',
+        shadowOffset: { width: 3, height: 5 },
+        shadowOpacity: isDark ? 0.5 : 0.25,
+        shadowRadius: 10,
+      },
+    }),
+    neumorphicInset: Platform.select({
+      ios: {
+        shadowColor: isDark ? '#000' : '#5F6976',
+        shadowOffset: { width: 2, height: 2 },
+        shadowOpacity: isDark ? 0.35 : 0.12,
+        shadowRadius: 6,
+      },
+      android: { elevation: 2 },
+      default: {
+        shadowColor: isDark ? '#000' : '#5F6976',
+        shadowOffset: { width: 2, height: 2 },
+        shadowOpacity: isDark ? 0.35 : 0.12,
+        shadowRadius: 6,
+      },
+    }),
+  }), [isDark]);
 
-    return {
-      card: Platform.select(isGlass ? glassShadow : {
-        ios: {
-          shadowColor: isDark ? '#000' : '#9AA4B4',
-          shadowOffset: { width: 0, height: 4 },
-          shadowOpacity: isDark ? 0.5 : 0.18,
-          shadowRadius: 12,
-        },
-        android: { elevation: isDark ? 8 : 5 },
-        default: {
-          shadowColor: isDark ? '#000' : '#9AA4B4',
-          shadowOffset: { width: 0, height: 4 },
-          shadowOpacity: isDark ? 0.5 : 0.18,
-          shadowRadius: 12,
-        },
-      }),
-      cardElevated: Platform.select(isGlass ? {
-        ios: {
-          shadowColor: isDark ? '#000' : '#7A8898',
-          shadowOffset: { width: 0, height: 10 },
-          shadowOpacity: isDark ? 0.45 : 0.15,
-          shadowRadius: 28,
-        },
-        android: { elevation: 6 },
-        default: {
-          shadowColor: isDark ? '#000' : '#7A8898',
-          shadowOffset: { width: 0, height: 10 },
-          shadowOpacity: isDark ? 0.45 : 0.15,
-          shadowRadius: 28,
-        },
-      } : {
-        ios: {
-          shadowColor: isDark ? '#000' : '#8A96A8',
-          shadowOffset: { width: 0, height: 8 },
-          shadowOpacity: isDark ? 0.6 : 0.22,
-          shadowRadius: 20,
-        },
-        android: { elevation: isDark ? 14 : 8 },
-        default: {
-          shadowColor: isDark ? '#000' : '#8A96A8',
-          shadowOffset: { width: 0, height: 8 },
-          shadowOpacity: isDark ? 0.6 : 0.22,
-          shadowRadius: 20,
-        },
-      }),
-      modal: Platform.select({
-        ios: {
-          shadowColor: '#000',
-          shadowOffset: { width: 0, height: 14 },
-          shadowOpacity: isDark ? 0.75 : 0.4,
-          shadowRadius: 32,
-        },
-        android: { elevation: 26 },
-        default: {
-          shadowColor: '#000',
-          shadowOffset: { width: 0, height: 14 },
-          shadowOpacity: isDark ? 0.75 : 0.4,
-          shadowRadius: 32,
-        },
-      }),
-      neumorphic: Platform.select(isGlass ? glassShadow : {
-        ios: {
-          shadowColor: isDark ? '#000' : '#A0AAB8',
-          shadowOffset: { width: 3, height: 5 },
-          shadowOpacity: isDark ? 0.5 : 0.25,
-          shadowRadius: 10,
-        },
-        android: { elevation: isDark ? 10 : 6 },
-        default: {
-          shadowColor: isDark ? '#000' : '#A0AAB8',
-          shadowOffset: { width: 3, height: 5 },
-          shadowOpacity: isDark ? 0.5 : 0.25,
-          shadowRadius: 10,
-        },
-      }),
-      neumorphicInset: Platform.select({
-        ios: {
-          shadowColor: isDark ? '#000' : '#A8B0BE',
-          shadowOffset: { width: 2, height: 2 },
-          shadowOpacity: isDark ? 0.35 : 0.12,
-          shadowRadius: 6,
-        },
-        android: { elevation: 2 },
-        default: {
-          shadowColor: isDark ? '#000' : '#A8B0BE',
-          shadowOffset: { width: 2, height: 2 },
-          shadowOpacity: isDark ? 0.35 : 0.12,
-          shadowRadius: 6,
-        },
-      }),
-    };
-  }, [isDark, isGlass]);
-
-  const toggleTheme = useCallback(() => {
-    setMode(prev => prev === 'light' ? 'dark' : 'light');
-  }, []);
-
-  const setThemeMode = useCallback((m: ThemeMode) => {
-    setMode(m);
-  }, []);
-
-  const toggleVisualStyle = useCallback(() => {
-    setVisualStyleState(prev => prev === 'neumorphic' ? 'glass' : 'neumorphic');
-  }, []);
-
-  const setVisualStyle = useCallback((s: VisualStyle) => {
-    setVisualStyleState(s);
-  }, []);
+  const toggleTheme = useCallback(() => setMode(p => p === 'light' ? 'dark' : 'light'), []);
+  const setThemeMode = useCallback((m: ThemeMode) => setMode(m), []);
+  const toggleVisualStyle = useCallback(() => setVisualStyleState(p => p === 'neumorphic' ? 'glass' : 'neumorphic'), []);
+  const setVisualStyle = useCallback((s: VisualStyle) => setVisualStyleState(s), []);
 
   const value = useMemo(() => ({
-    mode, colors, isDark, isGlass, isDarkGlass, isLightGlass, visualStyle, toggleTheme, setThemeMode, toggleVisualStyle, setVisualStyle, shadows,
-  }), [mode, colors, isDark, isGlass, isDarkGlass, isLightGlass, visualStyle, toggleTheme, setThemeMode, toggleVisualStyle, setVisualStyle, shadows]);
+    mode, colors, isDark, isGlass, isDarkGlass, isLightGlass, visualStyle,
+    toggleTheme, setThemeMode, toggleVisualStyle, setVisualStyle, shadows,
+  }), [mode, colors, isDark, isGlass, isDarkGlass, isLightGlass, visualStyle,
+    toggleTheme, setThemeMode, toggleVisualStyle, setVisualStyle, shadows]);
 
-  return (
-    <ThemeContext.Provider value={value}>
-      {children}
-    </ThemeContext.Provider>
-  );
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
 export function useTheme() {

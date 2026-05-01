@@ -14,7 +14,7 @@ import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { theme } from '../../constants/theme';
+import { theme, Radius } from '../../constants/theme';
 import { useApp } from '../../contexts/AppContext';
 import { useResponsive } from '../../hooks/useResponsive';
 import { Article } from '../../services/mockArticles';
@@ -76,7 +76,7 @@ export default function PostsScreen() {
 
   const filteredArticles = selectedCategory === 'Tous' ? articles : articles.filter(a => a.category === selectedCategory);
   const bottomPad = isGlass ? safeInsets.bottom + 120 : safeInsets.bottom + 16;
-  const chipR = isGlass ? 24 : 22;
+  const chipR = Radius.tile;
 
   const handleLike = useCallback((articleId: string) => {
     if (Platform.OS !== 'web') Haptics.selectionAsync();
@@ -98,10 +98,11 @@ export default function PostsScreen() {
             <Pressable key={cat} style={[
               styles.filterChip,
               {
-                backgroundColor: isDarkGlass ? 'rgba(255,255,255,0.06)' : isDark ? colors.surface : isGlass ? 'rgba(255,255,255,0.45)' : colors.surface,
+                backgroundColor: isDark ? colors.surface : '#DDE0E3',
                 borderRadius: chipR,
-                borderWidth: isGlass ? 1.5 : 0,
-                borderColor: isDarkGlass ? 'rgba(255,255,255,0.08)' : isGlass ? 'rgba(255,255,255,0.55)' : 'transparent',
+                borderWidth: 1,
+                borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(200,204,209,0.40)',
+                borderTopColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.85)',
               },
               selectedCategory === cat && styles.filterChipActive,
             ]} onPress={() => setSelectedCategory(cat)}>
@@ -141,10 +142,10 @@ const styles = StyleSheet.create({
   filterBar: { height: 48, marginBottom: 4 },
   filterScroll: { paddingHorizontal: 16, gap: 8, alignItems: 'center' },
   filterChip: { paddingHorizontal: 18, paddingVertical: 10, borderRadius: 22 },
-  filterChipActive: { backgroundColor: '#4CAF50', borderColor: '#4CAF50' },
+  filterChipActive: { backgroundColor: '#86C540', borderColor: '#86C540', borderTopColor: '#86C540' },
   filterChipText: { fontSize: 13, fontWeight: '600' },
   filterChipTextActive: { color: '#FFFFFF' },
-  articleCard: { borderRadius: 26, overflow: 'hidden' },
+  articleCard: { borderRadius: Radius.card, overflow: 'hidden' },
   articleCover: { width: '100%', height: 180 },
   articleContent: { padding: 16 },
   articleMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },

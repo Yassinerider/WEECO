@@ -1,7 +1,9 @@
 import React, { ReactNode } from 'react';
 import { View, Platform, ViewStyle } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import { useTheme } from '../../contexts/ThemeContext';
+import { Radius } from '../../constants/theme';
 
 interface NeuCardProps {
   children: ReactNode;
@@ -10,142 +12,59 @@ interface NeuCardProps {
 }
 
 /**
- * Adaptive card component:
- * - Dark Glass: Dark frosted semi-transparent with blur + subtle white borders
- * - Light Glass: Frosted semi-transparent white with strong blur + white top/left border
- * - Neumorphic: Solid card with dual shadow (dark bottom-right, white highlight top-left)
- * - Dark Neumorphic: Dark card with subtle border
+ * NeuCard v2 — gradient-based metallic surface.
+ * Uses LinearGradient matching spec §2.2.
+ * Glass mode adds BlurView on iOS, semi-transparent fallback elsewhere.
  */
 export function NeuCard({ children, style, elevated = false }: NeuCardProps) {
   const { isDark, isGlass, isDarkGlass, colors } = useTheme();
+  const r = Radius.card; // 28
 
-  // ─── DARK GLASS MODE ───
-  if (isDarkGlass) {
-    const darkGlassShadow = Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: elevated ? 20 : 10 },
-        shadowOpacity: elevated ? 0.40 : 0.30,
-        shadowRadius: elevated ? 40 : 24,
-      },
-      android: { elevation: elevated ? 10 : 6 },
-      default: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: elevated ? 20 : 10 },
-        shadowOpacity: elevated ? 0.40 : 0.30,
-        shadowRadius: elevated ? 40 : 24,
-      },
-    });
-
-    const glassRadius = 35;
-    const useBlur = Platform.OS === 'ios';
-
-    if (useBlur) {
-      return (
-        <View
-          style={[
-            { borderRadius: glassRadius, overflow: 'hidden' },
-            darkGlassShadow,
-            style,
-          ]}
-        >
-          <BlurView
-            intensity={elevated ? 50 : 35}
-            tint="dark"
-            style={[
-              {
-                borderRadius: glassRadius,
-                overflow: 'hidden',
-                borderTopWidth: 1,
-                borderLeftWidth: 1,
-                borderRightWidth: 0.5,
-                borderBottomWidth: 0.5,
-                borderTopColor: 'rgba(255,255,255,0.10)',
-                borderLeftColor: 'rgba(255,255,255,0.07)',
-                borderRightColor: 'rgba(255,255,255,0.03)',
-                borderBottomColor: 'rgba(255,255,255,0.02)',
-              },
-            ]}
-          >
-            <View>{children}</View>
-          </BlurView>
-        </View>
-      );
-    }
-
-    // Android/Web fallback
-    return (
-      <View
-        style={[
-          {
-            borderRadius: glassRadius,
-            overflow: 'hidden',
-            backgroundColor: elevated ? 'rgba(38,38,38,0.72)' : 'rgba(30,30,30,0.65)',
-            borderTopWidth: 1,
-            borderLeftWidth: 1,
-            borderRightWidth: 0.5,
-            borderBottomWidth: 0.5,
-            borderTopColor: 'rgba(255,255,255,0.10)',
-            borderLeftColor: 'rgba(255,255,255,0.07)',
-            borderRightColor: 'rgba(255,255,255,0.03)',
-            borderBottomColor: 'rgba(255,255,255,0.02)',
-          },
-          darkGlassShadow,
-          style,
-        ]}
-      >
-        {children}
-      </View>
-    );
-  }
-
-  // ─── LIGHT GLASS MODE ───
+  // ── GLASS MODE (light or dark) ──
   if (isGlass) {
-    const glassShadow = Platform.select({
+    const tint = isDark ? 'dark' : 'light';
+    const intensity = elevated ? (isDark ? 50 : 70) : (isDark ? 35 : 55);
+    const bgFallback = isDarkGlass
+      ? (elevated ? 'rgba(58,60,64,0.72)' : 'rgba(44,46,49,0.65)')
+      : (elevated ? 'rgba(236,237,239,0.68)' : 'rgba(228,230,233,0.58)');
+    const borderTop = isDarkGlass ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.85)';
+    const borderSide = isDarkGlass ? 'rgba(255,255,255,0.05)' : 'rgba(200,204,209,0.30)';
+    const borderBottom = isDarkGlass ? 'rgba(255,255,255,0.02)' : 'rgba(180,184,190,0.25)';
+
+    const shadow = Platform.select({
       ios: {
-        shadowColor: '#6B7C8E',
-        shadowOffset: { width: 0, height: elevated ? 25 : 14 },
-        shadowOpacity: elevated ? 0.10 : 0.07,
-        shadowRadius: elevated ? 50 : 32,
+        shadowColor: isDark ? '#000' : '#5F6976',
+        shadowOffset: { width: 0, height: elevated ? 16 : 10 },
+        shadowOpacity: isDark ? (elevated ? 0.55 : 0.40) : (elevated ? 0.25 : 0.18),
+        shadowRadius: elevated ? 28 : 18,
       },
-      android: { elevation: elevated ? 8 : 4 },
+      android: { elevation: elevated ? 12 : 6 },
       default: {
-        shadowColor: '#6B7C8E',
-        shadowOffset: { width: 0, height: elevated ? 25 : 14 },
-        shadowOpacity: elevated ? 0.10 : 0.07,
-        shadowRadius: elevated ? 50 : 32,
+        shadowColor: isDark ? '#000' : '#5F6976',
+        shadowOffset: { width: 0, height: elevated ? 16 : 10 },
+        shadowOpacity: isDark ? (elevated ? 0.55 : 0.40) : (elevated ? 0.25 : 0.18),
+        shadowRadius: elevated ? 28 : 18,
       },
     });
 
-    const glassRadius = 35;
-    const useBlur = Platform.OS === 'ios';
-
-    if (useBlur) {
+    if (Platform.OS === 'ios') {
       return (
-        <View
-          style={[
-            { borderRadius: glassRadius, overflow: 'hidden' },
-            glassShadow,
-            style,
-          ]}
-        >
+        <View style={[{ borderRadius: r, overflow: 'hidden' }, shadow, style]}>
           <BlurView
-            intensity={elevated ? 70 : 55}
-            tint="light"
-            style={[
-              {
-                borderRadius: glassRadius,
-                overflow: 'hidden',
-                borderTopWidth: 1.5,
-                borderLeftWidth: 1.5,
-                borderRightWidth: 0.5,
-                borderBottomWidth: 0.5,
-                borderTopColor: 'rgba(255,255,255,0.60)',
-                borderLeftColor: 'rgba(255,255,255,0.50)',
-                borderRightColor: 'rgba(200,210,225,0.18)',
-                borderBottomColor: 'rgba(195,208,225,0.22)',
-              },
-            ]}
+            intensity={intensity}
+            tint={tint}
+            style={{
+              borderRadius: r,
+              overflow: 'hidden',
+              borderTopWidth: 1,
+              borderTopColor: borderTop,
+              borderLeftWidth: 0.5,
+              borderLeftColor: borderSide,
+              borderRightWidth: 0.5,
+              borderRightColor: borderSide,
+              borderBottomWidth: 0.5,
+              borderBottomColor: borderBottom,
+            }}
           >
             <View>{children}</View>
           </BlurView>
@@ -153,24 +72,23 @@ export function NeuCard({ children, style, elevated = false }: NeuCardProps) {
       );
     }
 
-    // Android/Web fallback
     return (
       <View
         style={[
           {
-            borderRadius: glassRadius,
+            borderRadius: r,
             overflow: 'hidden',
-            backgroundColor: elevated ? 'rgba(255,255,255,0.50)' : 'rgba(255,255,255,0.40)',
-            borderTopWidth: 1.5,
-            borderLeftWidth: 1.5,
+            backgroundColor: bgFallback,
+            borderTopWidth: 1,
+            borderTopColor: borderTop,
+            borderLeftWidth: 0.5,
+            borderLeftColor: borderSide,
             borderRightWidth: 0.5,
+            borderRightColor: borderSide,
             borderBottomWidth: 0.5,
-            borderTopColor: 'rgba(255,255,255,0.60)',
-            borderLeftColor: 'rgba(255,255,255,0.50)',
-            borderRightColor: 'rgba(200,210,225,0.20)',
-            borderBottomColor: 'rgba(195,208,225,0.25)',
+            borderBottomColor: borderBottom,
           },
-          glassShadow,
+          shadow,
           style,
         ]}
       >
@@ -179,43 +97,48 @@ export function NeuCard({ children, style, elevated = false }: NeuCardProps) {
     );
   }
 
-  // ─── NEUMORPHIC / DARK MODE ───
-  const darkShadow = Platform.select({
+  // ── NEUMORPHIC MODE — gradient card per spec §2.2 ──
+  const gradientColors: [string, string, string] = isDark
+    ? ['#3A3C40', '#2C2E31', '#161719']
+    : ['#E4E6E9', '#D0D3D7', '#B8BCC1'];
+
+  const shadow = Platform.select({
     ios: {
-      shadowColor: isDark ? '#000000' : '#9CA8B8',
-      shadowOffset: { width: elevated ? 4 : 2, height: elevated ? 6 : 4 },
-      shadowOpacity: isDark ? 0.5 : elevated ? 0.22 : 0.16,
-      shadowRadius: elevated ? 18 : 12,
+      shadowColor: isDark ? '#000' : '#5F6976',
+      shadowOffset: { width: 0, height: elevated ? 16 : 12 },
+      shadowOpacity: isDark ? 0.55 : 0.25,
+      shadowRadius: elevated ? 28 : 22,
     },
-    android: { elevation: isDark ? (elevated ? 12 : 7) : (elevated ? 7 : 4) },
+    android: { elevation: isDark ? (elevated ? 14 : 8) : (elevated ? 8 : 5) },
     default: {
-      shadowColor: isDark ? '#000000' : '#9CA8B8',
-      shadowOffset: { width: elevated ? 4 : 2, height: elevated ? 6 : 4 },
-      shadowOpacity: isDark ? 0.5 : elevated ? 0.22 : 0.16,
-      shadowRadius: elevated ? 18 : 12,
+      shadowColor: isDark ? '#000' : '#5F6976',
+      shadowOffset: { width: 0, height: elevated ? 16 : 12 },
+      shadowOpacity: isDark ? 0.55 : 0.25,
+      shadowRadius: elevated ? 28 : 22,
     },
   });
 
   return (
-    <View
-      style={[
-        {
-          borderRadius: 24,
-          backgroundColor: isDark ? colors.surface : (elevated ? '#F2F5FA' : '#EDF1F7'),
-          borderTopColor: isDark ? colors.border : 'rgba(255,255,255,0.7)',
-          borderLeftColor: isDark ? colors.border : 'rgba(255,255,255,0.6)',
-          borderRightColor: isDark ? colors.border : 'rgba(195,205,218,0.25)',
-          borderBottomColor: isDark ? colors.border : 'rgba(190,200,215,0.3)',
-          borderTopWidth: isDark ? 1 : 1.5,
-          borderLeftWidth: isDark ? 1 : 1.5,
-          borderRightWidth: isDark ? 1 : 0.5,
-          borderBottomWidth: isDark ? 1 : 0.5,
-        },
-        darkShadow,
-        style,
-      ]}
-    >
-      {children}
+    <View style={[{ borderRadius: r, overflow: 'hidden' }, shadow, style]}>
+      <LinearGradient
+        colors={gradientColors}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0, y: 1 }}
+        style={{
+          borderRadius: r,
+          borderTopWidth: 1,
+          borderTopColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.85)',
+          borderLeftWidth: 0.5,
+          borderLeftColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.65)',
+          borderRightWidth: 0.5,
+          borderRightColor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(180,184,190,0.25)',
+          borderBottomWidth: 0.5,
+          borderBottomColor: isDark ? 'rgba(255,255,255,0.01)' : 'rgba(170,174,180,0.30)',
+          overflow: 'hidden',
+        }}
+      >
+        {children}
+      </LinearGradient>
     </View>
   );
 }

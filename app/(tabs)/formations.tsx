@@ -23,7 +23,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import * as Haptics from 'expo-haptics';
-import { theme } from '../../constants/theme';
+import { theme, Radius } from '../../constants/theme';
 import { useApp } from '../../contexts/AppContext';
 import { useResponsive } from '../../hooks/useResponsive';
 import { Avatar } from '../../components/ui/Avatar';
@@ -106,7 +106,7 @@ function TrainerSwipeCard({
     opacity: interpolate(translateX.value, [-SWIPE_THRESHOLD, 0], [1, 0], Extrapolation.CLAMP),
   }));
 
-  const tcR = isGlass ? 26 : 16;
+  const tcR = Radius.card;
 
   return (
     <GestureDetector gesture={composed}>
@@ -197,7 +197,7 @@ function TrainerStack({
     setRemaining(prev => prev.filter(t => t.id !== trainerId));
   }, []);
 
-  const btnR = isGlass ? 28 : 24;
+  const btnR = Radius.card;
 
   if (visible.length === 0) {
     return (
@@ -280,8 +280,8 @@ function FormationDetailCard({
 }) {
   const insets = useSafeAreaInsets();
   const bottomPad = isGlass ? insets.bottom + 120 : insets.bottom + 80;
-  const sR = isGlass ? 30 : 16;
-  const backR = isGlass ? 22 : 20;
+  const sR = Radius.card;
+  const backR = Radius.tile;
 
   return (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: bottomPad }} showsVerticalScrollIndicator={false}>
@@ -373,9 +373,9 @@ export default function FormationsScreen() {
   const handleMatch = useCallback((trainer: Trainer) => { swipeRight(trainer); }, [swipeRight]);
 
   const bottomPad = isGlass ? insets.bottom + 120 : insets.bottom + 16;
-  const cardR = isGlass ? 30 : 16;
-  const chipR = isGlass ? 22 : 20;
-  const headerR = isGlass ? 32 : 28;
+  const cardR = Radius.card;
+  const chipR = Radius.tile;
+  const headerR = Radius.card;
 
   // If a formation is selected, show detail view
   if (selectedFormation) {

@@ -24,7 +24,7 @@ import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
-import { theme } from '../../constants/theme';
+import { theme, Radius } from '../../constants/theme';
 import { config } from '../../constants/config';
 import { useApp } from '../../contexts/AppContext';
 import { Trainer, TIER_CONFIG } from '../../services/mockData';
@@ -109,7 +109,7 @@ function SwipeCard({
       ? { uri: trainer.photoUrl }
       : null;
 
-  const swipeCardR = isGlass ? 30 : 24;
+  const swipeCardR = Radius.card;
 
   return (
     <GestureDetector gesture={composed}>
@@ -223,7 +223,7 @@ export default function DiscoverScreen() {
     router.push(`/trainer/${trainerId}`);
   }, [router]);
 
-  const chipR = isGlass ? 24 : 22;
+  const chipR = Radius.tile;
   // Bottom spacing for floating tab bar
   const actionsPaddingBottom = isGlass ? insets.bottom + 80 : (insets.bottom > 0 ? 4 : 12);
 
@@ -240,14 +240,14 @@ export default function DiscoverScreen() {
                 style={[
                   styles.filterChip,
                   {
-                    backgroundColor: isDarkGlass ? 'rgba(255,255,255,0.06)' : isDark ? colors.surface : isGlass ? 'rgba(255,255,255,0.45)' : colors.surface,
-                    borderColor: isDarkGlass ? 'rgba(255,255,255,0.08)' : isDark ? colors.border : isGlass ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.5)',
-                    borderWidth: 1.5,
-                    borderTopColor: isDarkGlass ? 'rgba(255,255,255,0.10)' : isDark ? colors.border : isGlass ? 'rgba(255,255,255,0.60)' : 'rgba(255,255,255,0.6)',
-                    borderLeftColor: isDarkGlass ? 'rgba(255,255,255,0.08)' : isDark ? colors.border : isGlass ? 'rgba(255,255,255,0.50)' : 'rgba(255,255,255,0.5)',
+                    backgroundColor: isDark ? colors.surface : '#DDE0E3',
+                    borderColor: isDark ? colors.border : 'rgba(200,204,209,0.40)',
+                    borderWidth: 1,
+                    borderTopColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.85)',
+                    borderLeftColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.65)',
                     borderRadius: chipR,
                   },
-                  selectedCategory === cat && { backgroundColor: '#4CAF50', borderColor: '#4CAF50', borderTopColor: '#4CAF50', borderLeftColor: '#4CAF50' },
+                  selectedCategory === cat && { backgroundColor: '#86C540', borderColor: '#86C540', borderTopColor: '#86C540', borderLeftColor: '#86C540' },
                 ]}
                 onPress={() => setSelectedCategory(cat)}
               >
@@ -340,8 +340,8 @@ const cardStyles = StyleSheet.create({
   swipeOverlay: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', zIndex: 10 },
   likeOverlay: { backgroundColor: 'rgba(46, 157, 62, 0.15)' },
   passOverlay: { backgroundColor: 'rgba(239, 68, 68, 0.15)' },
-  likeStamp: { borderWidth: 4, borderColor: '#4CB050', borderRadius: 12, paddingHorizontal: 24, paddingVertical: 10, transform: [{ rotate: '-20deg' }] },
-  likeStampText: { fontSize: 36, fontWeight: '800', color: '#4CB050', letterSpacing: 3 },
+  likeStamp: { borderWidth: 4, borderColor: '#86C540', borderRadius: 12, paddingHorizontal: 24, paddingVertical: 10, transform: [{ rotate: '-20deg' }] },
+  likeStampText: { fontSize: 36, fontWeight: '800', color: '#86C540', letterSpacing: 3 },
   passStamp: { borderWidth: 4, borderColor: theme.error, borderRadius: 12, paddingHorizontal: 24, paddingVertical: 10, transform: [{ rotate: '20deg' }] },
   passStampText: { fontSize: 36, fontWeight: '800', color: theme.error, letterSpacing: 3 },
   cardTopTags: { position: 'absolute', top: 14, left: 14, right: 14, flexDirection: 'row', flexWrap: 'wrap', gap: 6, zIndex: 5 },
@@ -365,7 +365,7 @@ const cardStyles = StyleSheet.create({
   trainerBio: { fontSize: 13, lineHeight: 18, color: 'rgba(255,255,255,0.7)', marginBottom: 10 },
   cardFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   priceContainer: { flexDirection: 'row', alignItems: 'baseline' },
-  priceValue: { fontSize: 20, fontWeight: '800', color: '#4CB050', textShadowColor: 'rgba(0,0,0,0.4)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },
+  priceValue: { fontSize: 20, fontWeight: '800', color: '#86C540', textShadowColor: 'rgba(0,0,0,0.4)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },
   priceUnit: { fontSize: 13, fontWeight: '500', color: 'rgba(255,255,255,0.7)' },
   availabilityBadge: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, gap: 5 },
   availabilityDot: { width: 7, height: 7, borderRadius: 3.5 },

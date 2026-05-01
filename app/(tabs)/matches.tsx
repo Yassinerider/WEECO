@@ -11,7 +11,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { theme } from '../../constants/theme';
+import { theme, Radius } from '../../constants/theme';
 import { useApp } from '../../contexts/AppContext';
 import { useResponsive } from '../../hooks/useResponsive';
 import { Avatar } from '../../components/ui/Avatar';
@@ -35,8 +35,7 @@ export default function MatchesScreen() {
   };
 
   const bottomPad = isGlass ? insets.bottom + 120 : insets.bottom + 16;
-  const cardR = isGlass ? 30 : 26;
-  const dotBorderColor = isDarkGlass ? '#1e1e1e' : isDark ? colors.surface : isGlass ? 'rgba(230,236,244,0.9)' : '#E2E8F0';
+  const dotBorderColor = isDark ? colors.surface : '#DDE0E3';
 
   return (
     <GradientBackground>
@@ -65,14 +64,14 @@ export default function MatchesScreen() {
 
         <View style={[s.divider, {
           marginHorizontal: responsive.horizontalPadding,
-          backgroundColor: isDarkGlass ? 'rgba(255,255,255,0.06)' : isDark ? colors.borderLight : isGlass ? 'rgba(180,190,204,0.15)' : 'rgba(180,190,204,0.25)',
+          backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(180,184,190,0.20)',
         }]} />
 
         <Text style={[s.sectionLabel2, { paddingHorizontal: responsive.horizontalPadding, color: colors.textTertiary }]}>{t('matches.conversations')}</Text>
         <ScrollView style={s.chatList} contentContainerStyle={{ paddingBottom: bottomPad, paddingHorizontal: responsive.horizontalPadding }} showsVerticalScrollIndicator={false}>
           {matches.map((match) => (
             <Pressable key={match.id} onPress={() => handleOpenChat(match.id)}>
-              <NeuCard style={[s.chatCard, { borderRadius: cardR }]}>
+              <NeuCard style={s.chatCard}>
                 <Avatar initial={match.trainerInitial} color={match.trainerAvatarColor} size={54} fontSize={20} name={match.trainerName} photoUrl={match.trainerPhotoUrl} localAvatar={match.trainerLocalAvatar} />
                 <View style={s.chatInfo}>
                   <View style={s.chatInfoTop}>
@@ -119,15 +118,15 @@ const s = StyleSheet.create({
   chatCard: {
     flexDirection: 'row', alignItems: 'center',
     paddingVertical: 16, paddingHorizontal: 16, gap: 14,
-    marginBottom: 14,
+    marginBottom: 14, borderRadius: Radius.card,
   },
   chatInfo: { flex: 1 },
   chatInfoTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   chatName: { fontSize: 17, fontWeight: '700' },
   chatTime: { fontSize: 12 },
-  chatSpecialty: { fontSize: 12, color: '#4CAF50', fontWeight: '600', marginTop: 2 },
+  chatSpecialty: { fontSize: 12, color: '#86C540', fontWeight: '600', marginTop: 2 },
   chatLastMessage: { fontSize: 14, marginTop: 4 },
-  unreadBadge: { width: 24, height: 24, borderRadius: 12, backgroundColor: '#4CAF50', alignItems: 'center', justifyContent: 'center', marginLeft: 8 },
+  unreadBadge: { width: 24, height: 24, borderRadius: 12, backgroundColor: '#86C540', alignItems: 'center', justifyContent: 'center', marginLeft: 8 },
   unreadText: { fontSize: 11, fontWeight: '700', color: '#FFFFFF' },
   emptyState: { alignItems: 'center', justifyContent: 'center', paddingTop: 80, gap: 12 },
   emptyTitle: { fontSize: 20, fontWeight: '700' },

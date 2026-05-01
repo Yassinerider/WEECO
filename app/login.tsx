@@ -15,7 +15,7 @@ import { Image } from 'expo-image';
 import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth, useAlert } from '@/template';
-import { theme } from '../constants/theme';
+import { theme, Colors } from '../constants/theme';
 import { useResponsive } from '../hooks/useResponsive';
 import { updateUserProfile, UserRole } from '../services/profileService';
 import { GlossyButton } from '../components/ui/GlossyButton';
@@ -25,18 +25,18 @@ type RegisterStep = 'credentials' | 'otp' | 'role';
 type ForgotStep = 'email' | 'otp' | 'newPassword';
 
 const dark = {
-  bg: '#161918',
-  bgAlt: '#1E2120',
-  bgCard: '#2A2D2B',
-  surface: '#2A2D2B',
-  surfaceLight: '#353837',
-  border: '#3E4240',
-  borderLight: '#4A4D4B',
-  text: '#FFFFFF',
-  textSecondary: '#A0A8A3',
-  textTertiary: '#6B746D',
-  green: '#4CB050',
-  greenDark: '#2E9D3E',
+  bg: Colors.charcoal400,
+  bgAlt: Colors.charcoal300,
+  bgCard: Colors.charcoal100,
+  surface: Colors.charcoal100,
+  surfaceLight: Colors.charcoal50,
+  border: Colors.charcoal50,
+  borderLight: '#4A4D4F',
+  text: '#E7E9EB',
+  textSecondary: '#9A9FA5',
+  textTertiary: Colors.silver600,
+  green: '#86C540',
+  greenDark: '#5FA01F',
 };
 
 export default function LoginScreen() {

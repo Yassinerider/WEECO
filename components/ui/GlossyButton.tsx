@@ -35,7 +35,6 @@ export const GlossyButton: React.FC<GlossyButtonProps> = ({
     medium: { paddingVertical: 14, paddingHorizontal: 28, fontSize: 16 },
     large: { paddingVertical: 18, paddingHorizontal: 36, fontSize: 18 },
   };
-
   const iconSizes = {
     small: { width: 50, height: 44 },
     medium: { width: 60, height: 52 },
@@ -45,26 +44,18 @@ export const GlossyButton: React.FC<GlossyButtonProps> = ({
   const currentSize = sizeStyles[size];
   const currentIconSize = iconSizes[size];
 
-  const primaryColors: [string, string, ...string[]] = ['#a3d54a', '#86c540', '#6cb02a', '#5fa01f'];
+  // Spec §3.1 — updated lime gradient
+  const primaryColors: [string, string, string] = ['#B1DD5C', '#86C540', '#5FA01F'];
   const primaryShadow = Platform.select({
-    ios: {
-      shadowColor: '#3a6b14',
-      shadowOffset: { width: 0, height: 10 },
-      shadowOpacity: 0.55,
-      shadowRadius: 20,
-    },
+    ios: { shadowColor: '#5FA01F', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.55, shadowRadius: 14 },
     android: { elevation: 8 },
     default: {},
   });
 
-  const secondaryColors: [string, string, ...string[]] = ['#fcfcfd', '#e0e2e5', '#c8ccd1', '#b6babf'];
+  // Spec §3.2 — silver gradient
+  const secondaryColors: [string, string, string] = ['#FCFCFD', '#E0E2E5', '#B6BABF'];
   const secondaryShadow = Platform.select({
-    ios: {
-      shadowColor: '#505a64',
-      shadowOffset: { width: 0, height: 10 },
-      shadowOpacity: 0.40,
-      shadowRadius: 20,
-    },
+    ios: { shadowColor: '#5A6470', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.40, shadowRadius: 14 },
     android: { elevation: 6 },
     default: {},
   });
@@ -96,7 +87,7 @@ export const GlossyButton: React.FC<GlossyButtonProps> = ({
         style={StyleSheet.absoluteFill}
       />
 
-      {/* Top highlight */}
+      {/* Top highlight gloss */}
       <View
         style={[StyleSheet.absoluteFill, { height: '55%', overflow: 'hidden', borderRadius: 999 }]}
         pointerEvents="none"
@@ -104,7 +95,7 @@ export const GlossyButton: React.FC<GlossyButtonProps> = ({
         <LinearGradient
           colors={
             variant === 'primary'
-              ? ['rgba(255,255,255,0.75)', 'rgba(255,255,255,0.30)', 'rgba(255,255,255,0.05)', 'transparent']
+              ? ['rgba(255,255,255,0.70)', 'rgba(255,255,255,0.28)', 'rgba(255,255,255,0.05)', 'transparent']
               : ['rgba(255,255,255,0.95)', 'rgba(255,255,255,0.40)', 'rgba(255,255,255,0.10)', 'transparent']
           }
           start={{ x: 0.5, y: 0 }}
@@ -119,8 +110,8 @@ export const GlossyButton: React.FC<GlossyButtonProps> = ({
           StyleSheet.absoluteFill,
           {
             backgroundColor: variant === 'primary'
-              ? 'rgba(58,107,20,0.40)'
-              : 'rgba(110,115,122,0.30)',
+              ? 'rgba(58,107,20,0.35)'
+              : 'rgba(110,115,122,0.25)',
             opacity: 0.4,
             top: '60%' as any,
           },
@@ -167,19 +158,17 @@ const styles = StyleSheet.create({
     gap: 8,
     zIndex: 1,
   },
-  icon: {
-    zIndex: 1,
-  },
+  icon: { zIndex: 1 },
   text: {
     fontWeight: '700',
     color: '#FFFFFF',
-    textShadowColor: 'rgba(0,0,0,0.28)',
+    textShadowColor: 'rgba(0,0,0,0.25)',
     textShadowOffset: { width: 0, height: -1 },
     textShadowRadius: 0,
     zIndex: 1,
   },
   textSecondary: {
-    color: '#2a2c2f',
+    color: '#2A2C2F',
     textShadowColor: 'rgba(255,255,255,0.7)',
     textShadowOffset: { width: 0, height: 1 },
   },
@@ -188,6 +177,6 @@ const styles = StyleSheet.create({
     opacity: 0.95,
   },
   disabled: {
-    opacity: 0.5,
+    opacity: 0.35,
   },
 });
