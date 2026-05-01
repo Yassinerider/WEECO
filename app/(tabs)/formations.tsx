@@ -41,9 +41,9 @@ const SWIPE_THRESHOLD = 100;
 
 // ---- MINI SWIPE CARD for trainers within a formation ----
 function TrainerSwipeCard({
-  trainer, isTop, index, onSwipeLeft, onSwipeRight, onTap, cardWidth, colors, isDark,
+  trainer, isTop, index, onSwipeLeft, onSwipeRight, onTap, cardWidth, colors, isDark, isGlass,
 }: {
-  trainer: Trainer; isTop: boolean; index: number; onSwipeLeft: () => void; onSwipeRight: () => void; onTap: () => void; cardWidth: number; colors: any; isDark: boolean;
+  trainer: Trainer; isTop: boolean; index: number; onSwipeLeft: () => void; onSwipeRight: () => void; onTap: () => void; cardWidth: number; colors: any; isDark: boolean; isGlass: boolean;
 }) {
   const translateX = useSharedValue(0);
   const cardScale = useSharedValue(isTop ? 1 : 0.94 - index * 0.03);
@@ -106,21 +106,26 @@ function TrainerSwipeCard({
     opacity: interpolate(translateX.value, [-SWIPE_THRESHOLD, 0], [1, 0], Extrapolation.CLAMP),
   }));
 
+  const tcR = Radius.card;
+
   return (
     <GestureDetector gesture={composed}>
       <Animated.View style={[
         {
           position: 'absolute',
-          borderRadius: Radius.card,
+          borderRadius: tcR,
           overflow: 'hidden',
-          backgroundColor: colors.surface,
-          borderWidth: 1,
-          borderColor: colors.border,
-          borderTopColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.85)',
+          backgroundColor: isDark ? colors.surface : isGlass ? 'rgba(255,255,255,0.50)' : colors.surface,
+          borderWidth: isGlass ? 1.5 : 1,
+          borderColor: isDark ? colors.border : isGlass ? 'rgba(255,255,255,0.55)' : colors.border,
+          ...(isGlass ? {
+            borderTopColor: 'rgba(255,255,255,0.60)',
+            borderLeftColor: 'rgba(255,255,255,0.50)',
+          } : {}),
           ...Platform.select({
-            ios: { shadowColor: isDark ? '#000' : '#6B7580', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.12, shadowRadius: 16 },
+            ios: { shadowColor: isGlass ? '#6B7C8E' : '#1A3320', shadowOffset: { width: 0, height: 4 }, shadowOpacity: isGlass ? 0.10 : 0.12, shadowRadius: isGlass ? 20 : 16 },
             android: { elevation: 6 },
-            default: { shadowColor: isDark ? '#000' : '#6B7580', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.12, shadowRadius: 16 },
+            default: { shadowColor: isGlass ? '#6B7C8E' : '#1A3320', shadowOffset: { width: 0, height: 4 }, shadowOpacity: isGlass ? 0.10 : 0.12, shadowRadius: isGlass ? 20 : 16 },
           }),
           width: cardWidth,
           zIndex: 100 - index,
@@ -172,9 +177,9 @@ function TrainerSwipeCard({
 
 // ---- TRAINER STACK within a formation detail ----
 function TrainerStack({
-  formationTrainers, cardWidth, onMatch, colors, isDark,
+  formationTrainers, cardWidth, onMatch, colors, isDark, isGlass,
 }: {
-  formationTrainers: Trainer[]; cardWidth: number; onMatch: (trainer: Trainer) => void; colors: any; isDark: boolean;
+  formationTrainers: Trainer[]; cardWidth: number; onMatch: (trainer: Trainer) => void; colors: any; isDark: boolean; isGlass: boolean;
 }) {
   const router = useRouter();
   const [remaining, setRemaining] = useState<Trainer[]>(formationTrainers);
@@ -202,7 +207,7 @@ function TrainerStack({
         <Pressable
           style={{
             flexDirection: 'row', alignItems: 'center', gap: 6,
-            paddingHorizontal: 16, paddingVertical: 8, borderRadius: Radius.tile,
+            paddingHorizontal: 16, paddingVertical: 8, borderRadius: isGlass ? 16 : 10,
             borderWidth: 1.5, borderColor: theme.primaryLime, marginTop: 4,
           }}
           onPress={() => setRemaining(formationTrainers)}
@@ -225,7 +230,7 @@ function TrainerStack({
             key={trainer.id} trainer={trainer} isTop={idx === 0} index={idx}
             onSwipeLeft={() => handleSwipeLeft(trainer.id)} onSwipeRight={() => handleSwipeRight(trainer)}
             onTap={() => router.push(`/trainer/${trainer.id}`)} cardWidth={cardWidth}
-            colors={colors} isDark={isDark}
+            colors={colors} isDark={isDark} isGlass={isGlass}
           />
         )).reverse()}
       </View>
@@ -233,12 +238,11 @@ function TrainerStack({
         <Pressable
           style={{
             width: 48, height: 48, borderRadius: btnR,
-            backgroundColor: colors.surface,
+            backgroundColor: isDark ? colors.surface : isGlass ? 'rgba(255,255,255,0.50)' : colors.surface,
             alignItems: 'center', justifyContent: 'center',
-            borderWidth: 1.5, borderColor: colors.border,
-            borderTopColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.85)',
+            borderWidth: 1.5, borderColor: isDark ? colors.border : isGlass ? 'rgba(255,255,255,0.55)' : colors.border,
             ...Platform.select({
-              ios: { shadowColor: isDark ? '#000' : '#6B7580', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 8 },
+              ios: { shadowColor: isGlass ? '#6B7C8E' : '#1A3320', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 8 },
               android: { elevation: 3 },
               default: {},
             }),
@@ -250,12 +254,11 @@ function TrainerStack({
         <Pressable
           style={{
             width: 48, height: 48, borderRadius: btnR,
-            backgroundColor: colors.surface,
+            backgroundColor: isDark ? colors.surface : isGlass ? 'rgba(255,255,255,0.50)' : colors.surface,
             alignItems: 'center', justifyContent: 'center',
-            borderWidth: 1.5, borderColor: theme.heartRed + '30',
-            borderTopColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.85)',
+            borderWidth: 1.5, borderColor: isDark ? colors.border : isGlass ? theme.heartRed + '30' : theme.heartRed + '30',
             ...Platform.select({
-              ios: { shadowColor: isDark ? '#000' : '#6B7580', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 8 },
+              ios: { shadowColor: isGlass ? '#6B7C8E' : '#1A3320', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 8 },
               android: { elevation: 3 },
               default: {},
             }),
@@ -271,23 +274,25 @@ function TrainerStack({
 
 // ---- FORMATION DETAIL CARD ----
 function FormationDetailCard({
-  formation, onBack, cardWidth, onMatch, colors, isDark,
+  formation, onBack, cardWidth, onMatch, colors, isDark, isGlass,
 }: {
-  formation: Formation; onBack: () => void; cardWidth: number; onMatch: (trainer: Trainer) => void; colors: any; isDark: boolean;
+  formation: Formation; onBack: () => void; cardWidth: number; onMatch: (trainer: Trainer) => void; colors: any; isDark: boolean; isGlass: boolean;
 }) {
   const insets = useSafeAreaInsets();
-  const bottomPad = insets.bottom + 80;
+  const bottomPad = isGlass ? insets.bottom + 120 : insets.bottom + 80;
+  const sR = Radius.card;
+  const backR = Radius.tile;
 
   return (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: bottomPad }} showsVerticalScrollIndicator={false}>
       {/* Header */}
-      <NeuCard style={{ alignItems: 'center', paddingTop: 12, paddingBottom: 20, paddingHorizontal: 16, marginHorizontal: 16, marginTop: 8, borderRadius: Radius.card }} elevated>
+      <NeuCard style={{ alignItems: 'center', paddingTop: 12, paddingBottom: 20, paddingHorizontal: 16, marginHorizontal: 16, marginTop: 8, borderRadius: sR }} elevated>
         <Pressable
           style={{
-            alignSelf: 'flex-start', width: 40, height: 40, borderRadius: Radius.tile,
-            backgroundColor: colors.surface,
+            alignSelf: 'flex-start', width: 40, height: 40, borderRadius: backR,
+            backgroundColor: isDark ? colors.surface : isGlass ? 'rgba(255,255,255,0.50)' : colors.surface,
             alignItems: 'center', justifyContent: 'center',
-            borderWidth: 1, borderColor: colors.border,
+            borderWidth: 1, borderColor: isDark ? colors.border : isGlass ? 'rgba(255,255,255,0.50)' : colors.border,
             marginBottom: 8,
           }}
           onPress={onBack}
@@ -322,7 +327,7 @@ function FormationDetailCard({
       </View>
 
       {/* Objectives */}
-      <NeuCard style={{ marginHorizontal: 16, marginTop: 16, borderRadius: Radius.card, padding: 18 }}>
+      <NeuCard style={{ marginHorizontal: 16, marginTop: 16, borderRadius: isGlass ? 26 : 20, padding: 18 }}>
         <Text style={{ fontSize: 17, fontWeight: '700', color: colors.textPrimary, marginBottom: 10 }}>Objectifs</Text>
         {formation.objectives.map((obj, i) => (
           <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 }}>
@@ -337,7 +342,7 @@ function FormationDetailCard({
         <Text style={{ fontSize: 17, fontWeight: '700', color: colors.textPrimary, marginBottom: 10 }}>Formateurs disponibles</Text>
         <TrainerStack
           formationTrainers={formation.trainers} cardWidth={cardWidth} onMatch={onMatch}
-          colors={colors} isDark={isDark}
+          colors={colors} isDark={isDark} isGlass={isGlass}
         />
       </View>
     </ScrollView>
@@ -350,7 +355,7 @@ export default function FormationsScreen() {
   const router = useRouter();
   const responsive = useResponsive();
   const { swipeRight, showMatch, lastMatchedTrainer, dismissMatch } = useApp();
-  const { colors, isDark } = useTheme();
+  const { colors, isDark, isGlass, isDarkGlass } = useTheme();
   const { t } = useLanguage();
   const [viewMode, setViewMode] = useState<ViewMode>('all');
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -367,7 +372,10 @@ export default function FormationsScreen() {
 
   const handleMatch = useCallback((trainer: Trainer) => { swipeRight(trainer); }, [swipeRight]);
 
-  const bottomPad = insets.bottom + 16;
+  const bottomPad = isGlass ? insets.bottom + 120 : insets.bottom + 16;
+  const cardR = Radius.card;
+  const chipR = Radius.tile;
+  const headerR = Radius.card;
 
   // If a formation is selected, show detail view
   if (selectedFormation) {
@@ -377,7 +385,7 @@ export default function FormationsScreen() {
           <WeecoLabBanner />
           <FormationDetailCard
             formation={selectedFormation} onBack={() => setSelectedFormation(null)} cardWidth={cardWidth} onMatch={handleMatch}
-            colors={colors} isDark={isDark}
+            colors={colors} isDark={isDark} isGlass={isGlass}
           />
           {showMatch && lastMatchedTrainer ? <MatchPopup trainer={lastMatchedTrainer} onDismiss={dismissMatch} /> : null}
         </SafeAreaView>
@@ -397,10 +405,10 @@ export default function FormationsScreen() {
           <View style={responsive.isDesktop ? { maxWidth: 960, width: '100%', alignSelf: 'center' } : undefined}>
 
             {/* Header */}
-            <NeuCard style={{ alignItems: 'center', paddingTop: 20, paddingBottom: 24, marginHorizontal: 16, marginTop: 8, borderRadius: Radius.card }} elevated>
+            <NeuCard style={{ alignItems: 'center', paddingTop: 20, paddingBottom: 24, marginHorizontal: 16, marginTop: 8, borderRadius: headerR }} elevated>
               <View style={{
                 width: 64, height: 64, borderRadius: 32,
-                backgroundColor: colors.surfaceTinted,
+                backgroundColor: isDarkGlass ? 'rgba(76,175,80,0.10)' : isDark ? colors.surfaceTinted : isGlass ? 'rgba(76,175,80,0.08)' : colors.surfaceTinted,
                 alignItems: 'center', justifyContent: 'center', marginBottom: 10,
                 borderWidth: 2, borderColor: theme.primary + '20',
               }}>
@@ -415,17 +423,17 @@ export default function FormationsScreen() {
             {/* View Mode Toggle */}
             <NeuCard style={{
               flexDirection: 'row', marginHorizontal: 16, marginTop: 16, marginBottom: 12,
-              borderRadius: Radius.tile, padding: 4,
+              borderRadius: isGlass ? 20 : 14, padding: 4,
             }}>
               <Pressable
-                style={[st.modeTab, { borderRadius: 10 }, viewMode === 'all' && st.modeTabActive]}
+                style={[st.modeTab, { borderRadius: isGlass ? 16 : 10 }, viewMode === 'all' && st.modeTabActive]}
                 onPress={() => { setViewMode('all'); setSelectedCategory('all'); }}
               >
                 <Ionicons name="grid" size={16} color={viewMode === 'all' ? '#FFFFFF' : colors.textSecondary} />
                 <Text style={[st.modeTabText, { color: colors.textSecondary }, viewMode === 'all' && st.modeTabTextActive]}>Toutes les formations</Text>
               </Pressable>
               <Pressable
-                style={[st.modeTab, { borderRadius: 10 }, viewMode === 'filter' && st.modeTabActive]}
+                style={[st.modeTab, { borderRadius: isGlass ? 16 : 10 }, viewMode === 'filter' && st.modeTabActive]}
                 onPress={() => setViewMode('filter')}
               >
                 <Ionicons name="filter" size={16} color={viewMode === 'filter' ? '#FFFFFF' : colors.textSecondary} />
@@ -443,9 +451,9 @@ export default function FormationsScreen() {
                       style={[
                         {
                           flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 8,
-                          borderRadius: Radius.tile, gap: 6,
-                          backgroundColor: colors.surface,
-                          borderWidth: 1.5, borderColor: colors.border,
+                          borderRadius: chipR, gap: 6,
+                          backgroundColor: isDark ? colors.surface : isGlass ? 'rgba(255,255,255,0.45)' : colors.surface,
+                          borderWidth: 1.5, borderColor: isDark ? colors.border : isGlass ? 'rgba(255,255,255,0.55)' : colors.border,
                         },
                         selectedCategory === cat.id && { backgroundColor: theme.primary, borderColor: theme.primary },
                       ]}
@@ -472,7 +480,7 @@ export default function FormationsScreen() {
                       if (Platform.OS !== 'web') Haptics.selectionAsync();
                       setSelectedFormation(formation);
                     }}>
-                      <NeuCard style={{ width: 200, borderRadius: Radius.card, padding: 16 }}>
+                      <NeuCard style={{ width: 200, borderRadius: cardR, padding: 16 }}>
                         <View style={[{ width: 48, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginBottom: 10 }, { backgroundColor: formation.color + '15' }]}>
                           <Ionicons name={formation.icon as any} size={24} color={formation.color} />
                         </View>
@@ -486,7 +494,7 @@ export default function FormationsScreen() {
                             <View key={tr.id} style={{
                               width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center',
                               backgroundColor: tr.avatarColor, marginLeft: i > 0 ? -6 : 0,
-                              borderWidth: 2, borderColor: isDark ? colors.surface : '#FFFFFF',
+                              borderWidth: 2, borderColor: isDark ? colors.surface : isGlass ? 'rgba(255,255,255,0.50)' : '#FFFFFF',
                             }}>
                               <Text style={{ fontSize: 10, fontWeight: '700', color: '#FFFFFF' }}>{tr.avatarInitial}</Text>
                             </View>
@@ -514,7 +522,7 @@ export default function FormationsScreen() {
                   }}
                   style={{ marginHorizontal: 16, marginBottom: 12 }}
                 >
-                  <NeuCard style={{ borderRadius: Radius.card, padding: 16 }}>
+                  <NeuCard style={{ borderRadius: cardR, padding: 16 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 8 }}>
                       <View style={[{ width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }, { backgroundColor: formation.color + '15' }]}>
                         <Ionicons name={formation.icon as any} size={22} color={formation.color} />
@@ -545,7 +553,7 @@ export default function FormationsScreen() {
                           <View key={tr.id} style={{
                             width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center',
                             backgroundColor: tr.avatarColor, marginLeft: i > 0 ? -8 : 0, zIndex: 10 - i,
-                            borderWidth: 2, borderColor: isDark ? colors.surface : '#FFFFFF',
+                            borderWidth: 2, borderColor: isDark ? colors.surface : isGlass ? 'rgba(255,255,255,0.50)' : '#FFFFFF',
                           }}>
                             <Text style={{ fontSize: 11, fontWeight: '700', color: '#FFFFFF' }}>{tr.avatarInitial}</Text>
                           </View>
