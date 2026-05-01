@@ -13,7 +13,7 @@ import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
-import { theme, Radius } from '../../constants/theme';
+import { theme } from '../../constants/theme';
 import { useApp } from '../../contexts/AppContext';
 import { useResponsive } from '../../hooks/useResponsive';
 import { useAlert, useAuth } from '../../template';
@@ -43,7 +43,7 @@ export default function ProfilScreen() {
   const { logout, user } = useAuth();
   const { profile, profileLoading } = useUserProfile();
   const responsive = useResponsive();
-  const { colors, isDark } = useTheme();
+  const { colors, isDark, isGlass, isDarkGlass } = useTheme();
   const { t } = useLanguage();
   const { unreadCount } = useNotifications();
 
@@ -51,8 +51,15 @@ export default function ProfilScreen() {
   const displayName = profile?.full_name || profile?.company_name || user?.email?.split('@')[0] || 'Utilisateur';
   const displayInitials = displayName.substring(0, 1).toUpperCase();
 
-  const divider = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(180,184,190,0.22)';
-  const pressBg = isDark ? '#232528' : 'rgba(0,0,0,0.03)';
+  // Adaptive radii
+  const cardR = isGlass ? 40 : 24;
+  const cardRMed = isGlass ? 30 : 24;
+  const statR = isGlass ? 25 : 20;
+  const menuIconR = isGlass ? 16 : 14;
+
+  // Glass color helpers
+  const glassBorder = isDarkGlass ? 'rgba(255,255,255,0.06)' : isGlass ? 'rgba(190,200,215,0.15)' : 'rgba(190,200,215,0.25)';
+  const glassPressBg = isDarkGlass ? 'rgba(255,255,255,0.05)' : isDark ? '#1A1F26' : isGlass ? 'rgba(200,210,225,0.20)' : 'rgba(210,218,228,0.4)';
 
   const menuItems = [
     { icon: 'calendar-month', label: t('menu.bookings'), subtitle: t('menu.bookingsSub'), route: '/booking' },
@@ -64,10 +71,21 @@ export default function ProfilScreen() {
 
   const handleLogout = () => {
     if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-    showAlert(t('profile.logout'), t('profile.logoutConfirm'), [
-      { text: t('profile.cancel'), style: 'cancel' },
-      { text: t('profile.disconnect'), style: 'destructive', onPress: async () => { const { error } = await logout(); if (error) showAlert(t('common.error'), error); } },
-    ]);
+    showAlert(
+      t('profile.logout'),
+      t('profile.logoutConfirm'),
+      [
+        { text: t('profile.cancel'), style: 'cancel' },
+        {
+          text: t('profile.disconnect'),
+          style: 'destructive',
+          onPress: async () => {
+            const { error } = await logout();
+            if (error) showAlert(t('common.error'), error);
+          },
+        },
+      ]
+    );
   };
 
   if (profileLoading) {
@@ -76,29 +94,57 @@ export default function ProfilScreen() {
         <SafeAreaView edges={['top']} style={s.container}>
           <WeecoLabBanner />
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-            <ActivityIndicator size="large" color="#86C540" />
+            <ActivityIndicator size="large" color="#4CAF50" />
           </View>
         </SafeAreaView>
       </GradientBackground>
     );
   }
 
+  const bottomPad = isGlass ? insets.bottom + 120 : insets.bottom + 28;
+
   return (
     <GradientBackground>
-      <SafeAreaView edges={['top']} style={s.container}>
-        <WeecoLabBanner />
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + 100, paddingHorizontal: 16 }} showsVerticalScrollIndicator={false}>
+    <SafeAreaView edges={['top']} style={s.container}>
+      <WeecoLabBanner />
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ paddingBottom: bottomPad, paddingHorizontal: 20 }}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={responsive.isDesktop ? s.desktopWrapper : undefined}>
 
-          {/* Profile Header Card */}
-          <NeuCard style={s.profileCard} elevated>
-            <View style={s.avatarRow}>
-              <Avatar initial={displayInitials} color="#86C540" size={72} fontSize={28} name={displayName} />
+          {/* ── Profile Header Card ── */}
+          <NeuCard style={[s.profileHeader, { borderRadius: cardR }]} elevated>
+            {/* Avatar */}
+            <View style={s.avatarArea}>
+              {isGlass ? (
+                <View style={s.glassAvatarWrapper}>
+                  <View style={[s.glassAvatarRing, isDarkGlass && s.darkGlassAvatarRing]}>
+                    <Avatar initial={displayInitials} color="#4CAF50" size={96} fontSize={38} name={displayName} />
+                  </View>
+                  <View style={[s.onlineDot, isDarkGlass && { borderColor: '#1e1e1e' }]} />
+                </View>
+              ) : (
+                <View style={[s.neuAvatarRing, {
+                  borderColor: isDark ? '#4CAF5060' : '#4CAF5030',
+                  backgroundColor: isDark ? '#4CAF5015' : '#4CAF5008',
+                }]}>
+                  <Avatar initial={displayInitials} color="#4CAF50" size={82} fontSize={32} name={displayName} />
+                </View>
+              )}
             </View>
+
             <Text style={[s.displayName, { color: colors.textPrimary }]} numberOfLines={1}>{displayName}</Text>
             <Text style={[s.email, { color: colors.textSecondary }]} numberOfLines={1}>{user?.email}</Text>
 
+            {/* Tier badge */}
             <Pressable
-              style={[s.tierBadge, { borderColor: tierInfo.color + '40', backgroundColor: isDark ? tierInfo.color + '15' : tierInfo.color + '0C' }]}
+              style={[s.tierBadge, {
+                borderColor: tierInfo.color + '40',
+                backgroundColor: isDarkGlass ? tierInfo.color + '15' : isDark ? tierInfo.color + '15' : isGlass ? 'rgba(255,237,213,0.55)' : tierInfo.color + '0C',
+                borderRadius: 24,
+              }]}
               onPress={() => router.push('/subscription')}
             >
               <Ionicons name={tierInfo.icon as any} size={14} color={tierInfo.color} />
@@ -106,98 +152,126 @@ export default function ProfilScreen() {
               <Ionicons name="chevron-forward" size={13} color={tierInfo.color} />
             </Pressable>
 
+            {/* Edit profile button */}
             <Pressable
-              style={({ pressed }) => [s.editBtn, pressed && { opacity: 0.85, transform: [{ scale: 0.97 }] }]}
+              style={[s.editBtn, {
+                backgroundColor: isDarkGlass ? 'rgba(255,255,255,0.08)' : isDark ? '#21262D' : isGlass ? 'rgba(255,255,255,0.80)' : '#E0E6EE',
+                borderColor: isDarkGlass ? 'rgba(255,255,255,0.10)' : isDark ? '#2D333B' : isGlass ? 'rgba(255,255,255,0.60)' : 'rgba(200,210,225,0.4)',
+                borderRadius: 22,
+              }]}
               onPress={() => router.push('/edit-profile' as any)}
             >
-              <LinearGradient colors={['#86C540', '#5FA01F']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.editBtnGradient}>
-                <Ionicons name="create-outline" size={16} color="#FFF" />
-                <Text style={s.editBtnText}>{t('profile.editProfile')}</Text>
+              <Text style={[s.editBtnText, { color: colors.textPrimary }]}>{t('profile.editProfile')}</Text>
+            </Pressable>
+          </NeuCard>
+
+          {/* ── Points Card ── */}
+          <NeuCard style={[s.pointsCard, {
+            backgroundColor: isDarkGlass ? 'rgba(40,32,10,0.50)' : isDark ? '#1C1A10' : isGlass ? 'rgba(255,255,255,0.45)' : '#FFF9EC',
+            borderRadius: cardRMed,
+            borderColor: isDarkGlass ? 'rgba(245,166,35,0.12)' : isGlass ? 'rgba(255,255,255,0.50)' : 'rgba(245,166,35,0.15)',
+          }]}>
+            <View style={s.pointsLeft}>
+              <Text style={{ fontSize: 24 }}>⭐</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={s.pointsValue}>{points} {t('profile.points')}</Text>
+                <Text style={[s.pointsSub, { color: colors.textSecondary }]} numberOfLines={1}>
+                  {t('profile.usableForSubscription')}
+                </Text>
+              </View>
+            </View>
+            <Pressable style={{ borderRadius: 16, overflow: 'hidden' }} onPress={() => router.push('/subscription')}>
+              <LinearGradient
+                colors={['#F5A623', '#E8920A']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={s.detailsBtn}
+              >
+                <Text style={s.detailsBtnText}>{t('profile.details')}</Text>
               </LinearGradient>
             </Pressable>
           </NeuCard>
 
-          {/* Stats Row — 3 equal cards */}
+          {/* ── Stats Row ── */}
           <View style={s.statsRow}>
-            <NeuCard style={s.statCard}>
-              <Text style={s.statEmoji}>💚</Text>
-              <Text style={[s.statValue, { color: '#86C540' }]}>{matches.length}</Text>
-              <Text style={[s.statLabel, { color: colors.textSecondary }]}>{t('profile.matches')}</Text>
-            </NeuCard>
-            <NeuCard style={s.statCard}>
-              <Text style={s.statEmoji}>🎓</Text>
-              <Text style={[s.statValue, { color: '#F97316' }]}>12</Text>
-              <Text style={[s.statLabel, { color: colors.textSecondary }]}>{t('profile.formations')}</Text>
-            </NeuCard>
-            <NeuCard style={s.statCard}>
-              <Text style={s.statEmoji}>⭐</Text>
-              <Text style={[s.statValue, { color: '#F5A623' }]}>{points}</Text>
-              <Text style={[s.statLabel, { color: colors.textSecondary }]}>{t('profile.points')}</Text>
-            </NeuCard>
+            {[
+              { emoji: '💚', value: matches.length, label: t('profile.matches'), color: '#4CAF50' },
+              { emoji: '🎓', value: 12, label: t('profile.formations'), color: '#F97316' },
+              { emoji: '⭐', value: points, label: t('profile.points'), color: '#F5A623' },
+            ].map((stat, i) => (
+              <NeuCard key={i} style={[s.statCard, { borderRadius: statR }]}>
+                <Text style={{ fontSize: 22, marginBottom: 2 }}>{stat.emoji}</Text>
+                <Text style={[s.statValue, { color: stat.color }]}>{stat.value}</Text>
+                <Text style={[s.statLabel, { color: colors.textSecondary }]} numberOfLines={1}>
+                  {stat.label}
+                </Text>
+              </NeuCard>
+            ))}
           </View>
 
-          {/* Points Banner */}
-          <NeuCard style={s.pointsCard}>
-            <View style={s.pointsRow}>
-              <Text style={s.pointsEmoji}>⭐</Text>
-              <View style={s.pointsInfo}>
-                <Text style={s.pointsValue}>{points} {t('profile.points')}</Text>
-                <Text style={[s.pointsSub, { color: colors.textSecondary }]}>{t('profile.usableForSubscription')}</Text>
-              </View>
-              <Pressable style={s.detailsBtn} onPress={() => router.push('/subscription')}>
-                <LinearGradient colors={['#F5A623', '#E8920A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.detailsBtnInner}>
-                  <Text style={s.detailsBtnText}>{t('profile.details')}</Text>
-                </LinearGradient>
-              </Pressable>
-            </View>
-          </NeuCard>
-
-          {/* Menu List */}
-          <NeuCard style={s.menuCard}>
+          {/* ── Menu Section ── */}
+          <NeuCard style={[s.menuCard, { borderRadius: cardRMed }]}>
             {menuItems.map((item, index) => (
               <Pressable
                 key={index}
                 style={({ pressed }) => [
                   s.menuRow,
-                  { borderBottomColor: divider },
+                  { borderBottomColor: glassBorder },
                   index === menuItems.length - 1 && { borderBottomWidth: 0 },
-                  pressed && { backgroundColor: pressBg },
+                  pressed && { backgroundColor: glassPressBg },
                 ]}
-                onPress={() => { if (Platform.OS !== 'web') Haptics.selectionAsync(); router.push(item.route as any); }}
+                onPress={() => {
+                  if (Platform.OS !== 'web') Haptics.selectionAsync();
+                  router.push(item.route as any);
+                }}
               >
-                <View style={[s.menuIcon, { backgroundColor: isDark ? '#1A2A1A' : 'rgba(134,197,64,0.08)' }]}>
-                  <MaterialIcons name={item.icon as any} size={20} color="#86C540" />
+                <View style={[s.menuIcon, {
+                  backgroundColor: isDarkGlass ? 'rgba(76,175,80,0.10)' : isDark ? '#1A2A1A' : isGlass ? 'rgba(76,175,80,0.08)' : '#DCF3DD',
+                  borderRadius: menuIconR,
+                }]}>
+                  <MaterialIcons name={item.icon as any} size={20} color="#4CAF50" />
                 </View>
                 <View style={s.menuText}>
                   <Text style={[s.menuLabel, { color: colors.textPrimary }]} numberOfLines={1}>{item.label}</Text>
                   <Text style={[s.menuSub, { color: colors.textTertiary }]} numberOfLines={1}>{item.subtitle}</Text>
                 </View>
                 {(item as any).badge > 0 ? (
-                  <View style={s.badge}><Text style={s.badgeText}>{(item as any).badge > 99 ? '99+' : (item as any).badge}</Text></View>
+                  <View style={s.badge}>
+                    <Text style={s.badgeText}>{(item as any).badge > 99 ? '99+' : (item as any).badge}</Text>
+                  </View>
                 ) : null}
                 <Ionicons name="chevron-forward" size={16} color={colors.textTertiary} />
               </Pressable>
             ))}
           </NeuCard>
 
-          {/* Quick Links */}
+          {/* Quick links row */}
           <View style={s.quickLinks}>
-            <Pressable style={({ pressed }) => [s.quickLink, pressed && { opacity: 0.7 }]} onPress={() => router.push('/(tabs)/posts' as any)}>
-              <NeuCard style={s.quickLinkInner}>
-                <Ionicons name="document-text" size={18} color="#86C540" />
+            <Pressable
+              style={({ pressed }) => [s.quickLink, pressed && { opacity: 0.7 }]}
+              onPress={() => router.push('/(tabs)/posts' as any)}
+            >
+              <NeuCard style={[s.quickLinkInner, { borderRadius: 20 }]}>
+                <Ionicons name="document-text" size={20} color="#4CAF50" />
                 <Text style={[s.quickLinkText, { color: colors.textPrimary }]}>{t('tab.posts')}</Text>
               </NeuCard>
             </Pressable>
-            <Pressable style={({ pressed }) => [s.quickLink, pressed && { opacity: 0.7 }]} onPress={() => router.push('/(tabs)/games' as any)}>
-              <NeuCard style={s.quickLinkInner}>
-                <Ionicons name="game-controller" size={18} color="#7C3AED" />
+            <Pressable
+              style={({ pressed }) => [s.quickLink, pressed && { opacity: 0.7 }]}
+              onPress={() => router.push('/(tabs)/games' as any)}
+            >
+              <NeuCard style={[s.quickLinkInner, { borderRadius: 20 }]}>
+                <Ionicons name="game-controller" size={20} color="#7C3AED" />
                 <Text style={[s.quickLinkText, { color: colors.textPrimary }]}>{t('tab.brainGym')}</Text>
               </NeuCard>
             </Pressable>
             {profile?.role === 'admin' ? (
-              <Pressable style={({ pressed }) => [s.quickLink, pressed && { opacity: 0.7 }]} onPress={() => router.push('/admin' as any)}>
-                <NeuCard style={s.quickLinkInner}>
-                  <MaterialIcons name="admin-panel-settings" size={18} color="#F97316" />
+              <Pressable
+                style={({ pressed }) => [s.quickLink, pressed && { opacity: 0.7 }]}
+                onPress={() => router.push('/admin' as any)}
+              >
+                <NeuCard style={[s.quickLinkInner, { borderRadius: 20 }]}>
+                  <MaterialIcons name="admin-panel-settings" size={20} color="#F97316" />
                   <Text style={[s.quickLinkText, { color: colors.textPrimary }]}>Admin</Text>
                 </NeuCard>
               </Pressable>
@@ -205,106 +279,128 @@ export default function ProfilScreen() {
           </View>
 
           {/* Logout */}
-          <Pressable style={[s.logoutBtn, { backgroundColor: isDark ? 'rgba(239,68,68,0.10)' : 'rgba(239,68,68,0.06)', borderColor: 'rgba(239,68,68,0.14)' }]} onPress={handleLogout}>
+          <Pressable style={[s.logoutBtn, {
+            borderRadius: isGlass ? 24 : 20,
+            backgroundColor: isDarkGlass ? 'rgba(239,68,68,0.10)' : 'rgba(239,68,68,0.07)',
+            borderColor: isDarkGlass ? 'rgba(239,68,68,0.18)' : 'rgba(239,68,68,0.15)',
+          }]} onPress={handleLogout}>
             <MaterialIcons name="logout" size={17} color={theme.error} />
             <Text style={s.logoutText}>{t('profile.logout')}</Text>
           </Pressable>
 
           <Text style={[s.version, { color: colors.textTertiary }]}>{t('profile.version')}</Text>
-        </ScrollView>
-      </SafeAreaView>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
     </GradientBackground>
   );
 }
 
 const s = StyleSheet.create({
   container: { flex: 1 },
+  desktopWrapper: { maxWidth: 960, width: '100%', alignSelf: 'center' as const },
 
-  // Profile Card
-  profileCard: {
-    marginTop: 8,
+  profileHeader: {
+    alignItems: 'center' as const,
     paddingTop: 24,
     paddingBottom: 20,
-    paddingHorizontal: 20,
-    alignItems: 'center' as const,
+    paddingHorizontal: 24,
+    marginTop: 10,
   },
-  avatarRow: { marginBottom: 12 },
-  displayName: { fontSize: 20, fontWeight: '700', letterSpacing: -0.3 },
-  email: { fontSize: 13, marginTop: 2 },
+  avatarArea: { marginBottom: 8 },
+  neuAvatarRing: { borderWidth: 3, borderRadius: 52, padding: 4 },
+  glassAvatarWrapper: { position: 'relative' as const },
+  glassAvatarRing: {
+    borderWidth: 5,
+    borderColor: 'rgba(255,255,255,0.60)',
+    borderRadius: 58,
+    ...Platform.select({
+      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.12, shadowRadius: 14 },
+      android: { elevation: 6 },
+      default: {},
+    }),
+  },
+  darkGlassAvatarRing: {
+    borderColor: 'rgba(255,255,255,0.15)',
+    ...Platform.select({
+      ios: { shadowOpacity: 0.30, shadowRadius: 20 },
+      default: {},
+    }),
+  },
+  onlineDot: {
+    position: 'absolute' as const,
+    bottom: 4,
+    right: 4,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: '#4ADE80',
+    borderWidth: 3,
+    borderColor: '#FFF',
+  },
+  displayName: { fontSize: 22, fontWeight: '800', letterSpacing: -0.3, marginTop: 8 },
+  email: { fontSize: 13, marginTop: 3 },
   tierBadge: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
-    marginTop: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
+    marginTop: 14,
+    paddingHorizontal: 18,
+    paddingVertical: 8,
     borderWidth: 1.5,
-    borderRadius: 999,
     gap: 5,
   },
   tierText: { fontSize: 12, fontWeight: '700' },
-  editBtn: { marginTop: 16, borderRadius: 12, overflow: 'hidden', width: '100%' },
-  editBtnGradient: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
+  editBtn: {
+    marginTop: 14,
     paddingVertical: 13,
-    paddingHorizontal: 24,
-    borderRadius: 12,
-    gap: 8,
-  },
-  editBtnText: { fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
-
-  // Stats
-  statsRow: {
-    flexDirection: 'row' as const,
-    marginTop: 12,
-    gap: 8,
-  },
-  statCard: {
-    flex: 1,
+    borderRadius: 22,
+    borderWidth: 1,
+    width: '100%' as const,
     alignItems: 'center' as const,
-    paddingVertical: 14,
-    paddingHorizontal: 4,
   },
-  statEmoji: { fontSize: 18, marginBottom: 4 },
-  statValue: { fontSize: 18, fontWeight: '800' },
-  statLabel: { fontSize: 10, fontWeight: '600', marginTop: 2, textAlign: 'center' as const },
+  editBtnText: { fontSize: 15, fontWeight: '700' },
 
-  // Points
   pointsCard: {
-    marginTop: 12,
-    padding: 16,
-  },
-  pointsRow: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
+    padding: 18,
+    marginTop: 16,
+    borderWidth: 1,
   },
-  pointsEmoji: { fontSize: 20, marginRight: 12 },
-  pointsInfo: { flex: 1 },
-  pointsValue: { fontSize: 18, fontWeight: '800', color: '#F5A623' },
-  pointsSub: { fontSize: 11, marginTop: 1 },
-  detailsBtn: { borderRadius: 999, overflow: 'hidden' },
-  detailsBtnInner: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999 },
-  detailsBtnText: { fontSize: 12, fontWeight: '700', color: '#FFF' },
+  pointsLeft: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    flex: 1,
+    gap: 12,
+    marginRight: 12,
+  },
+  pointsValue: { fontSize: 20, fontWeight: '800', color: '#F5A623' },
+  pointsSub: { fontSize: 10, fontWeight: '600', textTransform: 'uppercase' as const, marginTop: 2, letterSpacing: 0.3 },
+  detailsBtn: { paddingHorizontal: 20, paddingVertical: 10, borderRadius: 16 },
+  detailsBtnText: { fontSize: 13, fontWeight: '800', color: '#FFF' },
 
-  // Menu
-  menuCard: { marginTop: 12 },
+  statsRow: { flexDirection: 'row' as const, gap: 10, marginTop: 16 },
+  statCard: { flex: 1, alignItems: 'center' as const, paddingVertical: 16, paddingHorizontal: 6 },
+  statValue: { fontSize: 20, fontWeight: '800', marginTop: 2 },
+  statLabel: {
+    fontSize: 9,
+    fontWeight: '700',
+    textTransform: 'uppercase' as const,
+    marginTop: 3,
+    textAlign: 'center' as const,
+  },
+
+  menuCard: { marginTop: 16 },
   menuRow: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
-    paddingVertical: 13,
-    paddingHorizontal: 14,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: 'transparent',
-    gap: 10,
+    gap: 12,
   },
-  menuIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-  },
+  menuIcon: { width: 40, height: 40, alignItems: 'center' as const, justifyContent: 'center' as const },
   menuText: { flex: 1 },
   menuLabel: { fontSize: 14, fontWeight: '600' },
   menuSub: { fontSize: 11, marginTop: 1 },
@@ -320,29 +416,26 @@ const s = StyleSheet.create({
   },
   badgeText: { fontSize: 10, fontWeight: '700', color: '#FFF' },
 
-  // Quick Links
-  quickLinks: { flexDirection: 'row' as const, gap: 8, marginTop: 12 },
+  quickLinks: { flexDirection: 'row' as const, gap: 10, marginTop: 16 },
   quickLink: { flex: 1 },
   quickLinkInner: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
-    paddingVertical: 12,
-    gap: 6,
+    paddingVertical: 14,
+    gap: 8,
   },
-  quickLinkText: { fontSize: 11, fontWeight: '600' },
+  quickLinkText: { fontSize: 12, fontWeight: '600' },
 
-  // Logout
   logoutBtn: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
-    marginTop: 16,
+    marginTop: 20,
     paddingVertical: 13,
     borderWidth: 1,
-    borderRadius: 14,
     gap: 8,
   },
   logoutText: { fontSize: 14, fontWeight: '600', color: theme.error },
-  version: { textAlign: 'center' as const, fontSize: 12, marginTop: 14 },
+  version: { textAlign: 'center' as const, fontSize: 12, marginTop: 18, marginBottom: 8 },
 });

@@ -4,59 +4,76 @@ import { Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { Colors } from '../../constants/theme';
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
-  const { isDark, isGlass } = useTheme();
+  const { colors, isDark, isGlass, isDarkGlass } = useTheme();
   const { t } = useLanguage();
 
-  const tabHeight = Platform.select({
-    ios: Math.max(insets.bottom, 20) + 64,
-    android: 64,
-    default: 68,
-  });
+  // Glass mode: floating pill tab bar
+  const glassTabBar: any = isGlass
+    ? {
+        position: 'absolute',
+        bottom: Math.max(insets.bottom, 12) + 8,
+        left: 16,
+        right: 16,
+        height: 68,
+        paddingTop: 8,
+        paddingBottom: 8,
+        borderRadius: 35,
+        backgroundColor: isDarkGlass ? 'rgba(18,18,18,0.82)' : 'rgba(255,255,255,0.70)',
+        borderWidth: 1,
+        borderColor: isDarkGlass ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.50)',
+        borderTopWidth: 1,
+        borderTopColor: isDarkGlass ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.55)',
+        ...Platform.select({
+          ios: {
+            shadowColor: isDarkGlass ? '#000' : '#4A5568',
+            shadowOffset: { width: 0, height: 16 },
+            shadowOpacity: isDarkGlass ? 0.50 : 0.12,
+            shadowRadius: isDarkGlass ? 30 : 40,
+          },
+          android: { elevation: 16 },
+          default: {
+            shadowColor: isDarkGlass ? '#000' : '#4A5568',
+            shadowOffset: { width: 0, height: 16 },
+            shadowOpacity: isDarkGlass ? 0.50 : 0.12,
+            shadowRadius: isDarkGlass ? 30 : 40,
+          },
+        }),
+      }
+    : null;
 
-  const tabBarBg = isGlass
-    ? (isDark ? 'rgba(20,20,20,0.75)' : 'rgba(255,255,255,0.55)')
-    : (isDark ? '#1C1E20' : '#E0E3E7');
-
-  const tabBarBorderColor = isGlass
-    ? (isDark ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.70)')
-    : (isDark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.88)');
-
-  const tabBarStyle: any = {
-    height: tabHeight,
+  // Neumorphic: Metallic tab bar with bevel
+  const defaultTabBar: any = {
+    height: Platform.select({
+      ios: insets.bottom + 60,
+      android: insets.bottom + 60,
+      default: 68,
+    }),
     paddingTop: 8,
     paddingBottom: Platform.select({
       ios: insets.bottom + 8,
-      android: 8,
+      android: insets.bottom + 8,
       default: 8,
     }),
-    backgroundColor: tabBarBg,
-    borderTopWidth: 1,
-    borderTopColor: tabBarBorderColor,
-    ...(isGlass ? {
-      // Glass: floating pill style
-      position: 'absolute',
-      bottom: Platform.select({ ios: insets.bottom + 12, android: 12, default: 12 }),
-      left: 16,
-      right: 16,
-      borderRadius: 35,
-      borderWidth: 1,
-      borderColor: tabBarBorderColor,
-      height: 64,
-      paddingBottom: 8,
-    } : {}),
+    backgroundColor: isDark ? '#161918' : '#C8D0DC',
+    borderTopWidth: isDark ? 1 : 2,
+    borderTopColor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.65)',
     ...Platform.select({
       ios: {
-        shadowColor: isDark ? '#000' : '#6B7580',
-        shadowOffset: { width: 0, height: -4 },
-        shadowOpacity: isDark ? 0.45 : 0.14,
-        shadowRadius: 12,
+        shadowColor: isDark ? '#000' : '#6A7686',
+        shadowOffset: { width: 0, height: -5 },
+        shadowOpacity: isDark ? 0.5 : 0.20,
+        shadowRadius: 16,
       },
       android: { elevation: 12 },
-      default: {},
+      default: {
+        shadowColor: isDark ? '#000' : '#6A7686',
+        shadowOffset: { width: 0, height: -5 },
+        shadowOpacity: isDark ? 0.5 : 0.20,
+        shadowRadius: 16,
+      },
     }),
   };
 
@@ -64,9 +81,11 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarStyle,
-        tabBarActiveTintColor: '#86C540',
-        tabBarInactiveTintColor: isDark ? Colors.silver600 : Colors.silver500,
+        tabBarStyle: isGlass ? glassTabBar : defaultTabBar,
+        tabBarActiveTintColor: '#4CAF50',
+        tabBarInactiveTintColor: isGlass
+          ? (isDarkGlass ? 'rgba(255,255,255,0.30)' : 'rgba(130,140,155,0.55)')
+          : isDark ? '#585F6A' : '#7A8494',
         tabBarLabelStyle: {
           fontSize: 10,
           fontWeight: '700',
